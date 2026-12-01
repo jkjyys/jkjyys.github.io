@@ -14,8 +14,8 @@
    COLOUR 다크는 심해 남색, 라이트는 흰 바탕과 짙은 회색 글자, 계정색 4개는 모드마다 대비 맞춤
    TYPE Hanken Grotesk 300 큰 숫자 + Hanken Grotesk 본문
    LAYOUT 띠를 위아래로 쌓고 모두 같은 시간축과 계정색을 공유, 600px 아래는 한 줄씩 */
-:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f2f52;--ink:#f4f8ff;--mut:#a9bdd6;--rule:rgba(255,255,255,.14);--track:rgba(255,255,255,.08);--acc:#8fd3ff;--onacc:#0a2540;--warn:#ff5c8a;--warnbg:#5a1430;--scan:#ffb547;--scanbg:#4a3510;--gap:rgba(255,92,138,.16);--c0:#ff5c8a;--c1:#8fd3ff;--c2:#c9b8ff;--c3:#e3ebf5}
-:root[data-mode=light]{color-scheme:light;--bg:#ffffff;--bg2:#f4f6f9;--ink:#1f2933;--mut:#5c6b7d;--rule:rgba(15,23,42,.12);--track:rgba(15,23,42,.08);--acc:#1971c2;--onacc:#ffffff;--warn:#c92a2a;--warnbg:#fff0f0;--scan:#b35c00;--scanbg:#fff4e0;--gap:rgba(224,49,49,.11);--c0:#d6336c;--c1:#1971c2;--c2:#7048e8;--c3:#495057}
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f2f52;--ink:#f4f8ff;--mut:#a9bdd6;--rule:rgba(255,255,255,.14);--track:rgba(255,255,255,.08);--acc:#8fd3ff;--onacc:#0a2540;--warn:#ff5c8a;--warnbg:#5a1430;--scan:#ffb547;--scanbg:#4a3510;--gap:rgba(255,92,138,.16);--c0:#338ced;--c1:#e76624;--c2:#00a888;--c3:#d28e05}
+:root[data-mode=light]{color-scheme:light;--bg:#ffffff;--bg2:#f4f6f9;--ink:#1f2933;--mut:#5c6b7d;--rule:rgba(15,23,42,.12);--track:rgba(15,23,42,.08);--acc:#1971c2;--onacc:#ffffff;--warn:#c92a2a;--warnbg:#fff0f0;--scan:#b35c00;--scanbg:#fff4e0;--gap:rgba(224,49,49,.11);--c0:#257de0;--c1:#f47230;--c2:#00b894;--c3:#f2a600}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.55 "Hanken Grotesk","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
@@ -158,6 +158,15 @@ dialog#info form{margin-top:16px;text-align:right}
 .filters button{min-height:36px;padding:0 12px;font-size:14px;font-weight:600;background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:999px}
 .filters button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 .filters .gapx{width:12px}
+.pwrap{position:relative}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 20px}
+.pcell h3{margin:0 0 2px;font-size:15px}
+.pfig{position:relative;height:220px;touch-action:pan-y}
+.pfig svg{display:block;width:100%;height:100%}
+.ptip{position:absolute;z-index:3;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.55;box-shadow:0 4px 14px rgba(0,0,0,.25);min-width:200px}
+.ptip b{font-weight:600}.ptip .mute{color:var(--mut)}
+.ptip table{border-collapse:collapse}.ptip td{padding:0 0 0 10px;text-align:right;font-variant-numeric:tabular-nums}.ptip td:first-child{padding-left:0;text-align:left}
+details.tv{margin-top:10px}details.tv>summary{cursor:pointer;color:var(--acc);font-size:14px;min-height:32px}
 .cat{font-size:12px;border:1px solid var(--rule);border-radius:4px;padding:0 5px;margin-right:6px;color:var(--mut);white-space:nowrap}
 .cat.al{color:var(--warn);border-color:var(--warn)}
 @media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}.live{width:auto;align-items:flex-start}.ctl{justify-content:flex-start}.next,.chip{text-align:left}}
@@ -194,6 +203,16 @@ dialog#info form{margin-top:16px;text-align:right}
   <details class="fold" id="f-growth" open><summary>성장 체질 분해 <span class="sm" id="growthsum"></span></summary><div>
     <p class="lede">하루 점수 증가 속도를 광산 생산으로 설명되는 몫(진한 막대)과 광산 생산 추정치 초과분(빗금 막대)으로 나눴습니다. 초과분은 원정, 약탈, 이벤트뿐 아니라 전에 모아 둔 자원을 오늘 써도 커집니다. 점수는 자원 종류와 상관없이 1,000당 1점이라 광산 한도는 생산 합계로 잡았고, 세로 눈금이 그 한도입니다. 속도는 최근 24시간 기록 전체에 맞춘 추세선 기울기이고, 기록이 24시간이 안 되면 초기 추정으로 표시합니다.</p>
     <div id="growth"></div></div></details>
+  <details class="fold" id="f-prod" open><summary>자원 생산 추이 <span class="sm" id="prodsum"></span></summary><div>
+    <p class="lede">접속로그에 적힌 계정별 시간당 생산(천 단위)을 최근 48시간 동안 그렸습니다. 하루당은 시간당 값에 24를 곱한 값입니다. 좁은 화면에서는 선 끝에 이름만 쓰고, 값은 표나 그래프를 눌러서 봅니다. 행성별 생산은 시트에 없어 계정 합계만 보여 줍니다. 그래프를 가리키거나 누르면 그 시각의 값이 나옵니다.</p>
+    <div class="filters" id="produnit" role="group" aria-label="생산 단위"><span class="lb">단위</span><button type="button" data-u="h" aria-pressed="true">시간당</button><button type="button" data-u="d" aria-pressed="false">하루당</button></div>
+    <div class="pwrap"><div class="pgrid">
+      <div class="pcell"><h3 id="pmh">메탈</h3><div class="pfig"><svg id="pm" role="img" aria-label="계정별 메탈 생산 추이"></svg></div></div>
+      <div class="pcell"><h3 id="pch">크리스탈</h3><div class="pfig"><svg id="pc" role="img" aria-label="계정별 크리스탈 생산 추이"></svg></div></div>
+      <div class="pcell"><h3 id="pdh">듀테륨</h3><div class="pfig"><svg id="pd" role="img" aria-label="계정별 듀테륨 생산 추이"></svg></div></div>
+    </div><div class="ptip" id="ptip" hidden></div></div>
+    <details class="tv"><summary>표로 보기</summary><div class="scroll" id="ptable"></div></details>
+  </div></details>
 </div></section>
 
 <section class="band mid"><div class="wrap">
@@ -834,7 +853,69 @@ function setStatus(){
   dot.classList.add('on');st.textContent=`실시간, ${hm(t)} 갱신, 1분마다 다시 읽음`;
 }
 function safe(f){try{f()}catch(e){console.error(e)}}
-function drawAll(){safe(drawChart);safe(drawTimeline);safe(drawMap)}
+function drawAll(){safe(drawChart);safe(drawTimeline);safe(drawMap);safe(drawProd)}
+/* 자원 생산 추이: 접속로그 F~H(계정별 시간당, 천) */
+let PU='h';
+const RESN=[['m','메탈'],['c','크리스탈'],['d','듀테륨']];
+function prodBy(){const by={};for(const r of D.rows){if(r.m==null&&r.c==null&&r.d==null)continue;(by[r.acc]??=[]).push(r)}return by}
+const atT=(arr,t,k)=>{let v=null;for(const r of arr){if(r.t>t)break;if(r[k]!=null&&r[k]>=0)v=r}return v};
+function drawProd(){
+  const by=prodBy(),ns=names().filter(n=>by[n]?.length),mul=PU==='d'?24:1,unit=PU==='d'?'천, 하루당':'천, 시간당';
+  let t1=-Infinity;for(const n of ns)for(const r of by[n])t1=Math.max(t1,r.t);
+  const t0=Math.max(Math.min(...ns.flatMap(n=>by[n].map(r=>r.t))),t1-48*HR);
+  for(const [k,label] of RESN){
+    $('p'+k+'h').textContent=`${label} (${unit})`;
+    const s=$('p'+k),W=s.clientWidth,H=s.clientHeight;if(!W||!H)continue;
+    const ser=ns.map(n=>({n,p:by[n].filter(r=>r[k]!=null&&r[k]>=0&&r.t>=t0).map(r=>[r.t,r[k]*mul])})).filter(o=>o.p.length);
+    if(!ser.length||!isFinite(t1)){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">아직 생산 기록이 없습니다</text>`;s.__sc=null;continue}
+    const tt0=t1-t0<HR?t1-HR:t0;
+    let ymax=0;for(const o of ser)for(const q of o.p)ymax=Math.max(ymax,q[1]);if(ymax<=0)ymax=1;
+    const narrow=W<420,L=narrow?40:48,Rp=narrow?80:112,T=10,B=26;
+    const step=nice(ymax/3),top=Math.ceil(ymax*1.08/step)*step;
+    const x=t=>L+(t-tt0)/(t1-tt0)*(W-L-Rp),y=v=>T+(1-v/top)*(H-T-B);
+    let g='';
+    for(let v=0;v<=top+1e-9;v+=step)g+=`<line x1="${L}" x2="${W-Rp+6}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--rule)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v>=10000?fmt(v/1000)+'k':(v%1?v.toFixed(1):fmt(v))}</text>`;
+    g+=timeTicks(tt0,t1,W,x,H-B,H-B+5);
+    const ends=[];
+    for(const o of ser){
+      const me=ME&&o.n===ME,d=o.p.map((q,j)=>(j?'L':'M')+x(q[0]).toFixed(1)+','+y(q[1]).toFixed(1)).join('');
+      g+=`<path d="${d}" style="fill:none;stroke:${colorOf(o.n)};stroke-width:${me?3:2};stroke-linejoin:round;stroke-linecap:round"/>`;
+      const e=o.p[o.p.length-1];g+=`<circle cx="${x(e[0])}" cy="${y(e[1])}" r="4" style="fill:${colorOf(o.n)};stroke:var(--bg);stroke-width:2"/>`;
+      ends.push({n:o.n,v:e[1],x:x(e[0]),y:y(e[1])});
+    }
+    ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<16)ends[i].y=ends[i-1].y+16;
+    const over=ends.length?ends[ends.length-1].y-(H-B-4):0;if(over>0)ends.forEach(e=>e.y-=over);
+    for(const e of ends)g+=`<text class="lab" x="${e.x+8}" y="${e.y+5}" style="font-size:13px">${esc(e.n)}${narrow?'':' '+(e.v>=100?fmt(e.v):e.v.toFixed(1))}</text>`;
+    g+=`<line class="xh" x1="0" x2="0" y1="${T}" y2="${H-B}" style="stroke:var(--mut);stroke-width:1;stroke-dasharray:3 3" visibility="hidden"/><rect x="${L}" y="0" width="${Math.max(0,W-L-Rp+6)}" height="${H}" style="fill:transparent"/>`;
+    s.innerHTML=g;s.__sc={tt0,t1,L,Rp,W};
+  }
+  /* 요약과 표 */
+  const last=n=>[...by[n]].reverse().find(r=>r.m!=null&&r.c!=null&&r.d!=null);
+  const rows=ns.map(n=>({n,r:last(n)})).filter(o=>o.r);
+  const sum=k=>rows.reduce((a,o)=>a+o.r[k],0);
+  $('prodsum').textContent=rows.length?`동맹 하루 메탈 ${fmt(sum('m')*24)}천, 크리스탈 ${fmt(sum('c')*24)}천, 듀테륨 ${fmt(sum('d')*24)}천 (계정별 최근 기록 기준)`:'데이터 부족';
+  const f1=v=>v==null?'':(Math.round(v*10)/10).toLocaleString('ko-KR');
+  $('ptable').innerHTML=rows.length?`<table class="hm"><thead><tr><th style="text-align:left">계정</th><th>기록 시각</th><th>메탈/시</th><th>크리스탈/시</th><th>듀테륨/시</th><th>메탈/일</th><th>크리스탈/일</th><th>듀테륨/일</th></tr></thead><tbody>${rows.map(o=>`<tr><th scope="row">${sw(o.n)}${esc(o.n)}</th><td>${md(o.r.t)} ${hm(o.r.t)}</td><td>${f1(o.r.m)}</td><td>${f1(o.r.c)}</td><td>${f1(o.r.d)}</td><td>${fmt(o.r.m*24)}</td><td>${fmt(o.r.c*24)}</td><td>${fmt(o.r.d*24)}</td></tr>`).join('')}<tr><th scope="row">동맹 합계</th><td></td><td>${f1(sum('m'))}</td><td>${f1(sum('c'))}</td><td>${f1(sum('d'))}</td><td>${fmt(sum('m')*24)}</td><td>${fmt(sum('c')*24)}</td><td>${fmt(sum('d')*24)}</td></tr></tbody></table><p class="note">단위는 천입니다. 시각은 한국시각입니다.</p>`:'<p class="empty">아직 생산 기록이 없습니다.</p>';
+}
+function prodHover(ev){
+  const s=ev.currentTarget,sc=s.__sc,tip=$('ptip');if(!sc){prodOut();return}
+  const rc=s.getBoundingClientRect(),px=ev.clientX-rc.left;
+  if(px<sc.L||px>sc.W-sc.Rp+6){prodOut();return}
+  const t=sc.tt0+(px-sc.L)/(sc.W-sc.L-sc.Rp)*(sc.t1-sc.tt0);
+  for(const k of ['m','c','d']){const o=$('p'+k),c=o.__sc,l=o.querySelector('.xh');if(!c||!l)continue;const xx=c.L+(t-c.tt0)/(c.t1-c.tt0)*(c.W-c.L-c.Rp);l.setAttribute('x1',xx);l.setAttribute('x2',xx);l.setAttribute('visibility','visible')}
+  const by=prodBy(),mul=PU==='d'?24:1,f=v=>v==null?'':(v*mul>=100?fmt(v*mul):(Math.round(v*mul*10)/10).toLocaleString('ko-KR'));
+  const rs=names().filter(n=>by[n]?.length).map(n=>({n,r:atT(by[n],t,'m')})).filter(o=>o.r);
+  tip.innerHTML=`<b>${md(t)} ${hm(t)}</b> <span class="mute">${PU==='d'?'천, 하루당':'천, 시간당'}</span><table><tr><td></td><td class="mute">메탈</td><td class="mute">크리</td><td class="mute">듀테</td></tr>${rs.map(o=>`<tr><td>${sw(o.n)}${esc(o.n)}</td><td>${f(o.r.m)}</td><td>${f(o.r.c)}</td><td>${f(o.r.d)}</td></tr>`).join('')}</table><span class="mute">각 계정의 그 시각 직전 기록</span>`;
+  tip.hidden=false;
+  const wrap=tip.parentElement.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+  let lx=ev.clientX-wrap.left+14;if(lx+tw>wrap.width)lx=ev.clientX-wrap.left-tw-14;if(lx<0)lx=Math.max(0,Math.min(wrap.width-tw,ev.clientX-wrap.left-tw/2));
+  let ly=ev.clientY-wrap.top-th-12;if(ly<0)ly=ev.clientY-wrap.top+16;
+  tip.style.left=lx+'px';tip.style.top=ly+'px';
+}
+function prodOut(){$('ptip').hidden=true;for(const k of ['m','c','d']){const l=$('p'+k).querySelector('.xh');if(l)l.setAttribute('visibility','hidden')}}
+for(const k of ['m','c','d']){const s=$('p'+k);s.addEventListener('pointermove',prodHover);s.addEventListener('pointerdown',prodHover);s.addEventListener('pointerleave',prodOut)}
+$('produnit').addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(!b)return;PU=b.dataset.u;for(const x of $('produnit').querySelectorAll('button[data-u]'))x.setAttribute('aria-pressed',String(x===b));prodOut();safe(drawProd)});
+
 function render(){
   try{D=derive()}catch(e){console.error(e)}
   let ti={per:{},line:''};try{ti=tradeInfo()}catch(e){console.error(e)}
@@ -897,7 +978,7 @@ $('allow').addEventListener('click',async()=>{
   catch(e){ERR.dash=e;render()}
   finally{$('allow').disabled=false}
 });
-if(window.ResizeObserver){const ro=new ResizeObserver(()=>drawAll());for(const id of ['chart','timeline','map'])ro.observe($(id))}
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>drawAll());for(const id of ['chart','timeline','map','pm','pc','pd'])ro.observe($(id))}
 setInterval(()=>safe(tick),1000);
 setInterval(render,30000);
 render();
