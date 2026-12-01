@@ -432,14 +432,14 @@ function renderMine(){
   sel.value=meOn()?ME:'';
   if(!meOn()){el.hidden=true;el.innerHTML='';return}
   const a=M.dash.accounts.find(x=>x.name===ME),d=D.A[ME]||{},rk=riskOf(a,d),nt=kst(a.next);
-  const mine=alertList().filter(x=>x.n===ME),req=D.rows.filter(r=>r.acc===ME&&r.rq&&r.t>=Date.now()-24*HR).reverse();
+  const since=Date.now()-12*HR,mine=D.rows.filter(r=>r.acc===ME&&r.al&&r.t>=since).reverse().map(r=>({n:ME,al:r.al,t:r.t,kind:alertKind(r.al)})),req=D.rows.filter(r=>r.acc===ME&&r.rq&&r.t>=since).reverse();
   const al=mine.map(x=>`<li>${kindTag(x.kind)}${esc(recLabel(x))}<span class="sm">원문 ${esc(x.al)}</span></li>`).join('')+req.map(r=>`<li><span class="kind k-etc">요청</span>${esc(agoShort(r.t))} 기록<span class="sm">${esc(r.rq)}</span></li>`).join('');
   el.hidden=false;
   el.innerHTML=`<div class="mine"><div class="mh">${sw(ME)}<b>내 계정 ${esc(ME)}</b><span class="tag" style="margin:0">${esc(a.cls)}${M.gal[ME]?', '+esc(M.gal[ME])+'은하':''}</span></div>
 <div class="mg"><div><span class="sm">점수, 순위</span><b>${fmt(a.score)||'0'}</b><span class="sm">${d.delta!=null?esc(sign(d.delta))+' / 24시간, ':''}${a.rank!=null?fmt(a.rank)+'위':'순위 없음'}</span></div>
 <div><span class="sm">내 다음 접속${nt!=null?' '+esc(hm(nt)):''}</span><b id="mycd">${nt!=null?'':'예정 없음'}</b><span class="sm" id="mycd2"></span></div>
 <div><span class="sm">털릴 각</span><b style="font-size:20px;font-weight:600">${rk?(rk.hold?'판단 보류':esc(rk.lab)):'데이터 부족'}</b><span class="sm">${rk?(rk.hold?'함대 점수 미기록, ':'')+(rk.pile!=null?'예상 누적 자원 약 '+fmt(rk.pile)+'천':'누적 자원 계산 불가'):''}</span></div></div>
-<div class="ma" id="myalerts"><h3>나에게 온 경보</h3>${al?`<ul class="list">${al}</ul>`:'<p class="empty">최근 경보와 요청이 없습니다.</p>'}${M.sum[ME]?`<h3 style="margin-top:10px">내 우편함</h3><p class="empty" style="color:var(--ink)">${esc(M.sum[ME])}</p>`:''}</div></div>`;
+<div class="ma" id="myalerts"><h3>내 계정에서 기록한 경보·요청</h3>${al?`<ul class="list">${al}</ul>`:'<p class="empty">최근 12시간 동안 이 계정에서 기록한 경보·요청이 없습니다.</p>'}<h3 style="margin-top:10px">동맹에서 받은 알림</h3>${M.sum[ME]?`<p class="empty" style="color:var(--ink)">${esc(M.sum[ME])}</p>`:'<p class="empty">받은 알림이 없습니다.</p>'}</div></div>`;
 }
 
 function tick(){
@@ -560,7 +560,10 @@ b:[['Metal Mine','메탈 광산'],['Crystal Mine','크리스탈 광산'],['Deute
 r:[['Energy Technology','에너지'],['Laser Technology','레이저'],['Ion Technology','이온'],['Hyperspace Technology','초공간'],['Plasma Technology','플라즈마'],['Combustion Drive','연소 엔진'],['Impulse Drive','임펄스 엔진'],['Hyperspace Drive','초공간 엔진'],['Espionage Technology','첩보'],['Computer Technology','컴퓨터'],['Astrophysics','천체물리'],['Intergalactic Research Network','은하간 연구망'],['Graviton Technology','중력자'],['Weapons Technology','무기'],['Shielding Technology','보호막'],['Armour Technology','장갑']],
 s:[['Light Fighter','경전투기'],['Heavy Fighter','중전투기'],['Cruiser','순양함'],['Battleship','전함'],['Battlecruiser','전투순양함'],['Bomber','폭격기'],['Destroyer','구축함'],['Deathstar','죽음의 별'],['Reaper','리퍼'],['Pathfinder','패스파인더'],['Small Cargo','소형 화물선'],['Large Cargo','대형 화물선'],['Colony Ship','식민선'],['Recycler','수확선'],['Espionage Probe','정찰기'],['Solar Satellite','태양광 위성'],['Crawler','크롤러']],
 d:[['Rocket Launcher','로켓 발사대'],['Light Laser','경레이저'],['Heavy Laser','중레이저'],['Gauss Cannon','가우스포'],['Ion Cannon','이온포'],['Plasma Turret','플라즈마 포탑'],['Small Shield Dome','소형 보호막'],['Large Shield Dome','대형 보호막'],['Anti-Ballistic Missiles','요격 미사일'],['Interplanetary Missiles','행성간 미사일']]};
-const nk=s=>String(s).toLowerCase().replace(/armor(?!u)/g,'armour').replace(/synthesiser/g,'synthesizer').replace(/[^a-z]/g,'').replace(/technology$/,'').replace(/s$/,'');
+/* 같은 항목을 한 줄로: 영어 이름(Technology 꼬리 무시, 영국식 철자)과 한글 이름(기술 꼬리 무시)을 같은 키로 */
+const nkEn=s=>String(s).toLowerCase().replace(/armor(?!u)/g,'armour').replace(/synthesiser/g,'synthesizer').replace(/[^a-z]/g,'').replace(/technology$/,'').replace(/s$/,'');
+const KOKEY={};for(const c in DICT)for(const [en,ko] of DICT[c])KOKEY[ko.replace(/\s/g,'')]=nkEn(en);
+const nk=s=>{const t=String(s??'').trim();if(/[가-힣]/.test(t)){const k=t.replace(/[^가-힣a-z0-9]/gi,'').replace(/기술$/,'');return KOKEY[k]??('ko:'+k)}return nkEn(t)};
 const IDX={};for(const c in DICT)IDX[c]=Object.fromEntries(DICT[c].map(([en,ko],i)=>[nk(en),[i,ko]]));
 const look=(c,n)=>IDX[c][nk(n)]||[999,n];
 function items(str){const o={};for(const part of String(str??'').split(/,|\n/)){const m=part.trim().match(/^(.+?)[\s:=]+(\d[\d,]*)$/);if(m){const k=m[1].trim(),n=+m[2].replace(/,/g,'');if(isFinite(n))o[k]=(o[k]||0)+n}}return o}
