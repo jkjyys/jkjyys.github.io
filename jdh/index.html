@@ -560,7 +560,7 @@ b:[['Metal Mine','메탈 광산'],['Crystal Mine','크리스탈 광산'],['Deute
 r:[['Energy Technology','에너지'],['Laser Technology','레이저'],['Ion Technology','이온'],['Hyperspace Technology','초공간'],['Plasma Technology','플라즈마'],['Combustion Drive','연소 엔진'],['Impulse Drive','임펄스 엔진'],['Hyperspace Drive','초공간 엔진'],['Espionage Technology','첩보'],['Computer Technology','컴퓨터'],['Astrophysics','천체물리'],['Intergalactic Research Network','은하간 연구망'],['Graviton Technology','중력자'],['Weapons Technology','무기'],['Shielding Technology','보호막'],['Armour Technology','장갑']],
 s:[['Light Fighter','경전투기'],['Heavy Fighter','중전투기'],['Cruiser','순양함'],['Battleship','전함'],['Battlecruiser','전투순양함'],['Bomber','폭격기'],['Destroyer','구축함'],['Deathstar','죽음의 별'],['Reaper','리퍼'],['Pathfinder','패스파인더'],['Small Cargo','소형 화물선'],['Large Cargo','대형 화물선'],['Colony Ship','식민선'],['Recycler','수확선'],['Espionage Probe','정찰기'],['Solar Satellite','태양광 위성'],['Crawler','크롤러']],
 d:[['Rocket Launcher','로켓 발사대'],['Light Laser','경레이저'],['Heavy Laser','중레이저'],['Gauss Cannon','가우스포'],['Ion Cannon','이온포'],['Plasma Turret','플라즈마 포탑'],['Small Shield Dome','소형 보호막'],['Large Shield Dome','대형 보호막'],['Anti-Ballistic Missiles','요격 미사일'],['Interplanetary Missiles','행성간 미사일']]};
-const nk=s=>String(s).toLowerCase().replace(/armor(?!u)/g,'armour').replace(/synthesiser/g,'synthesizer').replace(/[^a-z]/g,'').replace(/s$/,'');
+const nk=s=>String(s).toLowerCase().replace(/armor(?!u)/g,'armour').replace(/synthesiser/g,'synthesizer').replace(/[^a-z]/g,'').replace(/technology$/,'').replace(/s$/,'');
 const IDX={};for(const c in DICT)IDX[c]=Object.fromEntries(DICT[c].map(([en,ko],i)=>[nk(en),[i,ko]]));
 const look=(c,n)=>IDX[c][nk(n)]||[999,n];
 function items(str){const o={};for(const part of String(str??'').split(/,|\n/)){const m=part.trim().match(/^(.+?)[\s:=]+(\d[\d,]*)$/);if(m){const k=m[1].trim(),n=+m[2].replace(/,/g,'');if(isFinite(n))o[k]=(o[k]||0)+n}}return o}
@@ -572,7 +572,8 @@ function detModel(){
     const bld=planets(r.b).map(p=>({coord:p.coord,it:items(p.body)}));
     const df={},dp=planets(r.d);for(const p of dp)for(const [k,v] of Object.entries(items(p.body)))df[k]=(df[k]||0)+v;
     if(!dp.length)Object.assign(df,items(r.d));
-    out[r.acc]={t:r.t,pl,bld,res:items(r.r),ship:items(r.s),def:df,memo:r.memo};
+    const blank=x=>!String(x??'').trim();
+    out[r.acc]={t:r.t,pl,bld,res:blank(r.r)?null:items(r.r),ship:blank(r.s)?null:items(r.s),def:blank(r.d)?null:df,memo:r.memo};
   }
   return out;
 }
@@ -591,8 +592,8 @@ function renderDet(){
   const dm=detModel(),acc=names(),have=acc.filter(n=>dm[n]);
   if(!have.length){$('det').innerHTML='<p class="empty" style="grid-column:1/-1">아직 계정 현황을 적은 피클이 없습니다. 피클이 v2.0 규칙대로 계정 현황 탭을 채우면 건물, 연구, 함선, 방어가 여기에 표로 나타납니다.</p>';return}
   const age=n=>{const t=srv(dm[n]?.t);return t!=null?ago(t):''};
-  const bcols=[];for(const n of acc){const d=dm[n];if(!d){bcols.push({acc:n,label:n,sub:'미기록',vals:null});continue}for(const p of d.bld){const f=d.pl.find(q=>q.coord===p.coord);bcols.push({acc:n,label:p.coord.replace(/^\d+:/,''),sub:f&&f.max?`${f.used}/${f.max}칸`:n,vals:p.it})}}
-  const acols=k=>acc.map(n=>({acc:n,label:n,sub:dm[n]?age(n):'미기록',vals:dm[n]?dm[n][k]:null}));
+  const bcols=[];for(const n of acc){const d=dm[n];if(!d||!d.bld.length){bcols.push({acc:n,label:n,sub:'미기록',vals:null});continue}for(const p of d.bld){const f=d.pl.find(q=>q.coord===p.coord);bcols.push({acc:n,label:p.coord.replace(/^\d+:/,''),sub:f&&f.max?`${f.used}/${f.max}칸`:n,vals:p.it})}}
+  const acols=k=>acc.map(n=>({acc:n,label:n,sub:dm[n]&&dm[n][k]?age(n):'미기록',vals:dm[n]?dm[n][k]:null}));
   const plRows=acc.filter(n=>dm[n]).flatMap(n=>dm[n].pl.filter(p=>p.max>0).map(p=>`<span>${sw(n)}${esc(p.coord)}</span><span class="tr"><i style="width:${Math.min(100,100*(p.used||0)/p.max).toFixed(1)}%;background:${colorOf(n)}"></i></span><span class="t">${fmt(p.used)}/${fmt(p.max)}</span>`)).join('');
   const memo=acc.filter(n=>dm[n]&&dm[n].memo).map(n=>`<span class="sm">${sw(n)}${esc(n)}: ${esc(dm[n].memo)}</span>`).join('');
   $('det').innerHTML=`<div>${plRows?`<h3>행성 필드 사용</h3><div class="pl">${plRows}</div>`:''}${heat('건물 (행성별 레벨)','b',bcols)}${memo?`<div style="margin-top:12px">${memo}</div>`:''}</div><div>${heat('연구 레벨','r',acols('res'))}</div><div>${heat('함선 (계정 전체 수량)','s',acols('ship'))}</div><div>${heat('방어 (모든 행성 합계)','d',acols('def'))}</div>`;
