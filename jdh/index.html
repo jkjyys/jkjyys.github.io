@@ -137,6 +137,13 @@ table.hm{border-collapse:collapse;width:100%}
 .hm th[scope=row]{text-align:left;font-weight:400;white-space:nowrap}
 .hm td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:44px}
 .hm td.no{color:var(--mut)}
+button.nm{background:none;color:inherit;font:inherit;font-weight:400;min-height:0;padding:4px 0;border:0;border-bottom:1px dotted var(--mut);border-radius:0;cursor:pointer;text-align:left;line-height:1.3}
+button.nm:hover{color:var(--acc);border-bottom-color:var(--acc)}
+dialog#info{max-width:min(92vw,420px);border:1px solid var(--rule);border-radius:12px;background:var(--bg2);color:var(--ink);padding:18px 20px}
+dialog#info::backdrop{background:rgba(0,0,0,.55)}
+dialog#info h3{margin:0 0 2px}
+dialog#info p{margin:10px 0 0;line-height:1.6}
+dialog#info form{margin-top:16px;text-align:right}
 .pl{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:6px 10px;align-items:center;font-size:14px;margin-bottom:14px}
 .pl .tr{height:10px;background:var(--track);border-radius:5px;position:relative}
 .pl .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
@@ -198,8 +205,9 @@ table.hm{border-collapse:collapse;width:100%}
 
 <section class="band"><div class="wrap">
   <h2>함대와 기지</h2>
-  <p class="lede">계정 현황 탭에서 읽은 건물, 연구, 함선, 방어입니다. 칸이 진할수록 그 줄에서 높은 값입니다.</p>
+  <p class="lede">계정 현황 탭에서 읽은 건물, 연구, 함선, 방어입니다. 칸이 진할수록 그 줄에서 높은 값입니다. 이름을 누르면 설명이 나옵니다.</p>
   <div class="det" id="det"></div>
+  <dialog id="info" aria-labelledby="info-h"><h3 id="info-h"></h3><span class="sm" id="info-sub"></span><p id="info-t"></p><form method="dialog"><button type="submit">닫기</button></form></dialog>
 </div></section>
 
 <section class="band mid"><div class="wrap">
@@ -566,6 +574,71 @@ const KOKEY={};for(const c in DICT)for(const [en,ko] of DICT[c])KOKEY[ko.replace
 const nk=s=>{const t=String(s??'').trim();if(/[가-힣]/.test(t)){const k=t.replace(/[^가-힣a-z0-9]/gi,'').replace(/기술$/,'');return KOKEY[k]??('ko:'+k)}return nkEn(t)};
 const IDX={};for(const c in DICT)IDX[c]=Object.fromEntries(DICT[c].map(([en,ko],i)=>[nk(en),[i,ko]]));
 const look=(c,n)=>IDX[c][nk(n)]||[999,n];
+/* 이름을 누르면 나오는 설명. DICT와 같은 순서 */
+const DESC_T={
+b:['메탈을 캐는 기본 광산. 거의 모든 건물과 함선에 가장 많이 들어가는 자원이다. 레벨이 오를수록 생산과 에너지 소모가 함께 늘고, 행성 위치 8번에 가까울수록 생산 보너스가 크다.',
+'크리스탈을 캐는 광산. 연구와 고급 함선에 많이 쓰인다. 행성 위치 1~3번에서 생산 보너스가 있다.',
+'듀테륨을 만든다. 함대 연료이자 고급 연구 재료다. 행성 온도가 낮을수록 생산이 많고, 같은 레벨의 메탈, 크리스탈 광산보다 에너지를 더 쓴다.',
+'자원 없이 에너지를 만든다. 광산을 올리면 에너지가 모자라기 쉬워서 함께 올려야 한다. 에너지가 부족하면 모든 광산 생산이 그 비율만큼 줄어든다.',
+'듀테륨을 태워 에너지를 만든다. 에너지 기술이 높을수록 더 많이 만든다. 대신 듀테륨 순생산이 줄어든다.',
+'건물 건설 시간을 줄인다. 조선소와 나노 공장의 선행 조건이다.',
+'레벨마다 건물, 함선, 방어시설을 만드는 시간을 절반으로 줄인다. 로봇 공장 10과 컴퓨터 기술 10이 필요하다.',
+'함선과 방어시설을 만드는 곳. 레벨이 높을수록 생산이 빨라지고 큰 함선이 열린다.',
+'연구를 하는 곳. 레벨이 높을수록 연구가 빨라지고 고급 연구가 열린다.',
+'메탈을 쌓아 둘 수 있는 한도를 늘린다. 한도가 차면 메탈 광산 생산이 멈춘다.',
+'크리스탈을 쌓아 둘 수 있는 한도를 늘린다. 한도가 차면 크리스탈 광산 생산이 멈춘다.',
+'듀테륨을 쌓아 둘 수 있는 한도를 늘린다. 한도가 차면 듀테륨 생산이 멈춘다.',
+'행성에서 쓸 수 있는 필드 수를 늘린다. 필드가 모자란 행성을 넓힐 때 쓴다.',
+'내 행성 궤도에서 대기 중인 동맹원 함대에 듀테륨을 보급한다. 연합 방어 때 쓰인다.',
+'방어 전투에서 부서진 내 함선 일부를 난파선으로 남겨 수리할 수 있게 한다.',
+'요격 미사일과 행성간 미사일을 보관한다. 레벨이 높을수록 더 많이 보관한다.'],
+r:['에너지를 다루는 기본 연구. 핵융합로 효율을 높이고, 많은 고급 연구와 건물의 선행 조건이다.',
+'레이저 무기 연구. 경레이저, 중레이저 같은 방어시설과 여러 연구의 선행 조건이다.',
+'이온 무기 연구. 이온포와 순양함의 선행 조건이다.',
+'초공간 엔진과 고급 연구의 선행 조건이다. 함선 화물칸 용량도 늘린다.',
+'메탈, 크리스탈, 듀테륨 생산을 늘린다(메탈 효과가 가장 크다). 플라즈마 포탑과 폭격기의 선행 조건이라 콜렉터 성장에 중요하다.',
+'소형 화물선, 대형 화물선, 경전투기, 수확선, 정찰기처럼 연소 엔진을 쓰는 함선을 레벨마다 10%씩 빠르게 한다.',
+'중전투기, 순양함, 폭격기, 식민선처럼 임펄스 엔진을 쓰는 함선을 레벨마다 20%씩 빠르게 한다.',
+'전함, 전투순양함, 구축함, 죽음의 별처럼 큰 함선을 레벨마다 30%씩 빠르게 한다.',
+'정찰 보고에 나오는 정보량을 늘리고 상대가 나를 정찰하기 어렵게 한다. 들어오는 공격 함대 정보도 더 자세히 보인다.',
+'동시에 보낼 수 있는 함대 수(함대 슬롯)를 레벨마다 하나씩 늘린다.',
+'가질 수 있는 식민지 수와 원정 슬롯을 늘린다. 홀수 레벨마다 식민지가 하나 더 열린다.',
+'여러 행성의 연구소를 묶어 한 연구에 함께 쓰게 해서 연구 시간을 줄인다.',
+'죽음의 별을 만들 때 필요한 연구. 자원 대신 아주 큰 에너지가 필요하다.',
+'모든 함선과 방어시설의 공격력을 레벨마다 10% 올린다.',
+'모든 함선과 방어시설의 보호막을 레벨마다 10% 올린다.',
+'모든 함선과 방어시설의 구조(체력)를 레벨마다 10% 올린다.'],
+s:['싸고 빨리 만드는 기본 전투기. 혼자서는 약하지만 큰 함대에서 피해를 대신 받아 주는 역할을 한다.',
+'경전투기보다 튼튼하고 공격력이 높은 전투기.',
+'경전투기와 로켓 발사대를 상대로 연속 사격을 하는 함선. 초반 약탈과 방어 돌파에 많이 쓴다.',
+'공격력과 내구가 높은 주력 전투함.',
+'다른 전투함을 상대로 연속 사격을 하는 빠른 전투함. 화물칸이 있어 약탈에도 쓴다.',
+'방어시설 파괴에 특화된 함선. 방어가 두꺼운 행성을 칠 때 쓴다.',
+'전투순양함 상대로 강하고 내구가 매우 높은 대형 전투함.',
+'가장 크고 비싼 함선. 공격력과 내구가 압도적이고 달을 파괴할 수 있다.',
+'장군 클래스만 만들 수 있는 전투함. 전투가 끝나면 잔해 일부를 바로 거둬들인다.',
+'탐험가 클래스만 만들 수 있는 함선. 원정 성과가 좋고 원정 위치의 잔해를 거둘 수 있다. 다른 클래스도 원정에서 얻으면 쓸 수 있다.',
+'자원을 나르는 작고 빠른 운송선. 거래 수송, 원정, 약탈의 기본이다.',
+'화물칸이 큰 운송선. 많은 자원을 한 번에 옮길 때 쓴다.',
+'빈 자리에 새 식민지를 세운다. 쓰면 사라진다.',
+'전투 뒤 우주에 남은 잔해(메탈, 크리스탈)를 거둬들인다.',
+'다른 행성을 정찰해 자원, 함대, 방어, 건물 정보를 가져온다. 아주 빠르지만 쉽게 격추된다.',
+'행성 궤도에서 에너지를 만든다. 행성 온도가 높을수록 많이 만들지만 공격받으면 쉽게 부서진다.',
+'광산 생산을 늘리는 장치. 대신 에너지를 쓰고, 둘 수 있는 수는 광산 레벨 합에 비례한다. 콜렉터는 효과가 더 크다.'],
+d:['가장 싸고 빨리 만드는 방어시설. 많이 깔아서 적의 공격을 분산시킨다.',
+'로켓 발사대보다 강한 기본 레이저 방어.',
+'공격력과 내구가 높아진 레이저 방어.',
+'큰 탄을 쏘는 강한 방어. 중대형 함선 상대로 효과적이다.',
+'보호막이 두꺼운 방어시설. 다른 방어를 지키는 역할을 한다.',
+'가장 강한 방어 포탑. 큰 함선에도 큰 피해를 준다.',
+'행성 전체를 덮는 보호막. 행성당 하나만 지을 수 있다.',
+'소형 보호막보다 훨씬 강한 행성 보호막. 행성당 하나만 지을 수 있다.',
+'날아오는 행성간 미사일을 요격한다. 미사일 격납고에 보관한다.',
+'다른 행성의 방어시설을 부수는 미사일. 미사일 격납고에 보관한다.']};
+const CATN={b:'건물',r:'연구',s:'함선',d:'방어시설'};
+const DESC={};for(const c in DICT)DICT[c].forEach(([en,ko],i)=>{if(DESC_T[c][i])DESC[c+':'+nk(en)]={en,ko,c,t:DESC_T[c][i]}});
+function showInfo(c,key){const v=DESC[c+':'+key],dl=$('info');if(!v||!dl)return;$('info-h').textContent=v.ko;$('info-sub').textContent=v.en+', '+CATN[v.c];$('info-t').textContent=v.t;if(dl.showModal)dl.showModal();else dl.setAttribute('open','')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.nm');if(b){showInfo(b.dataset.c,b.dataset.k);return}const dl=$('info');if(dl&&e.target===dl)dl.close()});
 function items(str){const o={};for(const part of String(str??'').split(/,|\n/)){const m=part.trim().match(/^(.+?)[\s:=]+(\d[\d,]*)$/);if(m){const k=m[1].trim(),n=+m[2].replace(/,/g,'');if(isFinite(n))o[k]=(o[k]||0)+n}}return o}
 function planets(str){return String(str??'').split(/\s+\/\s+|\n/).map(ch=>{const m=ch.trim().match(/^\[([^\]]+)\]\s*(.*)$/);return m?{coord:m[1],body:m[2]}:null}).filter(Boolean)}
 function detModel(){
@@ -588,7 +661,7 @@ function heat(title,cat,cols){
   const get=(c,key)=>{for(const [k,v] of Object.entries(c.vals||{}))if(nk(k)===key)return v;return null};
   const head=`<thead><tr><th></th>${cols.map(c=>`<th>${sw(c.acc)}${esc(c.label)}${c.sub?`<span class="sm">${esc(c.sub)}</span>`:''}</th>`).join('')}</tr></thead>`;
   const body=rows.map(([key,r])=>{const vs=cols.map(c=>get(c,key)),mx=Math.max(1,...vs.map(v=>v||0));
-    return `<tr><th scope="row">${esc(r.ko)}</th>${cols.map((c,j)=>{const v=vs[j];if(!c.vals)return '<td class="no">미기록</td>';if(v==null)return '<td class="no">0</td>';return `<td style="background:color-mix(in srgb,${colorOf(c.acc)} ${Math.round(8+40*v/mx)}%,transparent)">${fmt(v)}</td>`}).join('')}</tr>`}).join('');
+    return `<tr><th scope="row">${DESC[cat+':'+key]?`<button type="button" class="nm" data-c="${cat}" data-k="${key}">${esc(r.ko)}</button>`:esc(r.ko)}</th>${cols.map((c,j)=>{const v=vs[j];if(!c.vals)return '<td class="no">미기록</td>';if(v==null)return '<td class="no">0</td>';return `<td style="background:color-mix(in srgb,${colorOf(c.acc)} ${Math.round(8+40*v/mx)}%,transparent)">${fmt(v)}</td>`}).join('')}</tr>`}).join('');
   return `<h3>${esc(title)}</h3><div class="scroll"><table class="hm">${head}<tbody>${body}</tbody></table></div>`;
 }
 function renderDet(){
