@@ -173,37 +173,96 @@ details.tv{margin-top:10px}details.tv>summary{cursor:pointer;color:var(--acc);fo
 @media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols>.wide{grid-column:1/-1}.two,.det{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){#growth .hb{grid-template-columns:max-content minmax(0,1fr)}#growth .hb .v{grid-column:1/-1;text-align:left;margin-top:-4px}.alertbar{font-size:14px;padding:8px 16px}.cards,.cols{grid-template-columns:minmax(0,1fr)}.live{align-items:flex-start}.ctl{justify-content:flex-start}.next,.chip{text-align:left}.fig{height:300px;min-height:280px}.fig.tl{height:200px;min-height:0}.fig.map{height:236px;min-height:0}}
+
+/* 오게임식 배치: 위 자원 막대, 왼쪽 메뉴, 가운데 내용, 오른쪽 계정 목록 */
+.sticky{position:sticky;top:0;z-index:6}
+.alertbar{position:static}
+.top{background:var(--bg2);border-bottom:1px solid var(--rule);padding:14px max(2vw,16px) 12px}
+.topin{max-width:1480px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:start}
+.top h1{font-size:clamp(24px,2.6vw,34px)}
+.top .sub{font-size:15px;margin-top:4px}
+.top .live{width:auto}
+.top .kpis{grid-column:1/-1;margin:4px 0 0;padding:10px 0 0;gap:8px 20px;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr))}
+.top .kpi b{font-size:clamp(20px,2vw,26px)}
+.top .kpi span{font-size:13px}
+.shell{max-width:1480px;margin:0 auto;display:grid;grid-template-columns:190px minmax(0,1fr) 230px;gap:0 28px;padding:0 max(2vw,16px)}
+.side,.accts{position:sticky;top:calc(var(--sth,0px) + 16px);align-self:start;margin-top:22px;max-height:calc(100vh - var(--sth,0px) - 32px);overflow:auto}
+.side a{display:flex;align-items:center;min-height:44px;padding:0 14px;margin-bottom:4px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;border:1px solid var(--rule);background:var(--bg2)}
+.side a:hover{border-color:var(--acc)}
+.side a[aria-current=page]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.side a .n{margin-left:auto;font-size:12px;font-weight:600;min-width:20px;text-align:center;border-radius:999px;padding:1px 6px;background:var(--warn);color:#fff}
+.main{padding:22px 0 30px}
+.view h2{margin:0 0 12px;font-size:clamp(22px,2.2vw,28px)}
+.view h3{margin:22px 0 8px;font-size:17px}
+.view.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px}.view.two .full{grid-column:1/-1}
+.ovtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px 28px;align-items:start;border-bottom:1px solid var(--rule);padding-bottom:14px}
+.ovtop .next{text-align:left;padding-top:22px}
+.ovtop h3{margin-top:0}
+.foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
+.ovd{margin-top:18px}.ovd h3{margin:0 0 6px}.ovd p{margin:0 0 6px;line-height:1.5}.ovd a{color:var(--acc);font-weight:600}
+.side a .n.o,.tabs a .n.o{background:var(--c0)}
+.ah{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
+.acct{display:block;width:100%;text-align:left;background:var(--bg2);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;margin-bottom:8px;min-height:44px;font-weight:400;line-height:1.35}
+.acct:hover{border-color:var(--acc)}
+.acct[aria-pressed=true]{border:2px solid var(--acc);padding:9px 11px}
+.acct b{font-weight:600;font-size:15px}
+.acct .r{display:block;font-size:13px;color:var(--mut);margin-top:2px;font-variant-numeric:tabular-nums}
+.acct .r .warn{color:var(--warn)}
+.tabs{display:none}
+@media(max-width:1100px){.shell{grid-template-columns:170px minmax(0,1fr)}.accts{display:none}}
+@media(max-width:760px){
+ .shell{grid-template-columns:minmax(0,1fr)}.side{display:none}
+ .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-bottom:1px solid var(--rule);padding:8px 16px}
+ .tabs::-webkit-scrollbar{display:none}
+ .tabs a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+ .tabs a[aria-current=page]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+ .tabs a .n{margin-left:6px;font-size:12px;border-radius:999px;padding:0 6px;background:var(--warn);color:#fff}
+ .topin{grid-template-columns:minmax(0,1fr)}.top .live{align-items:flex-start}.top .ctl{justify-content:flex-start}.top .chip{text-align:left}
+ .top .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .main{padding-top:16px}
+ .ovtop{grid-template-columns:minmax(0,1fr)}.ovtop .next{padding-top:0}
+ .view.two{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
-<div class="alertbar" id="alertbar" role="status" hidden></div>
-<section class="band"><div class="wrap">
-  <div class="head">
-    <div>
-      <h1 id="title">JDH 동맹 현황</h1>
-      <p class="sub" id="sub">시트 데이터를 불러오는 중입니다.</p>
+<div class="sticky" id="sticky"><div class="alertbar" id="alertbar" role="status" hidden></div><nav class="tabs" id="tabs" aria-label="메뉴"></nav></div>
+<header class="top"><div class="topin">
+  <div class="tl"><h1 id="title">JDH 동맹 현황</h1><p class="sub" id="sub">시트 데이터를 불러오는 중입니다.</p></div>
+  <div class="live">
+    <div class="ctl">
+      <label class="mepick"><span>내 계정</span><select id="me" aria-label="내 계정 고정"><option value="">전체 동맹</option></select></label>
+      <button class="ghost" id="mode" type="button">라이트 모드</button>
+      <button class="ghost" id="refresh" type="button">지금 갱신</button>
+      <button id="allow" type="button" hidden>Google Sheets 읽기 허용</button>
     </div>
-    <div class="live">
-      <div class="ctl">
-        <label class="mepick"><span>내 계정</span><select id="me" aria-label="내 계정 고정"><option value="">전체 동맹</option></select></label>
-        <button class="ghost" id="mode" type="button">라이트 모드</button>
-        <button class="ghost" id="refresh" type="button">지금 갱신</button>
-        <button id="allow" type="button" hidden>Google Sheets 읽기 허용</button>
-      </div>
-      <div class="next" id="next"></div>
-      <div class="chip"><span class="dot" id="dot"></span><span id="status">연결 확인 중</span></div>
-    </div>
+    <div class="chip"><span class="dot" id="dot"></span><span id="status">연결 확인 중</span></div>
   </div>
-  <div id="mine" hidden></div>
   <div class="kpis" id="kpis"></div>
-  <div class="legend" id="legend"></div>
-  <div class="badges" id="badges"></div>
-  <div class="fig" aria-label="계정별 점수 추이"><svg id="chart" role="img"></svg></div>
-  <p class="note">접속로그의 한국시각 기준 점수 궤적입니다. 같은 시각 중복 기록은 뺐습니다. 추월 예상은 최근 24시간 점수 증가 속도가 그대로 간다고 가정한 값입니다.</p>
-  <details class="fold" id="f-growth" open><summary>성장 체질 분해 <span class="sm" id="growthsum"></span></summary><div>
-    <p class="lede">하루 점수 증가 속도를 광산 생산으로 설명되는 몫(진한 막대)과 광산 생산 추정치 초과분(빗금 막대)으로 나눴습니다. 초과분은 원정, 약탈, 이벤트뿐 아니라 전에 모아 둔 자원을 오늘 써도 커집니다. 점수는 자원 종류와 상관없이 1,000당 1점이라 광산 한도는 생산 합계로 잡았고, 세로 눈금이 그 한도입니다. 속도는 최근 24시간 기록 전체에 맞춘 추세선 기울기이고, 기록이 24시간이 안 되면 초기 추정으로 표시합니다.</p>
-    <div id="growth"></div></div></details>
-  <details class="fold" id="f-prod" open><summary>자원 생산 추이 <span class="sm" id="prodsum"></span></summary><div>
+</div></header>
+<div class="shell">
+  <nav class="side" id="side" aria-label="메뉴"></nav>
+  <main class="main" id="main">
+    <section class="view" id="v-개요" aria-labelledby="h-개요">
+      <h2 id="h-개요">개요</h2>
+      <div id="mine" hidden></div>
+      <div class="ovtop">
+        <div><div class="next" id="next"></div><div class="ovd" id="ovdeals"></div></div>
+        <div><h3>경보와 우편함</h3><div id="alerts"></div></div>
+      </div>
+      <h3>함장 카드</h3>
+      <p class="lede">막대는 하루 생산을 메탈 환산으로 나눈 것입니다. 진한 순서로 메탈, 크리스탈(x1.5), 듀테륨(x3). 오른쪽 위 털릴 각 게이지는 마지막 접속 뒤 쌓였을 자원(12시간치면 만점)과 함대 점수 비중(50%면 만점)을 6:4로 섞은 참고 값입니다. 접속로그에 함대 점수가 비어 있으면 판단을 보류하고 예상 누적 자원만 보여 줍니다. 0으로 적힌 경우는 0으로 계산합니다.</p>
+      <div class="cards" id="cards"></div>
+      <p class="hint" id="trade"></p>
+      <h3>점수 추이</h3>
+      <div class="legend" id="legend"></div>
+      <div class="badges" id="badges"></div>
+      <div class="fig" aria-label="계정별 점수 추이"><svg id="chart" role="img"></svg></div>
+      <p class="note">접속로그의 한국시각 기준 점수 궤적입니다. 같은 시각 중복 기록은 뺐습니다. 추월 예상은 최근 24시간 점수 증가 속도가 그대로 간다고 가정한 값입니다.</p>
+    </section>
+    <section class="view" id="v-자원" aria-labelledby="h-자원" hidden>
+      <h2 id="h-자원">자원</h2>
+      <details class="fold" id="f-prod" open><summary>자원 생산 추이 <span class="sm" id="prodsum"></span></summary><div>
     <p class="lede">접속로그에 적힌 계정별 시간당 생산(천 단위)을 최근 48시간 동안 그렸습니다. 하루당은 시간당 값에 24를 곱한 값입니다. 좁은 화면에서는 선 끝에 이름만 쓰고, 값은 표나 그래프를 눌러서 봅니다. 행성별 생산은 시트에 없어 계정 합계만 보여 줍니다. 그래프를 가리키거나 누르면 그 시각의 값이 나옵니다.</p>
     <div class="filters" id="produnit" role="group" aria-label="생산 단위"><span class="lb">단위</span><button type="button" data-u="h" aria-pressed="true">시간당</button><button type="button" data-u="d" aria-pressed="false">하루당</button></div>
     <div class="pwrap"><div class="pgrid">
@@ -213,53 +272,49 @@ details.tv{margin-top:10px}details.tv>summary{cursor:pointer;color:var(--acc);fo
     </div><div class="ptip" id="ptip" hidden></div></div>
     <details class="tv"><summary>표로 보기</summary><div class="scroll" id="ptable"></div></details>
   </div></details>
-</div></section>
-
-<section class="band mid"><div class="wrap">
-  <h2>함장 카드</h2>
-  <p class="lede">막대는 하루 생산을 메탈 환산으로 나눈 것입니다. 진한 순서로 메탈, 크리스탈(x1.5), 듀테륨(x3). 오른쪽 위 털릴 각 게이지는 마지막 접속 뒤 쌓였을 자원(12시간치면 만점)과 함대 점수 비중(50%면 만점)을 6:4로 섞은 참고 값입니다. 접속로그에 함대 점수가 비어 있으면 판단을 보류하고 예상 누적 자원만 보여 줍니다. 0으로 적힌 경우는 0으로 계산합니다.</p>
-  <div class="cards" id="cards"></div>
-  <p class="hint" id="trade"></p>
-</div></section>
-
-<section class="band"><div class="wrap">
-  <h2>함대와 기지</h2>
-  <p class="lede">계정 현황 탭에서 읽은 건물, 연구, 함선, 방어입니다. 칸이 진할수록 그 줄에서 높은 값이고, 아직 짓지 않은 항목은 0입니다. 이름을 누르면 설명이 나옵니다.</p>
+      <details class="fold" id="f-growth" open><summary>성장 체질 분해 <span class="sm" id="growthsum"></span></summary><div>
+    <p class="lede">하루 점수 증가 속도를 광산 생산으로 설명되는 몫(진한 막대)과 광산 생산 추정치 초과분(빗금 막대)으로 나눴습니다. 초과분은 원정, 약탈, 이벤트뿐 아니라 전에 모아 둔 자원을 오늘 써도 커집니다. 점수는 자원 종류와 상관없이 1,000당 1점이라 광산 한도는 생산 합계로 잡았고, 세로 눈금이 그 한도입니다. 속도는 최근 24시간 기록 전체에 맞춘 추세선 기울기이고, 기록이 24시간이 안 되면 초기 추정으로 표시합니다.</p>
+    <div id="growth"></div></div></details>
+    </section>
+    <section class="view" id="v-함대" aria-labelledby="h-함대" hidden>
+      <h2 id="h-함대">함대와 기지</h2>
+      <p class="lede">계정 현황 탭에서 읽은 건물, 연구, 함선, 방어입니다. 칸이 진할수록 그 줄에서 높은 값이고, 아직 짓지 않은 항목은 0입니다. 이름을 누르면 설명이 나옵니다.</p>
   <div class="det" id="det"></div>
   <dialog id="info" aria-labelledby="info-h"><h3 id="info-h"></h3><span class="sm" id="info-sub"></span><p id="info-t"></p><form method="dialog"><button type="submit">닫기</button></form></dialog>
-</div></section>
-
-<section class="band mid"><div class="wrap">
-  <h2>24시간 접속 기록</h2>
-  <p class="lede">눈금 하나가 피클의 접속 기록 한 줄입니다. 빈 원은 다음 접속 예정, 색이 찬 원은 예정을 15분 넘긴 접속, 붉은 음영은 네 계정 모두 2시간 넘게 접속하지 않은 동맹 공백입니다.</p>
+    </section>
+    <section class="view two" id="v-은하" aria-labelledby="h-은하" hidden>
+      <h2 id="h-은하" class="full">은하</h2>
+      <div><h3>은하 지도</h3><p class="lede">점 하나가 개척한 식민지이고, 크기는 화면 최대 필드입니다. 띠 왼쪽 이름이 그 은하 담당입니다. 테두리만 있는 점은 포기한 곳입니다.</p>
+    <div class="fig map" aria-label="은하별 식민지 위치"><svg id="map" role="img"></svg></div></div>
+  <div><h3>식민지 필드</h3><p class="lede">세로 눈금이 클래스별 하한(콜렉터 250, 탐험가 290)입니다.</p><div id="fields"></div><p class="note" id="colstat"></p><div id="colinfo" style="margin-top:16px"></div></div>
+    </section>
+    <section class="view" id="v-원정" aria-labelledby="h-원정" hidden>
+      <h2 id="h-원정">원정</h2>
+      <p class="lede">계정별 원정 결과 수와 회당 평균 획득 자원(메탈 환산, 천)입니다.</p><div id="exp"></div><div id="team" style="margin-top:18px"></div><div class="meter" id="bh"></div>
+    </section>
+    <section class="view" id="v-협의" aria-labelledby="h-협의" hidden>
+      <h2 id="h-협의">협의</h2>
+      <p class="lede">정상 거래, ACS 협의, 표적 예약 가운데 진행 중인 건입니다.</p>
+      <div id="deals"></div>
+    </section>
+    <section class="view" id="v-접속" aria-labelledby="h-접속" hidden>
+      <h2 id="h-접속">접속 기록</h2>
+      <p class="lede">눈금 하나가 피클의 접속 기록 한 줄입니다. 빈 원은 다음 접속 예정, 색이 찬 원은 예정을 15분 넘긴 접속, 붉은 음영은 네 계정 모두 2시간 넘게 접속하지 않은 동맹 공백입니다.</p>
   <div class="fig tl" aria-label="최근 24시간 접속 타임라인"><svg id="timeline" role="img"></svg></div>
   <p class="note" id="gapnote"></p>
   <details class="fold" id="f-work" open><summary>피클 근무 태도 리포트 <span class="sm" id="worksum"></span></summary><div>
     <p class="lede">정시율은 직전 기록에 적힌 다음 접속 예정보다 15분 넘게 늦지 않은 접속의 비율(최근 7일)입니다. 세션당 점수는 최근 24시간 점수 증가를 그 사이 접속 횟수로 나눈 값입니다.</p>
     <div class="scroll" id="work"></div></div></details>
-</div></section>
-
-<section class="band"><div class="wrap two">
-  <div><h2>은하 지도</h2><p class="lede">점 하나가 개척한 식민지이고, 크기는 화면 최대 필드입니다. 띠 왼쪽 이름이 그 은하 담당입니다. 테두리만 있는 점은 포기한 곳입니다.</p>
-    <div class="fig map" aria-label="은하별 식민지 위치"><svg id="map" role="img"></svg></div></div>
-  <div><h2>식민지 필드</h2><p class="lede">세로 눈금이 클래스별 하한(콜렉터 250, 탐험가 290)입니다.</p><div id="fields"></div><p class="note" id="colstat"></p><div id="colinfo" style="margin-top:16px"></div></div>
-</div></section>
-
-<section class="band mid"><div class="wrap cols">
-  <div><h2>원정</h2><p class="lede">계정별 원정 결과 수와 회당 평균 획득 자원(메탈 환산, 천)입니다.</p><div id="exp"></div><div id="team" style="margin-top:18px"></div><div class="meter" id="bh"></div></div>
-  <div><h2>경보와 우편함</h2><div id="alerts"></div></div>
-  <div class="wide"><h2>진행 중 협의</h2><div id="deals"></div></div>
-</div></section>
-
-<section class="band"><div class="wrap">
-  <h2>최근 활동</h2>
-  <div class="filters" id="filters" aria-label="최근 활동 필터"></div>
-  <ul class="list" id="feed"></ul>
-</div></section>
-
-<section class="band mid"><div class="wrap foot">
-  <p>데이터 출처: JDH 동맹 공유 시트를 자동으로 옮겨 담는 <a href="https://docs.google.com/spreadsheets/d/1JPWkjzaSXBssGbWADG87Q3c0KtlvGj07IjwVODIFpE0/edit" target="_blank" rel="noopener">읽기 전용 공개 사본</a>. 1분마다 다시 읽고, 원본 시트의 변경이 사본에 반영되기까지 몇 분 걸릴 수 있습니다.</p>
-</div></section>
+    </section>
+    <section class="view" id="v-활동" aria-labelledby="h-활동" hidden>
+      <h2 id="h-활동">최근 활동</h2>
+      <div class="filters" id="filters" aria-label="최근 활동 필터"></div>
+      <ul class="list" id="feed"></ul>
+    </section>
+    <footer class="foot"><p>데이터 출처: JDH 동맹 공유 시트를 자동으로 옮겨 담는 <a href="https://docs.google.com/spreadsheets/d/1JPWkjzaSXBssGbWADG87Q3c0KtlvGj07IjwVODIFpE0/edit" target="_blank" rel="noopener">읽기 전용 공개 사본</a>. 1분마다 다시 읽고, 원본 시트의 변경이 사본에 반영되기까지 몇 분 걸릴 수 있습니다.</p></footer>
+  </main>
+  <aside class="accts" aria-label="계정 목록"><h2 class="ah">계정</h2><div id="accts"></div></aside>
+</div>
 
 <script>
 {
@@ -799,6 +854,8 @@ function renderOps(){
   const mail=M.dash.accounts.filter(a=>M.sum[a.name]).map(a=>`<li>${sw(a.name)}<b>${esc(a.name)}</b><span class="sm">${esc(M.sum[a.name])}</span></li>`).join('');
   $('alerts').innerHTML=`<h3>최근 12시간</h3>${al?`<ul class="list">${al}</ul>`:'<p class="empty">경보와 요청이 없습니다.</p>'}<h3 style="margin-top:18px">우편함</h3>${mail?`<ul class="list">${mail}</ul>`:'<p class="empty">모든 우편함이 비어 있습니다.</p>'}`;
   const tt=tradeTimes().filter(t=>!t.cancel),open=tt.filter(t=>!t.fin),recent=tt.filter(t=>t.fin&&t.e!=null&&t.e>now),older=tt.length-open.length-recent.length;
+  const urgent=open.filter(t=>t.e!=null&&t.e-now<24*HR).length;
+  $('ovdeals').innerHTML=`<h3>협의 요약</h3><p>진행 중 거래 ${open.length}건${urgent?`, <span class="warn">기한 24시간 안 ${urgent}건</span>`:''}<br>유효 표적 예약 ${esc(M.dash.open.tgt||'0')}건, 진행 중 ACS ${fmt(M.dash.open.acs??0)||0}건</p><a href="#협의">협의 화면에서 보기</a>`;
   const bar=t=>{
     if(t.e==null)return `<li><b>${esc(t.who)}</b> <span class="t">${esc(t.qty)}</span><span class="sm">합의 시각이 없어 72시간 계산 불가, ${esc(t.state||'상태 없음')}</span></li>`;
     const left=t.e-now,f=Math.max(0,Math.min(1,left/T72)),red=!t.fin&&left<24*HR;
@@ -917,6 +974,7 @@ for(const k of ['m','c','d']){const s=$('p'+k);s.addEventListener('pointermove',
 $('produnit').addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(!b)return;PU=b.dataset.u;for(const x of $('produnit').querySelectorAll('button[data-u]'))x.setAttribute('aria-pressed',String(x===b));prodOut();safe(drawProd)});
 
 function render(){
+  try{renderNav();renderAccts()}catch(e){console.error(e)}
   try{D=derive()}catch(e){console.error(e)}
   let ti={per:{},line:''};try{ti=tradeInfo()}catch(e){console.error(e)}
   safe(renderBanner);safe(renderHead);safe(renderMine);safe(renderGrowth);safe(()=>renderCards(ti));safe(renderDet);safe(renderWork);safe(renderFields);safe(renderExp);safe(renderOps);safe(renderFeed);drawAll();safe(tick);setStatus();
@@ -978,6 +1036,28 @@ $('allow').addEventListener('click',async()=>{
   catch(e){ERR.dash=e;render()}
   finally{$('allow').disabled=false}
 });
+
+/* 메뉴와 화면 전환 (주소 #개요 등) */
+const VIEWS=[['개요','개요'],['자원','자원'],['함대','함대와 기지'],['은하','은하'],['원정','원정'],['협의','협의'],['접속','접속 기록'],['활동','최근 활동']];
+let VIEW='개요';
+function navHtml(){const n=D.alerts?.length||0,t=+(M.dash?.open?.trade||0);return VIEWS.map(([k,l])=>`<a href="#${k}" data-v="${k}"${k===VIEW?' aria-current="page"':''}>${esc(l)}${k==='개요'&&n?`<span class="n" aria-label="경보 ${n}건">${n}</span>`:''}${k==='협의'&&t?`<span class="n o" aria-label="진행 중 거래 ${t}건">${t}</span>`:''}</a>`).join('')}
+function renderNav(){const h=navHtml();$('side').innerHTML=h;$('tabs').innerHTML=h;const cur=$('tabs').querySelector('[aria-current]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'nearest'})}
+function route(scroll){
+  let k='개요';try{k=decodeURIComponent(location.hash.slice(1))||'개요'}catch(e){}
+  if(!VIEWS.some(v=>v[0]===k))k='개요';VIEW=k;
+  for(const [v] of VIEWS){const el=$('v-'+v);if(el)el.hidden=v!==k}
+  renderNav();if(scroll){if(matchMedia('(max-width:760px)').matches){const el=$('v-'+k);window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-$('sticky').offsetHeight-8))}else window.scrollTo(0,0)}
+  requestAnimationFrame(()=>drawAll());
+}
+window.addEventListener('hashchange',()=>route(true));
+/* 오른쪽 계정 목록 (오게임 행성 목록 자리) */
+function renderAccts(){
+  const now=Date.now(),acc=M.dash.accounts;
+  $('accts').innerHTML=`<button type="button" class="acct" data-n="" aria-pressed="${String(!ME)}"><b>전체 동맹</b><span class="r">점수 ${fmt(M.dash.total.score)||0}</span></button>`+acc.map(a=>{const lt=kst(a.last),nt=kst(a.next),late=isLate(a);return `<button type="button" class="acct" data-n="${esc(a.name)}" aria-pressed="${String(ME===a.name)}">${sw(a.name)}<b>${esc(a.name)}</b><span class="r">${esc(CLSNAME[a.cls]||a.cls||'')} ${fmt(a.score)||0}점 ${a.rank?fmt(a.rank)+'위':''}</span><span class="r">${lt!=null?'마지막 '+hm(lt):''}${nt!=null?(late?` <span class="warn">예정 ${hm(nt)} 지남</span>`:` 다음 ${hm(nt)}`):''}</span></button>`}).join('');
+}
+$('accts').addEventListener('click',e=>{const b=e.target.closest('button.acct');if(!b)return;ME=b.dataset.n;try{localStorage.setItem('jdh-me',ME)}catch(err){}$('me').value=ME;render()});
+/* 위에 붙는 경보 막대와 휴대폰 메뉴 높이를 기억해 왼쪽 메뉴 위치를 맞춘다 */
+if(window.ResizeObserver){new ResizeObserver(()=>document.documentElement.style.setProperty('--sth',$('sticky').offsetHeight+'px')).observe($('sticky'))}
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>drawAll());for(const id of ['chart','timeline','map','pm','pc','pd'])ro.observe($(id))}
 setInterval(()=>safe(tick),1000);
 setInterval(render,30000);
