@@ -205,7 +205,7 @@ dialog#info form{margin-top:16px;text-align:right}
 
 <section class="band"><div class="wrap">
   <h2>함대와 기지</h2>
-  <p class="lede">계정 현황 탭에서 읽은 건물, 연구, 함선, 방어입니다. 칸이 진할수록 그 줄에서 높은 값입니다. 이름을 누르면 설명이 나옵니다.</p>
+  <p class="lede">계정 현황 탭에서 읽은 건물, 연구, 함선, 방어입니다. 칸이 진할수록 그 줄에서 높은 값이고, 아직 짓지 않은 항목은 0입니다. 이름을 누르면 설명이 나옵니다.</p>
   <div class="det" id="det"></div>
   <dialog id="info" aria-labelledby="info-h"><h3 id="info-h"></h3><span class="sm" id="info-sub"></span><p id="info-t"></p><form method="dialog"><button type="submit">닫기</button></form></dialog>
 </div></section>
@@ -654,10 +654,11 @@ function detModel(){
   return out;
 }
 function heat(title,cat,cols){
+  if(!cols.some(c=>c.vals))return `<h3>${esc(title)}</h3><p class="empty">아직 적힌 값이 없습니다.</p>`;
   const nm=new Map();
+  DICT[cat].forEach(([en,ko],i)=>nm.set(nk(en),{i,ko}));
   for(const c of cols)for(const k of Object.keys(c.vals||{})){const [i,ko]=look(cat,k),key=nk(k);if(!nm.has(key))nm.set(key,{i,ko})}
   const rows=[...nm.entries()].sort((a,b)=>a[1].i-b[1].i||a[1].ko.localeCompare(b[1].ko));
-  if(!rows.length)return `<h3>${esc(title)}</h3><p class="empty">아직 적힌 값이 없습니다.</p>`;
   const get=(c,key)=>{for(const [k,v] of Object.entries(c.vals||{}))if(nk(k)===key)return v;return null};
   const head=`<thead><tr><th></th>${cols.map(c=>`<th>${sw(c.acc)}${esc(c.label)}${c.sub?`<span class="sm">${esc(c.sub)}</span>`:''}</th>`).join('')}</tr></thead>`;
   const body=rows.map(([key,r])=>{const vs=cols.map(c=>get(c,key)),mx=Math.max(1,...vs.map(v=>v||0));
