@@ -26,16 +26,17 @@ a{color:var(--acc)}
 .alertbar{position:sticky;top:0;z-index:5;background:var(--warnbg);color:var(--ink);border-bottom:2px solid var(--warn);padding:10px max(5vw,16px);font-size:15px}
 .alertbar b.k{color:var(--warn);margin-right:8px}
 .alertbar span.it{display:inline-block;margin-right:18px}
-.head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-start;justify-content:space-between}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 32px;align-items:start}
 h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0;text-wrap:balance}
 .sub{color:var(--mut);margin:8px 0 0;font-size:17px}
-.live{display:flex;flex-direction:column;gap:8px;align-items:flex-end;max-width:460px}
+.live{display:flex;flex-direction:column;gap:8px;align-items:flex-end;width:min(400px,40vw)}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .next{text-align:right;line-height:1.25}
 .next b{display:block;font-weight:300;font-size:clamp(24px,2.6vw,32px);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .next span{font-size:14px;color:var(--mut)}
 .next .late{color:var(--warn);font-size:14px;display:block}
-.chip{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);line-height:1.35;text-align:right}
+.chip{display:block;font-size:14px;color:var(--mut);line-height:1.35;text-align:right}
+.chip .dot{display:inline-block;margin-right:7px;vertical-align:0}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
 .dot.on{background:var(--acc);animation:pulse 2.4s infinite}
 .dot.bad{background:var(--warn)}
@@ -134,6 +135,7 @@ table.hm{border-collapse:collapse;width:100%}
 .filters .gapx{width:12px}
 .cat{font-size:12px;border:1px solid var(--rule);border-radius:4px;padding:0 5px;margin-right:6px;color:var(--mut);white-space:nowrap}
 .cat.al{color:var(--warn);border-color:var(--warn)}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}.live{width:auto;align-items:flex-start}.ctl{justify-content:flex-start}.next,.chip{text-align:left}}
 @media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols>.wide{grid-column:1/-1}.two,.det{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){#growth .hb{grid-template-columns:max-content minmax(0,1fr)}#growth .hb .v{grid-column:1/-1;text-align:left;margin-top:-4px}.alertbar{font-size:14px;padding:8px 16px}.cards,.cols{grid-template-columns:minmax(0,1fr)}.live{align-items:flex-start}.ctl{justify-content:flex-start}.next,.chip{text-align:left}.fig{height:300px;min-height:280px}.fig.tl{height:200px;min-height:0}.fig.map{height:236px;min-height:0}}
@@ -664,7 +666,7 @@ function setStatus(){
   if(mode==='pub'){
     if(!Object.keys(LIVE).length){st.textContent=codes.length?`공개 시트를 읽지 못해 ${SNAP.asOf} 기준 스냅샷을 보여 줍니다. 1분 뒤 다시 시도합니다`:'공개 시트 읽는 중';if(codes.length)dot.classList.add('bad');return}
     if(codes.length){st.textContent=`일부를 읽지 못해 ${hm(t)} 데이터를 유지 중입니다`;return}
-    dot.classList.add('on');st.textContent=`실시간, ${hm(t)} 갱신, 1분마다 다시 읽음. 원본 반영까지 몇 분 걸릴 수 있음`;return}
+    dot.classList.add('on');st.textContent=`실시간, ${hm(t)} 갱신. 1분마다 다시 읽고, 원본 시트 반영은 몇 분 늦을 수 있음`;return}
   if(has('server_not_connected')){dot.classList.add('bad');st.textContent='Google Sheets 커넥터가 없습니다. claude.ai 설정의 커넥터에서 추가하면 실시간으로 바뀝니다. 지금은 스냅샷입니다';return}
   if(has('needs_reauth')){dot.classList.add('bad');st.textContent='Google Sheets 연결이 만료됐습니다. claude.ai 설정의 커넥터에서 다시 연결하세요. 지금은 스냅샷입니다';return}
   if(has('approval_required')||has('not_in_manifest')){dot.classList.add('bad');allow.hidden=false;st.textContent='이 화면이 시트를 읽도록 허용해야 합니다';return}
