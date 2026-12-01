@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JDH 동맹 현황판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 동맹 4계정 실시간 작전판, 조밀하고 정확하게
+   IDEA 함대 사령부 작전판: 점수 궤적, 함장 카드, 24시간 교신 기록, 은하 지도
+   PICTURE 점수 궤적(핑크가 재균님 계정), 이어서 접속 타임라인과 은하 성도
+   COLOUR 다크는 심해 남색, 라이트는 흰 바탕과 짙은 회색 글자, 계정색 4개는 모드마다 대비 맞춤
+   TYPE Hanken Grotesk 300 큰 숫자 + Hanken Grotesk 본문
+   LAYOUT 띠를 위아래로 쌓고 모두 같은 시간축과 계정색을 공유, 600px 아래는 한 줄씩 */
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f2f52;--ink:#f4f8ff;--mut:#a9bdd6;--rule:rgba(255,255,255,.14);--track:rgba(255,255,255,.08);--acc:#8fd3ff;--onacc:#0a2540;--warn:#ff5c8a;--warnbg:#5a1430;--gap:rgba(255,92,138,.16);--c0:#ff5c8a;--c1:#8fd3ff;--c2:#c9b8ff;--c3:#e3ebf5}
+:root[data-mode=light]{color-scheme:light;--bg:#ffffff;--bg2:#f4f6f9;--ink:#1f2933;--mut:#5c6b7d;--rule:rgba(15,23,42,.12);--track:rgba(15,23,42,.08);--acc:#1971c2;--onacc:#ffffff;--warn:#c92a2a;--warnbg:#fff0f0;--gap:rgba(224,49,49,.11);--c0:#d6336c;--c1:#1971c2;--c2:#7048e8;--c3:#495057}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Hanken Grotesk","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.mid{background:var(--bg2);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.alertbar{position:sticky;top:0;z-index:5;background:var(--warnbg);color:var(--ink);border-bottom:2px solid var(--warn);padding:10px max(5vw,16px);font-size:15px}
+.alertbar b.k{color:var(--warn);margin-right:8px}
+.alertbar span.it{display:inline-block;margin-right:18px}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-start;justify-content:space-between}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0;text-wrap:balance}
+.sub{color:var(--mut);margin:8px 0 0;font-size:17px}
+.live{display:flex;flex-direction:column;gap:8px;align-items:flex-end;max-width:460px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.next{text-align:right;line-height:1.25}
+.next b{display:block;font-weight:300;font-size:clamp(24px,2.6vw,32px);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.next span{font-size:14px;color:var(--mut)}
+.next .late{color:var(--warn);font-size:14px;display:block}
+.chip{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);line-height:1.35;text-align:right}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
+.dot.on{background:var(--acc);animation:pulse 2.4s infinite}
+.dot.bad{background:var(--warn)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 60%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.dot.on{animation:none}}
+button{font-weight:600;font-size:15px;line-height:1;font-family:inherit;color:var(--onacc);background:var(--acc);border:0;border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:14px 28px;margin:22px 0 8px;padding-top:16px;border-top:1px solid var(--rule)}
+.kpi b{display:block;font-weight:300;font-size:clamp(28px,3.4vw,40px);line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
+.kpi span{color:var(--mut);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);margin:0 0 8px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.badge{font-size:14px;border:1px solid var(--rule);border-radius:999px;padding:4px 12px;background:var(--bg2)}
+.badge b{font-weight:600}
+.fig{position:relative;min-height:340px;height:42vh;max-height:460px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.tl{height:212px;min-height:0}
+.fig.map{height:236px;min-height:0}
+svg text{font:13px "Hanken Grotesk",sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.mid svg text{stroke:var(--bg2)}
+svg text.lab{font-size:14px;font-weight:600;fill:var(--ink)}
+h2{font-size:22px;line-height:1.2;margin:0 0 4px;font-weight:600;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 8px;font-weight:600}
+.lede{color:var(--mut);margin:0 0 14px}
+.note{color:var(--mut);font-size:14px;margin:8px 0 0}
+.hint{margin:16px 0 0;padding:12px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--bg)}
+.hint b{font-weight:600}
+.sw{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+details.fold{margin-top:18px;border-top:1px solid var(--rule);padding-top:12px}
+details.fold>summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;min-height:32px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"+";display:inline-block;width:1em;color:var(--acc);font-weight:600}
+details.fold[open]>summary::before{content:"-"}
+details.fold>summary .sm{display:inline;font-weight:400;font-size:14px}
+details.fold>div{margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.card .nm{font-weight:600;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:13px;color:var(--mut);white-space:nowrap;margin-top:-8px}
+.risk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);white-space:nowrap;flex:none}
+.risk .g{width:44px;height:6px;border-radius:3px;background:var(--track);position:relative;overflow:hidden}
+.risk .g i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.risk.hi{color:var(--warn)}
+.score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.score b{font-weight:300;font-size:clamp(34px,3.6vw,44px);line-height:1;letter-spacing:-.02em}
+.up{color:var(--acc);font-weight:600;white-space:nowrap}
+.spark{display:block;width:100%;height:46px}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut)}
+.row b{color:var(--ink);font-weight:600;text-align:right}
+.stackbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--track)}
+.stackbar i{display:block;height:100%}
+.goal{font-size:14px;border-top:1px solid var(--rule);padding-top:8px}
+.warn{color:var(--warn)}
+.mute{color:var(--mut)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px 40px}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:9px 0;border-bottom:1px solid var(--rule)}
+.list li:last-child{border-bottom:0}
+.t{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;margin-right:8px}
+.sm{display:block;color:var(--mut);font-size:13px}
+.empty{color:var(--mut);margin:0}
+.hb{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:8px 10px;align-items:center;font-size:15px}
+.hb .tr{position:relative;height:12px;background:var(--track);border-radius:6px;overflow:hidden;display:flex}
+.hb .tr i{display:block;height:100%}
+.hb .tr i.abs{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.hb .tr i.hatch{background-image:repeating-linear-gradient(135deg,transparent 0 3px,var(--bg) 3px 5px)}
+.hb .tr u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.hb .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.meter{display:flex;gap:14px;align-items:center;margin-top:14px}
+.foot{color:var(--mut);font-size:14px}
+.det{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px 40px}
+.det h3{margin-top:4px}
+.scroll{overflow-x:auto}
+table.hm{border-collapse:collapse;width:100%}
+.hm th,.hm td{padding:6px 8px;font-size:14px;border-bottom:1px solid var(--rule)}
+.hm thead th{font-weight:600;text-align:right;vertical-align:bottom;white-space:nowrap}
+.hm th[scope=row]{text-align:left;font-weight:400;white-space:nowrap}
+.hm td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:44px}
+.hm td.no{color:var(--mut)}
+.pl{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:6px 10px;align-items:center;font-size:14px;margin-bottom:14px}
+.pl .tr{height:10px;background:var(--track);border-radius:5px;position:relative}
+.pl .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.tstrip{position:relative;height:22px;margin:6px 0 2px;border-bottom:1px solid var(--rule)}
+.tstrip i{position:absolute;top:4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid var(--bg2)}
+.tstrip i.drop{background:transparent!important;border:2px solid var(--mut)}
+.tdue{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:4px 12px;align-items:center;font-size:14px}
+.tdue .tr{grid-column:1/-1;height:8px;background:var(--track);border-radius:4px;position:relative;overflow:hidden}
+.tdue .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;align-items:center}
+.filters .lb{font-size:13px;color:var(--mut);margin-right:2px}
+.filters button{min-height:36px;padding:0 12px;font-size:14px;font-weight:600;background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:999px}
+.filters button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.filters .gapx{width:12px}
+.cat{font-size:12px;border:1px solid var(--rule);border-radius:4px;padding:0 5px;margin-right:6px;color:var(--mut);white-space:nowrap}
+.cat.al{color:var(--warn);border-color:var(--warn)}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols>.wide{grid-column:1/-1}.two,.det{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#growth .hb{grid-template-columns:max-content minmax(0,1fr)}#growth .hb .v{grid-column:1/-1;text-align:left;margin-top:-4px}.alertbar{font-size:14px;padding:8px 16px}.cards,.cols{grid-template-columns:minmax(0,1fr)}.live{align-items:flex-start}.ctl{justify-content:flex-start}.next,.chip{text-align:left}.fig{height:300px;min-height:280px}.fig.tl{height:200px;min-height:0}.fig.map{height:236px;min-height:0}}
+</style>
+</head>
+<body>
+<div class="alertbar" id="alertbar" role="status" hidden></div>
+<section class="band"><div class="wrap">
+  <div class="head">
+    <div>
+      <h1 id="title">JDH 동맹 현황</h1>
+      <p class="sub" id="sub">시트 데이터를 불러오는 중입니다.</p>
+    </div>
+    <div class="live">
+      <div class="ctl">
+        <button class="ghost" id="mode" type="button">라이트 모드</button>
+        <button class="ghost" id="refresh" type="button">지금 갱신</button>
+        <button id="allow" type="button" hidden>Google Sheets 읽기 허용</button>
+      </div>
+      <div class="next" id="next"></div>
+      <div class="chip"><span class="dot" id="dot"></span><span id="status">연결 확인 중</span></div>
+    </div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="legend" id="legend"></div>
+  <div class="badges" id="badges"></div>
+  <div class="fig" aria-label="계정별 점수 추이"><svg id="chart" role="img"></svg></div>
+  <p class="note">접속로그의 한국시각 기준 점수 궤적입니다. 같은 시각 중복 기록은 뺐습니다. 추월 예상은 최근 24시간 점수 증가 속도가 그대로 간다고 가정한 값입니다.</p>
+  <details class="fold" id="f-growth" open><summary>성장 체질 분해 <span class="sm" id="growthsum"></span></summary><div>
+    <p class="lede">하루 점수 증가 속도를 광산이 채울 수 있는 몫(진한 막대)과 원정, 약탈, 이벤트 몫(빗금 막대)으로 나눴습니다. 점수는 자원 종류와 상관없이 1,000당 1점이라, 광산 한도는 메탈 환산이 아닌 생산 합계로 잡았습니다. 세로 눈금이 그 한도입니다.</p>
+    <div id="growth"></div></div></details>
+</div></section>
+
+<section class="band mid"><div class="wrap">
+  <h2>함장 카드</h2>
+  <p class="lede">막대는 하루 생산을 메탈 환산으로 나눈 것입니다. 진한 순서로 메탈, 크리스탈(x1.5), 듀테륨(x3). 오른쪽 위 털릴 각 게이지는 마지막 접속 뒤 쌓였을 자원(12시간치면 만점)과 함대 점수 비중(50%면 만점)을 6:4로 섞은 참고 값입니다.</p>
+  <div class="cards" id="cards"></div>
+  <p class="hint" id="trade"></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>함대와 기지</h2>
+  <p class="lede">계정 현황 탭에서 읽은 건물, 연구, 함선, 방어입니다. 칸이 진할수록 그 줄에서 높은 값입니다.</p>
+  <div class="det" id="det"></div>
+</div></section>
+
+<section class="band mid"><div class="wrap">
+  <h2>24시간 접속 기록</h2>
+  <p class="lede">눈금 하나가 피클의 접속 기록 한 줄입니다. 빈 원은 다음 접속 예정, 색이 찬 원은 예정을 15분 넘긴 접속, 붉은 음영은 네 계정 모두 2시간 넘게 접속하지 않은 동맹 공백입니다.</p>
+  <div class="fig tl" aria-label="최근 24시간 접속 타임라인"><svg id="timeline" role="img"></svg></div>
+  <p class="note" id="gapnote"></p>
+  <details class="fold" id="f-work" open><summary>피클 근무 태도 리포트 <span class="sm" id="worksum"></span></summary><div>
+    <p class="lede">정시율은 직전 기록에 적힌 다음 접속 예정보다 15분 넘게 늦지 않은 접속의 비율(최근 7일)입니다. 세션당 점수는 최근 24시간 점수 증가를 그 사이 접속 횟수로 나눈 값입니다.</p>
+    <div class="scroll" id="work"></div></div></details>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div><h2>은하 지도</h2><p class="lede">점 하나가 개척한 식민지이고, 크기는 화면 최대 필드입니다. 띠 왼쪽 이름이 그 은하 담당입니다. 테두리만 있는 점은 포기한 곳입니다.</p>
+    <div class="fig map" aria-label="은하별 식민지 위치"><svg id="map" role="img"></svg></div></div>
+  <div><h2>식민지 필드</h2><p class="lede">세로 눈금이 클래스별 하한(콜렉터 250, 탐험가 290)입니다.</p><div id="fields"></div><p class="note" id="colstat"></p><div id="colinfo" style="margin-top:16px"></div></div>
+</div></section>
+
+<section class="band mid"><div class="wrap cols">
+  <div><h2>원정</h2><p class="lede">계정별 원정 결과 수와 회당 평균 획득 자원(메탈 환산, 천)입니다.</p><div id="exp"></div><div id="team" style="margin-top:18px"></div><div class="meter" id="bh"></div></div>
+  <div><h2>경보와 우편함</h2><div id="alerts"></div></div>
+  <div class="wide"><h2>진행 중 협의</h2><div id="deals"></div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>최근 활동</h2>
+  <div class="filters" id="filters" aria-label="최근 활동 필터"></div>
+  <ul class="list" id="feed"></ul>
+</div></section>
+
+<section class="band mid"><div class="wrap foot">
+  <p>데이터 출처: JDH 동맹 공유 시트를 자동으로 옮겨 담는 <a href="https://docs.google.com/spreadsheets/d/1JPWkjzaSXBssGbWADG87Q3c0KtlvGj07IjwVODIFpE0/edit" target="_blank" rel="noopener">읽기 전용 공개 사본</a>. 1분마다 다시 읽고, 원본 시트의 변경이 사본에 반영되기까지 몇 분 걸릴 수 있습니다.</p>
+</div></section>
+
+<script>
+{
+const MAIN='',PUB='1JPWkjzaSXBssGbWADG87Q3c0KtlvGj07IjwVODIFpE0';
+const SRV='Google Sheets',TOOL='get_values';
+const RANGES={dash:"'대시보드'!A1:Q25",sum:"'요약'!A3:C6",log:"'접속로그'!A2:Z",trade:"'정상 거래'!A2:I",col:"'개척기록'!A2:G",gal:"'은하 분담'!A2:B5",tgt:"'표적 예약'!A2:F",det:"'계정 현황'!A2:H5",cfg:"'설정'!B3",mem:"'동맹원 현황'!A2:F5"};
+/* 공개용 복사본 시트의 공개 탭 위치. 두 번째 값이 1이면 첫 줄은 원본 머리글이라 건너뛴다 */
+const PUBR={dash:['A1:Q25'],sum:['S1:U4'],cfg:['W1:W1'],gal:['Y1:Z4'],mem:['AB1:AG4'],det:['AI1:AP4'],trade:['AR1:AZ3000',1],col:['BB1:BH3000',1],tgt:['BJ1:BO3000',1],log:['BQ1:CP3000',1]};
+const COLORS=['var(--c0)','var(--c1)','var(--c2)','var(--c3)'];
+const RES=['메탈','크리스탈','듀테륨'],RATE=[3,2,1];
+const H9=9*3600e3,HR=3600e3,DAY=864e5,MIN=6e4,LATE=15*MIN,T72=72*HR;
+const TEAMS=[['Collector','콜렉터 팀'],['Discoverer','탐험가 팀']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=s=>{if(s==null||s==='')return null;const n=parseFloat(String(s).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:null};
+const fmt=n=>n==null||!isFinite(n)?'':Math.round(n).toLocaleString('ko-KR');
+const sign=n=>n==null||!isFinite(n)?'':(n>=0?'+':'')+fmt(n);
+const pct=x=>x==null||!isFinite(x)?'':Math.round(x*100)+'%';
+function kst(s){const m=String(s??'').match(/(?:(\d{4})-)?(\d{1,2})-(\d{1,2})\s+(\d{1,2}):(\d{2})/);if(!m)return null;const yNow=new Date(Date.now()+H9).getUTCFullYear();let t=Date.UTC(m[1]?+m[1]:yNow,m[2]-1,+m[3],+m[4],+m[5])-H9;if(!m[1]&&t-Date.now()>180*DAY)t=Date.UTC(yNow-1,m[2]-1,+m[3],+m[4],+m[5])-H9;return isFinite(t)?t:null}
+const hm=ms=>{const d=new Date(ms+H9);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
+const md=ms=>{const d=new Date(ms+H9);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()};
+const when=ms=>{const d=new Date(ms+H9),n=new Date(Date.now()+H9);return d.getUTCDate()===n.getUTCDate()?hm(ms):md(ms)+' '+hm(ms)};
+const hms=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const span=ms=>{const m=Math.round(ms/MIN),h=Math.floor(m/60);return (h?h+'시간 ':'')+(m%60||!h?m%60+'분':'')};
+function ago(ms){const m=Math.round((Date.now()-ms)/MIN);if(m<1)return '방금';if(m<60)return m+'분 전';const h=Math.floor(m/60);return h<48?h+'시간 '+(m%60?m%60+'분 ':'')+'전':Math.floor(h/24)+'일 전'}
+function until(ms){const m=Math.round((ms-Date.now())/MIN);if(m>=0)return m<60?m+'분 후':Math.floor(m/60)+'시간 '+(m%60)+'분 후';return -m<60?(-m)+'분 지남':Math.floor(-m/60)+'시간 지남'}
+function dur(days){if(!isFinite(days)||days<0)return null;if(days<1)return Math.max(1,Math.round(days*24))+'시간';return (days<10?days.toFixed(1):Math.round(days))+'일'}
+
+/* 2026-12-01 16:38 한국시각에 읽은 스냅샷. 실시간 연결이 안 될 때만 쓴다 */
+const SNAP={asOf:'2026-12-01 16:38',
+dash:{accounts:[
+{name:'Lord Beid',cls:'Collector',mode:'실행',last:'12-01 15:42',next:'12-01 16:24',score:2704,rank:1305,prod:1897,exp:7,alert:'',obs:'12-01 15:42'},
+{name:'lulth',cls:'Discoverer',mode:'실행',last:'12-01 16:36',next:'12-01 16:59',score:1927,rank:1354,prod:1340,exp:21,alert:'정찰 20:11 from [6:432:10] Skeletor',obs:'12-01 16:36'},
+{name:'sh3039',cls:'Collector',mode:'실행',last:'12-01 16:10',next:'12-01 17:12',score:1074,rank:1442,prod:1464,exp:6,alert:'',obs:'12-01 16:10'},
+{name:'Genesis',cls:'Discoverer',mode:'실행',last:'12-01 16:30',next:'12-01 17:28',score:562,rank:1524,prod:858,exp:9,alert:'',obs:'12-01 16:30'}],
+total:{score:6267,prod:5560,exp:43},
+exp:[['Collector',13,0,'0.00%',11],['Discoverer',30,0,'0.00%',13],['전체',43,0,'0.00%',12]],
+colStat:[['Collector',2,298,291,305,250,'100%'],['Discoverer',5,273,240,306,290,'40%']],
+open:{trade:0,acs:0,tgt:'0',dup:0}},
+sum:{'Lord Beid':'lulth 경보 정찰 20:11 from [6:432:10] Skeletor','lulth':'거래 sh3039-202612010458-1 M9000 발송(도착 07:33) / C6000 입고 확인 07:04:56, 기한 12-04 04:58','sh3039':'lulth 경보 정찰 20:11 from [6:432:10] Skeletor','Genesis':'lulth 경보 정찰 20:11 from [6:432:10] Skeletor'},
+log:[["2026-12-01 00:40", "Genesis", "321", "10.9", "6.1", "1.5", "0", "", "", "", "astro1 done exp sent", "", "1", "", "2026-12-01 02:05"], ["2026-12-01 01:02", "Lord Beid", "1567", "28.1", "13.7", "6.3", "0", "", "", "", "colony8 291f kept", "", "2", "", "2026-12-01 05:07"], ["2026-12-01 01:11", "sh3039", "408", "16.2", "15.8", "3.1", "1", "9.4", "", "", "exp 6.2kC, sy4 done", "0", "1", "", "2026-12-01 01:41"], ["2026-12-01 01:21", "sh3039", "408", "16.2", "15.8", "3.1", "0", "0", "", "", "colony astro2 C15", "0", "1", "", "2026-12-01 01:54"], ["2026-12-01 01:35", "lulth", "684", "12.9", "10.1", "1.9", "1", "0", "", "", "지령III 융합로·철거 완료", "0", "1", "", "2026-12-01 02:26"], ["2026-12-01 01:46", "lulth", "694", "12.9", "10.1", "1.9", "0", "0", "", "", "SC재건·조선소5착공", "0", "1", "", "2026-12-01 02:27"], ["2026-12-01 01:57", "sh3039", "476", "16.2", "15.8", "3.1", "0", "0", "", "", "colony 6:468:8 sent", "0", "1", "", "2026-12-01 02:37"], ["2026-12-01 02:15", "Genesis", "321", "10.9", "6.1", "1.5", "0", "", "", "", "cm13 las5 astro2 nxt", "", "1", "", "2026-12-01 03:50"], ["2026-12-01 02:31", "lulth", "824", "12.9", "10.1", "1.9", "2", "15", "", "", "원정SC21척·금속14", "0", "1", "", "2026-12-01 03:40"], ["2026-12-01 03:14", "lulth", "838", "15.3", "10.1", "1.9", "1", "5", "", "", "지령III 회수완료 +500", "0", "1", "", "2026-12-01 03:45"], ["2026-12-01 03:21", "sh3039", "541", "16.2", "15.8", "3.1", "0", "0", "", "", "SP16 done CSt2-3 CD4", "0", "2", "", "2026-12-01 04:00"], ["2026-12-01 03:49", "lulth", "838", "15.3", "10.1", "1.9", "0", "0", "", "", "C16착공·플릿세이브", "0", "1", "", "2026-12-01 07:15"], ["2026-12-01 03:58", "Genesis", "353", "10.9", "7.3", "1.5", "1", "0", "", "", "astro2 sc2 deut10", "0", "1", "", "2026-12-01 05:45"], ["2026-12-01 04:06", "sh3039", "573", "16.2", "15.8", "3.1", "0", "0", "", "", "SP17 CSt3 CD5 colM4", "0", "2", "", "2026-12-01 06:52"], ["2026-12-01 05:16", "Lord Beid", "1659", "33.1", "17", "6.3", "0", "", "", "", "CM17 esp5 RL12", "", "2", "", "2026-12-01 06:38"], ["2026-12-01 05:59", "Genesis", "391", "10.9", "7.3", "1.9", "1", "0", "", "", "shp3-4 exp0", "0", "1", "", "2026-12-01 08:40"], ["2026-12-01 06:50", "Lord Beid", "1916", "28", "19", "6", "1", "0", "", "", "융합로6·웨폰6·C12k수송", "0", "2", "", "2026-12-01 08:14"], ["2026-12-01 06:57", "sh3039", "651", "16.2", "15.8", "3.1", "1", "6.2", "", "", "SP17 C16 CD4 colSt1", "0", "2", "", "2026-12-01 07:31"], ["2026-12-01 07:27", "lulth", "1041", "15.2", "11.9", "1.9", "3", "53.3", "", "", "거래이행·원정3척·M15착공", "0", "1", "", "2026-12-01 07:45"], ["2026-12-01 07:35", "sh3039", "651", "16.2", "15.8", "3.1", "0", "0", "", "", "arm4 colC4 SP6", "0", "2", "", "2026-12-01 08:26"], ["2026-12-01 07:50", "lulth", "1081", "17.7", "11.8", "1.9", "0", "0", "", "", "M15완공·식민선착공", "0", "1", "", "2026-12-01 08:06"], ["2026-12-01 08:11", "lulth", "1126", "17.7", "11.8", "1.9", "0", "0", "", "", "식민선출격·위성4·M16착공", "0", "1", "", "2026-12-01 08:36"], ["2026-12-01 08:30", "Lord Beid", "1985", "28", "19", "6", "1", "55.2", "", "", "Astro4 Rob7 CS 거래완료", "0", "2", "", "2026-12-01 10:02"], ["2026-12-01 08:44", "lulth", "1130", "20.6", "11.8", "1.9", "2", "40", "", "", "식민지294필드·M16완공·거래완료", "0", "2", "", "2026-12-01 09:06"], ["2026-12-01 08:52", "Genesis", "397", "10.9", "7.3", "1.9", "2", "0", "", "", "sol16 arm5 exp4 col", "0", "1", "", "2026-12-01 09:44"], ["2026-12-01 09:00", "Lord Beid", "2171", "28", "19", "6", "0", "0", "", "", "식민선 [6:339:8] 발사", "0", "2", "", "2026-12-01 09:30"], ["2026-12-01 09:13", "sh3039", "760", "16.2", "14.8", "3.7", "0", "0", "", "", "D10 M15 cpu5 colSP7", "0", "2", "", "2026-12-01 10:03"], ["2026-12-01 09:28", "lulth", "1188", "20.6", "11.8", "2", "1", "0", "", "", "원정3척·천체물리3착공", "0", "2", "", "2026-12-01 09:36"], ["2026-12-01 09:47", "lulth", "1261", "20.6", "11.8", "2.4", "0", "0", "정찰 20:11 from [6:432:10] Skeletor", "", "M17착공·LulthII증설", "0", "2", "", "2026-12-01 10:06"], ["2026-12-01 09:48", "Genesis", "459", "10.9", "7.3", "1.9", "0", "0", "", "", "arms5 colship u1d11", "0", "1", "", "2026-12-01 10:25"], ["2026-12-01 10:11", "sh3039", "805", "19.1", "14.8", "3.7", "1", "6.2", "", "", "exp6 D11 en3 colC6 SC3", "0", "2", "", "2026-12-01 10:38"], ["2026-12-01 10:29", "Lord Beid", "2199", "28.1", "18.7", "6.1", "1", "0", "", "", "Laser7 원정DM5571", "0", "3", "", "2026-12-01 11:15"], ["2026-12-01 10:40", "Genesis", "499", "10.9", "7.3", "1.9", "1", "0", "", "", "colship4598 m13 sat2", "0", "1", "", "2026-12-01 11:45"], ["2026-12-01 10:42", "sh3039", "834", "19.1", "14.8", "4.4", "0", "0", "", "", "trade12k CSt4 colM6", "0", "2", "", "2026-12-01 11:40"], ["2026-12-01 11:08", "lulth", "1318", "23.5", "11.8", "2.4", "3", "140", "", "", "원정3척 회수·식민선2호 발사", "0", "2", "", "2026-12-01 11:54"], ["2026-12-01 11:44", "sh3039", "847", "19.1", "14.8", "4.4", "1", "9.4", "", "", "astro3 start, col MS2", "0", "2", "", "2026-12-01 12:23"], ["2026-12-01 11:55", "lulth", "1351", "23.5", "11.8", "2.4", "0", "0", "", "", "3호 306필드 유지·C17착공", "0", "3", "", "2026-12-01 12:54"], ["2026-12-01 11:58", "Genesis", "473", "12.9", "7.3", "1.9", "1", "0", "", "", "col4598 269f u1cs", "0", "2", "", "2026-12-01 12:35"], ["2026-12-01 12:28", "sh3039", "904", "19.1", "14.8", "4.4", "0", "0", "", "", "M16 sat5 colCSt1 SP8", "0", "2", "", "2026-12-01 13:18"], ["2026-12-01 12:50", "Genesis", "502", "12.9", "7.3", "2.3", "1", "0", "", "", "rob5 d2 u1cs 3989", "0", "2", "", "2026-12-01 13:50"], ["2026-12-01 13:01", "lulth", "1357", "23.5", "11.8", "2.4", "3", "80", "", "", "원정 2척 재출격·지연 1척 04:51 귀환·C17 04:36 완공 예정", "0", "3", "", "2026-12-01 13:54"], ["2026-12-01 13:13", "Lord Beid", "2296", "28.1", "18.7", "6.1", "2", "35.2", "", "", "M18 SH6 SC8 원정2", "0", "3", "", "2026-12-01 13:39"], ["2026-12-01 13:43", "sh3039", "944", "22.1", "14.8", "4.4", "1", "0", "", "", "exp8 RL10 sat5 colC7", "0", "2", "", "2026-12-01 14:21"], ["2026-12-01 13:51", "Lord Beid", "2451", "59.1", "20.9", "6.1", "0", "0", "", "", "3행성합산", "0", "3", "", "2026-12-01 14:33"], ["2026-12-01 13:54", "Genesis", "516", "12.9", "7.3", "2.3", "0", "0", "", "", "m14 S6 u1c14 sat4", "0", "2", "", "2026-12-01 15:16"], ["2026-12-01 13:58", "lulth", "1493", "24.4", "13.9", "2.8", "0", "0", "", "", "원정3호 SC8+정찰기1 출격·C17 완공·sh3039 C6k(3:2) 15시 이후 수령 합의", "0", "3", "", "2026-12-01 14:54"], ["2026-12-01 14:23", "sh3039", "976", "22.1", "14.8", "4.4", "0", "0", "", "", "M17 colM7 chat", "0", "2", "", "2026-12-01 15:28"], ["2026-12-01 14:34", "Lord Beid", "2633", "62.2", "20.9", "6.1", "2", "0", "", "", "3행성합산", "0", "3", "", "2026-12-01 15:33"], ["2026-12-01 14:54", "lulth", "1650", "24.4", "13.9", "2.8", "2", "0", "", "", "원정2척 재출격·임펄스4 착공", "0", "3", "", "2026-12-01 15:54"], ["2026-12-01 15:29", "lulth", "1715", "24.4", "13.9", "2.8", "1", "0", "", "", "Metal18 착공·II M11·III M8·sh3039 크리스탈 미도착", "0", "3", "", "2026-12-01 15:59"], ["2026-12-01 15:34", "sh3039", "1026", "25.6", "14.8", "4.4", "1", "22.4", "", "", "exp8 C6 tank3 trade", "0", "2", "", "2026-12-01 16:07"], ["2026-12-01 15:36", "Genesis", "540", "17.9", "7.3", "2.3", "2", "20", "", "", "m15 sat4 4598 3989", "0", "2", "", "2026-12-01 16:25"], ["2026-12-01 15:42", "Lord Beid", "2704", "32.7", "18.7", "6.1", "0", "0", "", "", "3행성합산", "0", "3", "", "2026-12-01 16:24"], ["2026-12-01 15:49", "lulth", "1721", "24.4", "13.9", "2.8", "0", "0", "", "", "C7·D4 착공·M9천 발송(도착07:33)·C6천 입고07:04", "0", "3", "", "2026-12-01 16:29"], ["2026-12-01 16:05", "lulth", "1727", "24.4", "13.9", "2.8", "0", "0", "", "", "III Solar9 완공·C8 착공·sh3039 C6천 입고 07:04:56", "0", "3", "", "2026-12-01 16:29"], ["2026-12-01 16:10", "sh3039", "1074", "25.6", "14.8", "4.4", "0", "0", "", "", "sat5 colM8 C17wait", "0", "2", "", "2026-12-01 17:12"], ["2026-12-01 16:30", "Genesis", "562", "17.9", "7.3", "2.3", "0", "0", "", "", "C14 u1d12 sat7 3989", "0", "2", "", "2026-12-01 17:28"], ["2026-12-01 16:36", "lulth", "1927", "27.5", "13.5", "2.7", "2", "32.4", "", "", "M18완공 위성3 원정2 재출격", "0", "3", "", "2026-12-01 16:59"]],
+trade:[{id:'Lord Beid-202611302150-1',who:'Lord Beid ↔ lulth',qty:'M18000/C12000',agreed:'2026-11-30 21:50',due:'2026-12-03 21:50',done:'양쪽 수령 확인',state:'완료'},{id:'Lord Beid-202611302358-1',who:'Lord Beid ↔ sh3039',qty:'M18000/C12000',agreed:'2026-11-30 23:56',due:'2026-12-03 23:56',done:'양쪽 이행 완료',state:'완료'},{id:'sh3039-202612010458-1',who:'sh3039 ↔ lulth',qty:'M9000/C6000',agreed:'2026-12-01 4:58',due:'2026-12-04 4:58',done:'양쪽 이행 완료',state:'완료'}],
+col:[{t:'2026-11-30 15:54',acc:'Lord Beid',coord:'[6:340:8]',f:291,temp:53,keep:'유지',cls:'Collector'},{t:'2026-11-30 17:34',acc:'sh3039',coord:'[6:468:8]',f:283,temp:69,keep:'유지',cls:'Collector'},{t:'2026-11-30 23:32',acc:'lulth',coord:'[6:432:8]',f:294,temp:32,keep:'유지',cls:'Discoverer'},{t:'2026-11-30 23:32',acc:'Genesis',coord:'[6:401:9]',f:240,temp:37,keep:'유지',cls:'Discoverer'},{t:'2026-12-01 0:26',acc:'Lord Beid',coord:'[6:339:8]',f:305,temp:70,keep:'유지',cls:'Collector'},{t:'2026-12-01 2:56',acc:'Genesis',coord:'[6:459:8]',f:269,temp:47,keep:'유지',cls:'Discoverer'},{t:'2026-12-01 6:13',acc:'Genesis',coord:'[6:398:9]',f:257,temp:27,keep:'유지',cls:'Discoverer'},{t:'2026-12-01 2:36',acc:'lulth',coord:'[6:431:8]',f:306,temp:46,keep:'유지',cls:'Discoverer'}],
+gal:{'Lord Beid':'6','lulth':'3','sh3039':'4','Genesis':'5'},
+tgt:[],
+det:[{acc:'lulth',t:'2026-12-01 07:36',pl:'[6:432:6] 86/233 / [6:432:8] 36/294 / [6:431:8] 27/306',b:'[6:432:6] Metal Mine 18, Crystal Mine 17, Deuterium Synthesizer 11, Solar Plant 17, Metal Storage 6, Crystal Storage 3, Deuterium Tank 2, Robotics Factory 3, Shipyard 5, Research Lab 4 / [6:432:8] Metal Mine 11, Crystal Mine 6, Deuterium Synthesizer 5, Solar Plant 11, Shipyard 2, Research Lab 1 / [6:431:8] Metal Mine 8, Crystal Mine 8, Deuterium Synthesizer 2, Solar Plant 9',r:'Energy Technology 3, Combustion Drive 3, Impulse Drive 4, Espionage Technology 4, Computer Technology 4, Astrophysics 3, Armour Technology 1',s:'Small Cargo 27, Light Fighter 65, Espionage Probe 204, Solar Satellite 21',d:'[6:432:6] Rocket Launcher 8',memo:'달 없음, 생명체 미활성. III Solar10 건설 중'},{acc:'Genesis',t:'2026-12-01 07:36',pl:'[6:458:6] 72/233 / [6:459:8] 24/269',b:'[6:458:6] Metal Mine 15, Crystal Mine 13, Deuterium Synthesizer 10, Solar Plant 16, Robotics Factory 5, Shipyard 4, Research Lab 3, Metal Storage 3, Crystal Storage 3, Deuterium Tank 1 / [6:459:8] Metal Mine 5, Crystal Mine 6, Deuterium Synthesizer 4, Solar Plant 7, Robotics Factory 1, Metal Storage 1',r:'Armour Technology 5, Energy Technology 2, Laser Technology 6, Combustion Drive 4, Impulse Drive 3, Espionage Technology 4, Computer Technology 3',s:'',d:'',memo:''}],
+cfg:{off:9},mem:{}};
+
+function pDash(v){
+  const acc=[];
+  for(let i=3;i<v.length;i++){const x=v[i]||[];if(!x[0]||x[0]==='동맹 합계')break;acc.push({name:x[0],cls:x[1]||'',mode:x[2]||'',last:x[3]||'',next:x[5]||'',score:num(x[6]),rank:num(x[8]),prod:num(x[10]),exp:num(x[11]),alert:x[12]||'',obs:x[14]||''})}
+  const row=f=>v.find(x=>x&&f(x))||[];
+  const tot=row(x=>x[0]==='동맹 합계');
+  const eh=v.findIndex(x=>x&&x[1]==='귀환 수'),ch=v.findIndex(x=>x&&x[2]==='평균 필드');
+  return {accounts:acc,total:{score:num(tot[6]),prod:num(tot[10]),exp:num(tot[11])},
+    exp:eh<0?[]:v.slice(eh+1,eh+4).filter(x=>x&&x[0]).map(x=>[x[0],num(x[1]),num(x[2]),x[3]||'',num(x[4])]),
+    colStat:ch<0?[]:v.slice(ch+1,ch+3).filter(x=>x&&x[0]).map(x=>[x[0],num(x[1]),num(x[2]),num(x[3]),num(x[4]),num(x[5]),x[6]||'']),
+    open:{trade:num(row(x=>x[0]==='진행 중 거래')[1]),acs:num(row(x=>x[0]==='진행 중 ACS')[1]),tgt:row(x=>String(x[0]).startsWith('유효 표적'))[1]??'',dup:num(row(x=>String(x[0]).startsWith('중복'))[1])}};
+}
+const PARSE={
+  dash:pDash,
+  sum:v=>Object.fromEntries(v.filter(r=>r&&r[0]).map(r=>[r[0],r[2]||''])),
+  /* [한국시각, 계정, 점수, 메탈/시, 크리스탈/시, 듀테륨/시, 원정 귀환, 획득 자원, 경보, 요청, 메모, 블랙홀, 행성 수, 함대 점수, 다음 접속(한국)] */
+  log:v=>v.filter(r=>r&&r[1]&&r[25]!=='TRUE').map(r=>[r[16]||'',r[1],r[20]||r[2]||'',r[5]||'',r[6]||'',r[7]||'',r[22]||'',num(r[12])!=null?r[12]:(r[24]||''),r[13]||'',r[14]||'',r[15]||'',r[23]||'',r[4]||'',r[8]||'',r[17]||'']),
+  trade:v=>v.filter(r=>r&&r[0]).map(r=>({id:r[0],who:r[1]||'',qty:r[2]||'',agreed:r[4]||'',due:r[5]||'',done:r[6]||'',state:r[8]||''})),
+  col:v=>v.filter(r=>r&&r[2]).map(r=>({t:r[0]||'',acc:r[1]||'',coord:r[2],f:num(r[3]),temp:num(r[4]),keep:r[5]||'',cls:r[6]||''})),
+  gal:v=>Object.fromEntries(v.filter(r=>r&&r[0]).map(r=>[r[0],r[1]||''])),
+  tgt:v=>v.filter(r=>r&&r[0]).map(r=>({coord:r[0],by:r[1]||'',reg:r[2]||'',eta:r[3]||'',exp:r[4]||'',state:r[5]||''})),
+  det:v=>v.filter(r=>r&&r[0]&&r.slice(1).some(x=>x)).map(r=>({acc:r[0],t:r[1]||'',pl:r[2]||'',b:r[3]||'',r:r[4]||'',s:r[5]||'',d:r[6]||'',memo:r[7]||''})),
+  cfg:v=>({off:num((v[0]||[])[0])}),
+  mem:v=>Object.fromEntries(v.filter(r=>r&&r[0]).map(r=>[r[0],num(r[5])]))
+};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const M={};for(const k in PARSE)M[k]=clone(SNAP[k]);
+const LIVE={},STAMP={},ERR={};
+let mcp=null,unsubs=[],mode='wait',pubTimer=null;
+const srv=s=>{const t=kst(s);if(t==null)return null;return t+(/utc/i.test(String(s))?9:(M.cfg?.off??9))*HR};
+const keepOf=s=>/포기|abandon|drop/i.test(String(s))?'drop':/유지|keep|kept/i.test(String(s))?'keep':'';
+
+function derive(){
+  const now=Date.now();
+  const rows=M.log.map(r=>({t:kst(r[0]),acc:r[1],s:num(r[2]),m:num(r[3]),c:num(r[4]),d:num(r[5]),k:num(r[6]),v:num(r[7]),al:r[8]||'',rq:r[9]||'',memo:r[10]||'',bh:num(r[11]),pl:num(r[12]),fl:num(r[13]),nx:kst(r[14])})).filter(r=>r.t!=null&&r.acc);
+  rows.sort((a,b)=>a.t-b.t);
+  const by={};for(const r of rows)(by[r.acc]??=[]).push(r);
+  const full=r=>r.m!=null&&r.c!=null&&r.d!=null&&r.m>=0&&r.c>=0&&r.d>=0&&(r.m+r.c+r.d)>0;
+  const A={};
+  for(const n in by){
+    const p=by[n],sc=p.filter(r=>r.s!=null).map(r=>[r.t,r.s]),last=sc[sc.length-1];
+    const first=last&&sc.find(q=>q[0]>=last[0]-24*HR);
+    const hrs=last&&first?(last[0]-first[0])/HR:0;
+    const delta=sc.length>1&&first&&first!==last?last[1]-first[1]:null;
+    const prod=[...p].reverse().find(full);
+    const win=last?p.filter(r=>r.t>=last[0]-24*HR&&full(r)):[];
+    const rawH=win.length?win.reduce((s,r)=>s+r.m+r.c+r.d,0)/win.length:(prod?prod.m+prod.c+prod.d:null);
+    const ev=p.filter(r=>r.v!=null&&r.k>0);
+    let pn=0,on=0,dl=0;
+    for(let i=1;i<p.length;i++){const sch=p[i-1].nx;if(sch==null||p[i].t<now-7*DAY)continue;const d=p[i].t-sch;pn++;if(d<=LATE)on++;dl+=Math.max(0,d)}
+    const n24=first?sc.filter(q=>q[0]>=first[0]).length:0;
+    const lp=[...p].reverse().find(r=>r.pl!=null&&r.pl>0),lf=[...p].reverse().find(r=>r.fl!=null&&r.fl>=0);
+    A[n]={series:sc,delta,hrs,rate:hrs>=3&&delta!=null?delta/hrs*24:null,
+      times:p.map(r=>r.t),lastT:p[p.length-1].t,raw:prod?[prod.m,prod.c,prod.d]:null,prod:prod?[prod.m*24,prod.c*1.5*24,prod.d*3*24]:null,rawH,
+      k:p.reduce((s,r)=>s+(r.k||0),0),bh:p.reduce((s,r)=>s+(r.bh||0),0),vsum:ev.reduce((s,r)=>s+r.v,0),vk:ev.reduce((s,r)=>s+r.k,0),
+      pun:{n:pn,on,avg:pn?dl/pn:null},n24,perSess:delta!=null&&n24>0?delta/n24:null,planets:lp?lp.pl:null,fleet:lf?lf.fl:null};
+    A[n].avg=A[n].vk>0?A[n].vsum/A[n].vk:null;
+  }
+  return {A,rows,all:rows.map(r=>r.t),alerts:rows.filter(r=>(r.al||r.rq)&&r.t>=now-12*HR).reverse()};
+}
+let D=derive();
+const names=()=>M.dash.accounts.map(a=>a.name);
+const colorOf=n=>{const i=names().indexOf(n);return COLORS[i]??'var(--mut)'};
+const sw=n=>`<span class="sw" style="background:${colorOf(n)}"></span>`;
+const isLate=a=>{const n=kst(a.next);return n!=null&&Date.now()>n+LATE};
+
+/* 3:2:1 거래 힌트: 메탈 환산 생산 비중을 동맹 평균과 비교 */
+function tradeInfo(){
+  const el=M.dash.accounts.map(a=>({n:a.name,p:D.A[a.name]?.raw})).filter(x=>x.p&&x.p.every(v=>v!=null&&v>=0));
+  const out={per:{},line:''};
+  const sh=el.map(x=>{const e=[x.p[0],x.p[1]*1.5,x.p[2]*3],T=e[0]+e[1]+e[2];return T>0?{n:x.n,s:e.map(v=>v/T)}:null}).filter(Boolean);
+  if(sh.length<2){out.line='생산 기록이 있는 계정이 2개보다 적어 3:2:1 거래 추천을 계산할 수 없습니다.';return out}
+  const mu=[0,1,2].map(i=>sh.reduce((s,x)=>s+x.s[i],0)/sh.length);
+  for(const x of sh){x.dev=x.s.map((v,i)=>v-mu[i]);const mx=Math.max(...x.dev),mn=Math.min(...x.dev);x.sur=mx>0.02?x.dev.indexOf(mx):-1;x.def=mn<-0.02?x.dev.indexOf(mn):-1;out.per[x.n]=x}
+  let best=null;
+  for(const a of sh)for(const b of sh){if(a===b||a.sur<0||a.def<0)continue;const X=a.sur,Y=a.def;if(b.dev[X]<0&&b.dev[Y]>0){const sc=a.dev[X]-b.dev[X]+b.dev[Y]-a.dev[Y];if(!best||sc>best.sc)best={a,b,X,Y,sc}}}
+  if(!best){out.line='네 계정의 생산 비율이 비슷해 지금은 서로 남고 모자란 자원을 맞바꿀 3:2:1 조합이 없습니다.';return out}
+  const {a,b,X,Y}=best,u=3000,pp=v=>Math.round(Math.abs(v)*100);
+  out.line=`<b>추천 거래</b> ${sw(a.n)}<b>${esc(a.n)}</b>의 ${RES[X]} ${fmt(RATE[X]*u)} 대 ${sw(b.n)}<b>${esc(b.n)}</b>의 ${RES[Y]} ${fmt(RATE[Y]*u)} (${RES[X]} ${RATE[X]} : ${RES[Y]} ${RATE[Y]}). ${esc(a.n)} 생산은 ${RES[X]} 비중이 동맹 평균보다 ${pp(a.dev[X])}%p 높고, ${esc(b.n)} 생산은 ${RES[Y]} 비중이 ${pp(b.dev[Y])}%p 높습니다.`;
+  return out;
+}
+
+/* 추월 예상 배지 */
+function overtakes(){
+  const a=[...M.dash.accounts].filter(x=>x.score!=null).sort((x,y)=>y.score-x.score),out=[];
+  for(let i=1;i<a.length;i++){const up=a[i-1],me=a[i],r1=D.A[up.name]?.rate,r2=D.A[me.name]?.rate;
+    if(r1==null||r2==null||r2<=r1)continue;const d=(up.score-me.score)/(r2-r1),s=dur(d);if(s&&d<=365)out.push({n:me.name,rank:i,s,d})}
+  return out.sort((x,y)=>x.d-y.d);
+}
+
+function renderBanner(){
+  const el=$('alertbar'),now=Date.now(),list=[];
+  for(const a of M.dash.accounts){
+    const rs=D.rows.filter(r=>r.acc===a.name&&r.al),lr=rs[rs.length-1];
+    let al=a.alert;if(!al&&lr&&lr.t>=now-12*HR)al=lr.al;if(!al)continue;
+    const hit=rs.filter(r=>r.al===al).pop();list.push({n:a.name,al,t:hit?hit.t:null});
+  }
+  if(!list.length){el.hidden=true;el.innerHTML='';return}
+  el.hidden=false;
+  el.innerHTML=`<div class="wrap"><b class="k">경보 고정</b>${list.map(x=>`<span class="it">${sw(x.n)}<b>${esc(x.n)}</b> ${esc(x.al)}${x.t!=null?` <span class="mute">(${esc(when(x.t))} 기록)</span>`:''}</span>`).join('')}</div>`;
+}
+
+function renderHead(){
+  const a=[...M.dash.accounts].sort((x,y)=>(y.score??0)-(x.score??0)),lead=a[0],tot=M.dash.total;
+  const sum24=Object.values(D.A).reduce((s,v)=>s+(v.delta||0),0);
+  $('title').textContent=`JDH 동맹 ${fmt(tot.score)||0}점`;
+  $('sub').textContent=lead?`선두는 ${lead.name}(${fmt(lead.score)}점), 최근 24시간 동맹 점수 ${sign(sum24)||'+0'}점`:'아직 기록이 없습니다';
+  const bh=(M.dash.exp.find(r=>r[0]==='전체')||[])[2];
+  const k=[[fmt(tot.score)||'0','동맹 점수'],[fmt(tot.prod)||'0','하루 생산(메탈 환산, 천)'],[fmt(tot.exp)||'0',`원정 누적, 블랙홀 ${fmt(bh??0)||0}`],[fmt(M.dash.open.trade??0)||'0','진행 중 거래'],[String(D.alerts.length),'최근 12시간 경보와 요청'],[String(M.dash.accounts.filter(isLate).length),'예정보다 늦은 접속']];
+  $('kpis').innerHTML=k.map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('legend').innerHTML=names().map(n=>`<span>${sw(n)}${esc(n)}</span>`).join('');
+  const ov=overtakes();
+  $('badges').innerHTML=ov.length?ov.map(o=>`<span class="badge">${sw(o.n)}<b>${esc(o.n)}</b> 약 ${esc(o.s)} 뒤 ${o.rank}위 추월 예상</span>`).join(''):`<span class="badge">현재 순위 유지 예상</span>`;
+}
+
+function tick(){
+  const now=Date.now(),list=M.dash.accounts.map(a=>({n:a.name,t:kst(a.next)})).filter(x=>x.t!=null);
+  if(!list.length){$('next').innerHTML='<span>다음 접속 예정 정보가 없습니다</span>';return}
+  const late=list.filter(x=>x.t<=now).sort((a,b)=>a.t-b.t),up=list.filter(x=>x.t>now).sort((a,b)=>a.t-b.t);
+  let h='';
+  if(up.length)h+=`<span>다음 접속 ${esc(up[0].n)}</span><b>${hms(up[0].t-now)}</b>`;else h+='<span>남은 접속 예정이 없습니다</span>';
+  if(late.length)h+=`<span class="late">${esc(late[0].n)} 지연 중 +${hms(now-late[0].t)}${late.length>1?`, 외 ${late.length-1}명 지연`:''}</span>`;
+  $('next').innerHTML=h;
+}
+
+function nice(v){const p=10**Math.floor(Math.log10(v||1));for(const m of[1,2,2.5,5,10])if(m*p>=v)return m*p;return 10*p}
+function timeTicks(t0,t1,W,x,y0,bottom){
+  const hrs=(t1-t0)/HR,max=W<520?4:8,hs=[1,2,3,6,12,24].find(h=>hrs/h<=max)||24;let g='';
+  for(let t=Math.ceil((t0+H9)/(hs*HR))*hs*HR-H9;t<=t1;t+=hs*HR){const lab=new Date(t+H9).getUTCHours()===0?md(t):hm(t);g+=`<line x1="${x(t)}" x2="${x(t)}" y1="${y0}" y2="${bottom}" style="stroke:var(--rule)"/><text x="${x(t)}" y="${bottom+16}" text-anchor="middle">${lab}</text>`}
+  return g;
+}
+function drawChart(){
+  const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const ns=names().filter(n=>D.A[n]?.series.length);
+  if(!ns.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">아직 점수 기록이 없습니다</text>`;return}
+  let t0=Infinity,t1=-Infinity,ymax=0;
+  for(const n of ns)for(const [t,v] of D.A[n].series){t0=Math.min(t0,t);t1=Math.max(t1,t);ymax=Math.max(ymax,v)}
+  t0=Math.max(t0,t1-48*HR);if(t1-t0<HR)t0=t1-HR;if(ymax<=0)ymax=1;
+  const narrow=W<520,L=narrow?38:50,R=narrow?96:140,T=14,B=28;
+  const step=nice(ymax/4),top=Math.ceil(ymax*1.06/step)*step;
+  const x=t=>L+(t-t0)/(t1-t0)*(W-L-R),y=v=>T+(1-v/top)*(H-T-B);
+  let g=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--c0);stop-opacity:.3"/><stop offset="1" style="stop-color:var(--c0);stop-opacity:0"/></linearGradient></defs>`;
+  for(let v=0;v<=top+1e-9;v+=step)g+=`<line x1="${L}" x2="${W-R+8}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--rule)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${narrow&&v>=1000?(v/1000)+'k':fmt(v)}</text>`;
+  g+=timeTicks(t0,t1,W,x,H-B,H-B+5);
+  const ends=[];
+  [...ns].reverse().forEach(n=>{
+    const i=names().indexOf(n),p=D.A[n].series.filter(q=>q[0]>=t0);if(!p.length)return;
+    const d=p.map((q,j)=>(j?'L':'M')+x(q[0]).toFixed(1)+','+y(q[1]).toFixed(1)).join('');
+    if(i===0)g+=`<path d="${d}L${x(p[p.length-1][0]).toFixed(1)},${H-B}L${x(p[0][0]).toFixed(1)},${H-B}Z" fill="url(#ga)"/>`;
+    g+=`<path d="${d}" style="fill:none;stroke:${colorOf(n)};stroke-width:${i===0?3.5:2};stroke-linejoin:round;stroke-linecap:round"/>`;
+    const e=p[p.length-1];g+=`<circle cx="${x(e[0])}" cy="${y(e[1])}" r="${i===0?5:4}" style="fill:${colorOf(n)}"/>`;
+    ends.push({n,v:e[1],x:x(e[0]),y:y(e[1])});
+  });
+  ends.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<18)ends[i].y=ends[i-1].y+18;
+  const over=ends.length?ends[ends.length-1].y-(H-B-4):0;if(over>0)ends.forEach(e=>e.y-=over);
+  for(const e of ends)g+=`<text class="lab" x="${e.x+9}" y="${e.y+5}">${esc(narrow&&e.n.length>7?e.n.slice(0,7):e.n)} ${fmt(e.v)}</text>`;
+  s.innerHTML=g;
+}
+
+/* 성장 체질: 하루 점수 증가 속도 vs 광산 한도(생산 합계 x24) */
+function renderGrowth(){
+  const rs=M.dash.accounts.map(a=>{const d=D.A[a.name]||{},rate=d.rate,cap=d.rawH!=null?d.rawH*24:null;
+    if(rate==null||cap==null||rate<=0)return {n:a.name,ok:false,why:rate!=null&&rate<=0?'24시간 점수 증가가 없음':'데이터 부족'};
+    const mine=Math.min(rate,cap);return {n:a.name,ok:true,rate,cap,mine,other:rate-mine,share:mine/rate,use:rate/cap}});
+  const ok=rs.filter(r=>r.ok),mx=Math.max(1,...ok.map(r=>Math.max(r.rate,r.cap)));
+  $('growth').innerHTML=`<div class="hb">${rs.map(r=>{
+    if(!r.ok)return `<span>${sw(r.n)}${esc(r.n)}</span><span class="tr"></span><span class="v mute">${esc(r.why)}</span>`;
+    const c=colorOf(r.n);
+    return `<span>${sw(r.n)}${esc(r.n)}</span><span class="tr"><i style="width:${(100*r.mine/mx).toFixed(1)}%;background:${c}" title="광산 몫 하루 ${fmt(r.mine)}점"></i><i class="hatch" style="width:${(100*r.other/mx).toFixed(1)}%;background-color:${c}" title="원정, 약탈, 이벤트 몫 하루 ${fmt(r.other)}점"></i><u style="left:${Math.min(99.5,100*r.cap/mx).toFixed(1)}%" title="광산 한도 하루 ${fmt(r.cap)}점"></u></span><span class="v">광산 ${pct(r.share)}, 그 밖 ${pct(1-r.share)}<span class="sm">하루 ${fmt(r.rate)}점, ${r.use<1?'생산의 '+pct(r.use)+'만 점수로':'광산 한도 '+fmt(r.cap)+'점 초과'}</span></span>`}).join('')}</div>`;
+  $('growthsum').textContent=ok.length?`광산 몫 평균 ${pct(ok.reduce((s,r)=>s+r.share,0)/ok.length)}, 원정과 약탈 의존이 가장 큰 계정 ${ok.slice().sort((a,b)=>a.share-b.share)[0].n}`:'데이터 부족';
+}
+
+function spark(p,c){
+  if(!p||p.length<2)return '';
+  const t0=p[0][0],t1=p[p.length-1][0],lo=Math.min(...p.map(q=>q[1])),hi=Math.max(...p.map(q=>q[1]));
+  const x=t=>(t-t0)/((t1-t0)||1)*200,y=v=>40-(v-lo)/((hi-lo)||1)*36;
+  const d=p.map((q,j)=>(j?'L':'M')+x(q[0]).toFixed(1)+','+y(q[1]).toFixed(1)).join('');
+  return `<svg class="spark" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L200,44L0,44Z" style="fill:${c};fill-opacity:.14"/><path d="${d}" style="fill:none;stroke:${c};stroke-width:2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function goalLine(a,d){
+  const t=M.mem?.[a.name];if(!t||t<=0)return '';
+  if(a.score!=null&&a.score>=t)return `<div class="goal">목표 ${fmt(t)}점 달성</div>`;
+  const r=d?.rate;if(r==null||r<=0||a.score==null)return `<div class="goal">목표 ${fmt(t)}점, 성장 속도를 계산할 기록이 부족합니다</div>`;
+  const days=(t-a.score)/r;if(days>3650)return `<div class="goal">목표 ${fmt(t)}점, 지금 속도로는 10년 넘게 걸립니다</div>`;
+  return `<div class="goal">목표 ${fmt(t)}점 <b>D-${Math.ceil(days)}</b> <span class="mute">(${md(Date.now()+days*DAY)} 예상, 하루 ${sign(r)}점 속도)</span></div>`;
+}
+/* 털릴 각: 마지막 접속 뒤 경과(12시간이면 1)와 함대 비중(50%면 1)을 6:4 */
+function riskOf(a,d){
+  const lt=kst(a.last)??d.lastT;if(lt==null)return null;
+  const h=Math.max(0,(Date.now()-lt)/HR),acc=Math.min(1,h/12),pile=d.rawH!=null?d.rawH*h:null;
+  const fs=d.fleet!=null&&a.score>0?d.fleet/a.score:null;
+  const v=fs!=null?0.6*acc+0.4*Math.min(1,fs/0.5):acc;
+  return {v,h,pile,fs,lab:v>=0.65?'높음':v>=0.35?'보통':'낮음'};
+}
+function renderCards(ti){
+  if(!M.dash.accounts.length){$('cards').innerHTML='<p class="empty">대시보드에서 계정 정보를 읽지 못했습니다.</p>';$('trade').innerHTML=ti.line;return}
+  const tots=M.dash.accounts.map(a=>{const p=D.A[a.name]?.prod;return p?p[0]+p[1]+p[2]:(a.prod||0)}),pmax=Math.max(1,...tots);
+  $('cards').innerHTML=M.dash.accounts.map((a,i)=>{
+    const c=COLORS[i]??'var(--mut)',d=D.A[a.name]||{},p=d.prod,lt=kst(a.last),nt=kst(a.next),late=isLate(a),stale=lt!=null&&Date.now()-lt>12*HR,tr=ti.per[a.name];
+    const day=p?p[0]+p[1]+p[2]:a.prod;
+    const seg=p?p.map((v,j)=>`<i style="width:${(100*v/pmax).toFixed(1)}%;background:${c};opacity:${[1,.62,.34][j]}" title="${RES[j]} ${fmt(v)}천"></i>`).join(''):`<i style="width:${(100*(a.prod||0)/pmax).toFixed(1)}%;background:${c}"></i>`;
+    const bal=tr?[tr.sur>=0?`남는 자원 ${RES[tr.sur]}`:'',tr.def>=0?`부족 ${RES[tr.def]}`:''].filter(Boolean).join(', ')||'생산 비율이 동맹 평균과 비슷':'생산 기록 부족';
+    const rk=riskOf(a,d);
+    const rtip=rk?`마지막 접속 ${span(rk.h*HR)} 전, 쌓였을 자원 약 ${rk.pile!=null?fmt(rk.pile)+'천':'계산 불가'}, 함대 비중 ${rk.fs!=null?pct(rk.fs):'기록 없음'}`:'';
+    const riskEl=rk?`<span class="risk${rk.v>=0.65?' hi':''}" title="${esc(rtip)}">털릴 각 <span class="g"><i style="width:${Math.max(4,100*rk.v).toFixed(0)}%;background:${rk.v>=0.65?'var(--warn)':rk.v>=0.35?'var(--c2)':'var(--acc)'}"></i></span>${rk.lab}</span>`:`<span class="risk">털릴 각 데이터 부족</span>`;
+    const pp=d.planets>0&&day!=null?day/d.planets:null;
+    return `<article class="card">
+<div class="top"><span class="nm"><span class="sw" style="background:${c};width:16px;height:4px"></span>${esc(a.name)}</span>${riskEl}</div>
+<div class="tag">${esc(a.cls)}${M.gal[a.name]?', '+esc(M.gal[a.name])+'은하':''}${rk&&rk.fs==null?', 함대 점수 미기록':''}</div>
+<div class="score"><b>${fmt(a.score)||'0'}</b>${d.delta!=null?`<span class="up">${esc(sign(d.delta))} / 24시간</span>`:''}</div>
+${spark(d.series,c)}
+<div class="row"><span>순위</span><b>${a.rank!=null?fmt(a.rank)+'위':'없음'}</b></div>
+<div class="row"><span>하루 생산(천)</span><b>${fmt(day)||'0'}</b></div>
+<div class="stackbar">${seg}</div>
+<div class="row"><span>행성당 하루 생산</span><b>${pp!=null?fmt(pp)+'천 ('+fmt(d.planets)+'개)':'데이터 부족'}</b></div>
+<div class="row"><span>자원 균형</span><b>${esc(bal)}</b></div>
+<div class="row"><span>원정</span><b>${fmt(a.exp)||'0'}회${d.avg!=null?', 회당 '+fmt(d.avg)+'천':''}</b></div>
+<div class="row"><span>마지막 기록</span><b${stale?' class="warn"':''}>${lt!=null?esc(ago(lt)):'없음'}</b></div>
+<div class="row"><span>다음 접속</span><b${late?' class="warn"':''}>${nt!=null?esc(hm(nt)+', '+until(nt)):'없음'}</b></div>
+${a.alert?`<div class="row warn"><span>경보 ${esc(a.alert)}</span></div>`:''}${goalLine(a,d)}</article>`}).join('');
+  $('trade').innerHTML=ti.line;
+}
+
+const DICT={
+b:[['Metal Mine','메탈 광산'],['Crystal Mine','크리스탈 광산'],['Deuterium Synthesizer','듀테륨 합성기'],['Solar Plant','태양광 발전소'],['Fusion Reactor','핵융합로'],['Robotics Factory','로봇 공장'],['Nanite Factory','나노 공장'],['Shipyard','조선소'],['Research Lab','연구소'],['Metal Storage','메탈 저장고'],['Crystal Storage','크리스탈 저장고'],['Deuterium Tank','듀테륨 탱크'],['Terraformer','테라포머'],['Alliance Depot','동맹 창고'],['Space Dock','우주 정박소'],['Missile Silo','미사일 격납고']],
+r:[['Energy Technology','에너지'],['Laser Technology','레이저'],['Ion Technology','이온'],['Hyperspace Technology','초공간'],['Plasma Technology','플라즈마'],['Combustion Drive','연소 엔진'],['Impulse Drive','임펄스 엔진'],['Hyperspace Drive','초공간 엔진'],['Espionage Technology','첩보'],['Computer Technology','컴퓨터'],['Astrophysics','천체물리'],['Intergalactic Research Network','은하간 연구망'],['Graviton Technology','중력자'],['Weapons Technology','무기'],['Shielding Technology','보호막'],['Armour Technology','장갑']],
+s:[['Light Fighter','경전투기'],['Heavy Fighter','중전투기'],['Cruiser','순양함'],['Battleship','전함'],['Battlecruiser','전투순양함'],['Bomber','폭격기'],['Destroyer','구축함'],['Deathstar','죽음의 별'],['Reaper','리퍼'],['Pathfinder','패스파인더'],['Small Cargo','소형 화물선'],['Large Cargo','대형 화물선'],['Colony Ship','식민선'],['Recycler','수확선'],['Espionage Probe','정찰기'],['Solar Satellite','태양광 위성'],['Crawler','크롤러']],
+d:[['Rocket Launcher','로켓 발사대'],['Light Laser','경레이저'],['Heavy Laser','중레이저'],['Gauss Cannon','가우스포'],['Ion Cannon','이온포'],['Plasma Turret','플라즈마 포탑'],['Small Shield Dome','소형 보호막'],['Large Shield Dome','대형 보호막'],['Anti-Ballistic Missiles','요격 미사일'],['Interplanetary Missiles','행성간 미사일']]};
+const nk=s=>String(s).toLowerCase().replace(/armor(?!u)/g,'armour').replace(/synthesiser/g,'synthesizer').replace(/[^a-z]/g,'').replace(/s$/,'');
+const IDX={};for(const c in DICT)IDX[c]=Object.fromEntries(DICT[c].map(([en,ko],i)=>[nk(en),[i,ko]]));
+const look=(c,n)=>IDX[c][nk(n)]||[999,n];
+function items(str){const o={};for(const part of String(str??'').split(/,|\n/)){const m=part.trim().match(/^(.+?)[\s:=]+(\d[\d,]*)$/);if(m){const k=m[1].trim(),n=+m[2].replace(/,/g,'');if(isFinite(n))o[k]=(o[k]||0)+n}}return o}
+function planets(str){return String(str??'').split(/\s+\/\s+|\n/).map(ch=>{const m=ch.trim().match(/^\[([^\]]+)\]\s*(.*)$/);return m?{coord:m[1],body:m[2]}:null}).filter(Boolean)}
+function detModel(){
+  const out={};
+  for(const r of M.det||[]){
+    const pl=planets(r.pl).map(p=>{const f=p.body.match(/(\d+)\s*\/\s*(\d+)/);return {coord:p.coord,used:f?+f[1]:null,max:f?+f[2]:null}});
+    const bld=planets(r.b).map(p=>({coord:p.coord,it:items(p.body)}));
+    const df={},dp=planets(r.d);for(const p of dp)for(const [k,v] of Object.entries(items(p.body)))df[k]=(df[k]||0)+v;
+    if(!dp.length)Object.assign(df,items(r.d));
+    out[r.acc]={t:r.t,pl,bld,res:items(r.r),ship:items(r.s),def:df,memo:r.memo};
+  }
+  return out;
+}
+function heat(title,cat,cols){
+  const nm=new Map();
+  for(const c of cols)for(const k of Object.keys(c.vals||{})){const [i,ko]=look(cat,k),key=nk(k);if(!nm.has(key))nm.set(key,{i,ko})}
+  const rows=[...nm.entries()].sort((a,b)=>a[1].i-b[1].i||a[1].ko.localeCompare(b[1].ko));
+  if(!rows.length)return `<h3>${esc(title)}</h3><p class="empty">아직 적힌 값이 없습니다.</p>`;
+  const get=(c,key)=>{for(const [k,v] of Object.entries(c.vals||{}))if(nk(k)===key)return v;return null};
+  const head=`<thead><tr><th></th>${cols.map(c=>`<th>${sw(c.acc)}${esc(c.label)}${c.sub?`<span class="sm">${esc(c.sub)}</span>`:''}</th>`).join('')}</tr></thead>`;
+  const body=rows.map(([key,r])=>{const vs=cols.map(c=>get(c,key)),mx=Math.max(1,...vs.map(v=>v||0));
+    return `<tr><th scope="row">${esc(r.ko)}</th>${cols.map((c,j)=>{const v=vs[j];if(!c.vals)return '<td class="no">미기록</td>';if(v==null)return '<td class="no">0</td>';return `<td style="background:color-mix(in srgb,${colorOf(c.acc)} ${Math.round(8+40*v/mx)}%,transparent)">${fmt(v)}</td>`}).join('')}</tr>`}).join('');
+  return `<h3>${esc(title)}</h3><div class="scroll"><table class="hm">${head}<tbody>${body}</tbody></table></div>`;
+}
+function renderDet(){
+  const dm=detModel(),acc=names(),have=acc.filter(n=>dm[n]);
+  if(!have.length){$('det').innerHTML='<p class="empty" style="grid-column:1/-1">아직 계정 현황을 적은 피클이 없습니다. 피클이 v2.0 규칙대로 계정 현황 탭을 채우면 건물, 연구, 함선, 방어가 여기에 표로 나타납니다.</p>';return}
+  const age=n=>{const t=srv(dm[n]?.t);return t!=null?ago(t):''};
+  const bcols=[];for(const n of acc){const d=dm[n];if(!d){bcols.push({acc:n,label:n,sub:'미기록',vals:null});continue}for(const p of d.bld){const f=d.pl.find(q=>q.coord===p.coord);bcols.push({acc:n,label:p.coord.replace(/^\d+:/,''),sub:f&&f.max?`${f.used}/${f.max}칸`:n,vals:p.it})}}
+  const acols=k=>acc.map(n=>({acc:n,label:n,sub:dm[n]?age(n):'미기록',vals:dm[n]?dm[n][k]:null}));
+  const plRows=acc.filter(n=>dm[n]).flatMap(n=>dm[n].pl.filter(p=>p.max>0).map(p=>`<span>${sw(n)}${esc(p.coord)}</span><span class="tr"><i style="width:${Math.min(100,100*(p.used||0)/p.max).toFixed(1)}%;background:${colorOf(n)}"></i></span><span class="t">${fmt(p.used)}/${fmt(p.max)}</span>`)).join('');
+  const memo=acc.filter(n=>dm[n]&&dm[n].memo).map(n=>`<span class="sm">${sw(n)}${esc(n)}: ${esc(dm[n].memo)}</span>`).join('');
+  $('det').innerHTML=`<div>${plRows?`<h3>행성 필드 사용</h3><div class="pl">${plRows}</div>`:''}${heat('건물 (행성별 레벨)','b',bcols)}${memo?`<div style="margin-top:12px">${memo}</div>`:''}</div><div>${heat('연구 레벨','r',acols('res'))}</div><div>${heat('함선 (계정 전체 수량)','s',acols('ship'))}</div><div>${heat('방어 (모든 행성 합계)','d',acols('def'))}</div>`;
+}
+
+/* 동맹 공백: 네 계정 모두 기록이 없는 2시간 이상 구간 */
+function gaps(t0,now){
+  const all=D.all.filter(t=>t<=now).sort((a,b)=>a-b),before=all.filter(t=>t<t0).pop();
+  const ts=(before!=null?[before]:[]).concat(all.filter(t=>t>=t0)),out=[];
+  for(let i=1;i<ts.length;i++)if(ts[i]-ts[i-1]>=2*HR)out.push([Math.max(t0,ts[i-1]),ts[i]]);
+  if(ts.length&&now-ts[ts.length-1]>=2*HR)out.push([Math.max(t0,ts[ts.length-1]),now]);
+  return out.filter(g=>g[1]-g[0]>=2*HR||g[0]===t0);
+}
+function drawTimeline(){
+  const s=$('timeline'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const ns=names(),narrow=W<520,L=narrow?74:100,R=16,T=8,B=26,now=Date.now(),t0=now-24*HR,t1=now+2*HR;
+  const x=t=>L+(t-t0)/(t1-t0)*(W-L-R),rh=(H-T-B)/Math.max(1,ns.length);
+  const gp=gaps(t0,now);
+  let g=gp.map(([a,b])=>`<rect x="${x(a).toFixed(1)}" y="${T}" width="${Math.max(1,x(b)-x(a)).toFixed(1)}" height="${H-T-B}" style="fill:var(--gap)"/>`).join('');
+  g+=timeTicks(t0,t1,W,x,T,H-B);
+  g+=`<line x1="${x(now)}" x2="${x(now)}" y1="${T}" y2="${H-B}" style="stroke:var(--ink)" stroke-dasharray="3 3"/><text x="${x(now)}" y="${T+10}" text-anchor="middle" class="lab">지금</text>`;
+  ns.forEach((n,i)=>{
+    const cy=T+rh*i+rh/2,c=colorOf(n),a=M.dash.accounts[i],nt=kst(a.next);
+    g+=`<line x1="${L}" x2="${W-R}" y1="${cy}" y2="${cy}" style="stroke:var(--rule)"/><text x="${L-10}" y="${cy+4}" text-anchor="end" class="lab">${esc(narrow&&n.length>8?n.slice(0,8):n)}</text>`;
+    for(const t of (D.A[n]?.times||[]))if(t>=t0)g+=`<rect x="${(x(t)-1.5).toFixed(1)}" y="${cy-9}" width="3" height="18" rx="1.5" style="fill:${c}"/>`;
+    if(nt!=null&&nt>=t0&&nt<=t1){const lt=now>nt+LATE;g+=`<circle cx="${x(nt)}" cy="${cy}" r="6" style="fill:${lt?'var(--warn)':'none'};stroke:${lt?'var(--warn)':c};stroke-width:2"/>`}
+  });
+  s.innerHTML=g;
+  const real=gp.filter(v=>v[1]-v[0]>=2*HR),longest=real.reduce((m,v)=>!m||v[1]-v[0]>m[1]-m[0]?v:m,null);
+  $('gapnote').textContent=!D.all.length?'아직 접속 기록이 없어 동맹 공백을 계산할 수 없습니다.':longest?`최근 24시간 동맹 공백 ${real.length}구간, 최장 ${hm(longest[0])}부터 ${hm(longest[1])}까지 ${span(longest[1]-longest[0])}.`:'최근 24시간 동안 네 계정 모두 2시간 넘게 비운 구간은 없습니다.';
+}
+
+function renderWork(){
+  const rs=M.dash.accounts.map(a=>{const d=D.A[a.name]||{},p=d.pun||{n:0};return {n:a.name,n24:d.n24||0,rate:p.n>=3?p.on/p.n:null,pn:p.n||0,avg:p.n>=3?p.avg:null,per:(d.n24||0)>=2?d.perSess:null}});
+  const cell=(v,f)=>v==null?'<td class="no">데이터 부족</td>':`<td>${f(v)}</td>`;
+  $('work').innerHTML=`<table class="hm"><thead><tr><th style="text-align:left">계정</th><th>접속(24시간)</th><th>정시율</th><th>평균 지연</th><th>세션당 점수</th></tr></thead><tbody>${rs.map(r=>`<tr><th scope="row">${sw(r.n)}${esc(r.n)}</th><td>${fmt(r.n24)||0}회</td>${cell(r.rate,v=>`<span${v<0.8?' class="warn"':''}>${pct(v)}</span> <span class="mute">(${r.pn}회 중)</span>`)}${cell(r.avg,v=>Math.round(v/MIN)+'분')}${cell(r.per,v=>sign(v)+'점')}</tr>`).join('')}</tbody></table>`;
+  const ok=rs.filter(r=>r.rate!=null),best=ok.slice().sort((a,b)=>b.rate-a.rate||(b.per??-1e9)-(a.per??-1e9))[0],eff=rs.filter(r=>r.per!=null).sort((a,b)=>b.per-a.per)[0];
+  $('worksum').textContent=ok.length?`정시율 최고 ${best.n} ${pct(best.rate)}${eff?`, 세션 효율 최고 ${eff.n} ${sign(eff.per)}점`:''}`:'데이터 부족';
+}
+
+function drawMap(){
+  const s=$('map'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const L=W<520?74:96,R=14,T=6,B=24,rh=(H-T-B)/6,x=v=>L+(v-1)/498*(W-L-R);
+  const by={};for(const [n,gx] of Object.entries(M.gal||{}))if(gx)(by[gx]??=[]).push(n);
+  let g='';
+  for(const v of [1,100,200,300,400,499])g+=`<text x="${x(v)}" y="${H-6}" text-anchor="middle">${v}</text>`;
+  for(let gx=1;gx<=6;gx++){
+    const cy=T+rh*(gx-1)+rh/2,own=by[gx]||[];
+    g+=`<rect x="${L}" y="${cy-rh/2+3}" width="${W-L-R}" height="${rh-6}" rx="6" style="fill:${own.length?colorOf(own[0]):'var(--ink)'};fill-opacity:${own.length?.1:.03}"/>`;
+    g+=`<text x="${L-10}" y="${cy-2}" text-anchor="end" class="lab">${gx}은하</text><text x="${L-10}" y="${cy+13}" text-anchor="end">${esc(own.join(', ').slice(0,12)||'담당 없음')}</text>`;
+  }
+  for(const c of M.col||[]){
+    const m=String(c.coord).match(/(\d+):(\d+):(\d+)/);if(!m)continue;
+    const gx=+m[1],sy=+m[2];if(gx<1||gx>6||sy<1||sy>499)continue;
+    const cy=T+rh*(gx-1)+rh/2,r=Math.max(3,Math.min(9,((c.f||200)-180)/14)),drop=keepOf(c.keep)==='drop';
+    g+=`<circle cx="${x(sy).toFixed(1)}" cy="${cy}" r="${r.toFixed(1)}" style="fill:${drop?'none':colorOf(c.acc)};stroke:${drop?colorOf(c.acc):'var(--bg)'};stroke-width:${drop?2:1.5}"><title>${esc(c.coord+' '+c.acc+' '+fmt(c.f)+'칸'+(drop?' 포기':''))}</title></circle>`;
+  }
+  s.innerHTML=g;
+}
+
+function renderFields(){
+  const floor={};for(const r of M.dash.colStat)floor[r[0]]=r[5];
+  const col=M.col||[],fmax=Math.max(320,...col.map(c=>c.f||0));
+  const rows=[...col].sort((a,b)=>(b.f||0)-(a.f||0)).map(c=>{const fl=floor[c.cls]??(c.cls==='Discoverer'?290:250),lo=(c.f??0)<fl,drop=keepOf(c.keep)==='drop';
+    return `<span${drop?' class="mute"':''}>${sw(c.acc)}${esc(c.coord)}${drop?' 포기':''}</span><span class="tr"><i class="abs" style="width:${(100*(c.f||0)/fmax).toFixed(1)}%;background:${lo?'var(--warn)':colorOf(c.acc)};opacity:${drop?.35:1}"></i><u style="left:${(100*fl/fmax).toFixed(1)}%"></u></span><span class="v${lo?' warn':''}">${fmt(c.f)}</span>`}).join('');
+  $('fields').innerHTML=rows?`<div class="hb">${rows}</div>`:'<p class="empty">개척 기록이 없습니다.</p>';
+  $('colstat').textContent=M.dash.colStat.map(r=>`${r[0]} ${fmt(r[1])||0}곳 평균 ${fmt(r[2])||0}칸, 하한 통과 ${r[6]||'없음'}`).join(' / ');
+  /* 개척 타율과 최고 온도 */
+  const judged=col.filter(c=>keepOf(c.keep)),kept=judged.filter(c=>keepOf(c.keep)==='keep').length;
+  const per=names().map(n=>{const j=judged.filter(c=>c.acc===n);return j.length?`${n} ${j.filter(c=>keepOf(c.keep)==='keep').length}/${j.length}`:''}).filter(Boolean).join(', ');
+  const tc=col.filter(c=>c.temp!=null);
+  let h=`<h3>개척 타율과 최고 온도</h3>`;
+  h+=judged.length?`<p class="empty" style="color:var(--ink)">유지 ${kept} / 포기 ${judged.length-kept}, 타율 <b>${pct(kept/judged.length)}</b><span class="sm">${esc(per)}</span></p>`:'<p class="empty">유지, 포기 기록이 없습니다.</p>';
+  if(tc.length){
+    const ts=tc.map(c=>c.temp),lo=Math.min(...ts),hi=Math.max(...ts),a=Math.floor((lo-5)/10)*10,b=Math.ceil((hi+5)/10)*10,X=v=>(100*(v-a)/((b-a)||1)).toFixed(1);
+    const avg=ts.reduce((s,v)=>s+v,0)/ts.length;
+    h+=`<div class="tstrip" aria-label="식민지 최고 온도 분포">${tc.map(c=>`<i class="${keepOf(c.keep)==='drop'?'drop':''}" style="left:${X(c.temp)}%;background:${colorOf(c.acc)}" title="${esc(c.coord+' '+c.acc+' 최고 '+c.temp+'도')}"></i>`).join('')}</div><div class="row"><span>${a}도</span><span>평균 ${Math.round(avg)}도, 범위 ${lo}~${hi}도</span><span>${b}도</span></div><p class="note">온도가 낮을수록 듀테륨 생산이 늘고, 높을수록 태양광 위성 전력이 늘어납니다.</p>`;
+  }else h+='<p class="empty">최고 온도 기록이 없습니다.</p>';
+  $('colinfo').innerHTML=h;
+}
+
+function renderExp(){
+  const a=M.dash.accounts,kmax=Math.max(1,...a.map(r=>r.exp||0));
+  $('exp').innerHTML=`<div class="hb">${a.map(r=>{const d=D.A[r.name]||{};return `<span>${sw(r.name)}${esc(r.name)}</span><span class="tr"><i class="abs" style="width:${(100*(r.exp||0)/kmax).toFixed(1)}%;background:${colorOf(r.name)}"></i></span><span class="v">${fmt(r.exp)||0}회, 회당 ${d.avg!=null?fmt(d.avg)+'천':'기록 없음'}</span>`}).join('')}</div>`;
+  const teams=TEAMS.map(([cls,label])=>{const mem=a.filter(r=>r.cls===cls);const sum=mem.reduce((s,r)=>s+(D.A[r.name]?.vsum||0),0),vk=mem.reduce((s,r)=>s+(D.A[r.name]?.vk||0),0);return {label,mem,sum,avg:vk>0?sum/vk:null}});
+  const tmax=Math.max(1,...teams.map(t=>t.sum));
+  const win=!(teams[0].sum+teams[1].sum)?'아직 기록 없음':teams[0].sum===teams[1].sum?'동률':(teams[0].sum>teams[1].sum?teams[0].label:teams[1].label)+' 앞섬';
+  $('team').innerHTML=`<h3>원정 수익 대결, ${esc(win)}</h3><div class="hb">${teams.map(t=>`<span>${esc(t.label)}<span class="sm">${t.mem.map(r=>esc(r.name)).join(', ')||'계정 없음'}</span></span><span class="tr">${t.mem.map(r=>`<i style="width:${(100*(D.A[r.name]?.vsum||0)/tmax).toFixed(1)}%;background:${colorOf(r.name)}" title="${esc(r.name)} ${fmt(D.A[r.name]?.vsum||0)}천"></i>`).join('')}</span><span class="v">${fmt(t.sum)||0}천${t.avg!=null?`<span class="sm">회당 ${fmt(t.avg)}천</span>`:''}</span>`).join('')}</div><p class="note">접속로그 M열(원정 획득 자원, 메탈 환산 천)의 누적입니다. 값을 적지 않은 원정은 회당 평균에서 뺍니다.</p>`;
+  const tot=M.dash.exp.find(r=>r[0]==='전체')||['',0,0,'',null],n=tot[1]||0,bh=tot[2]||0,ex=n*0.0033,mx=Math.max(1,bh,ex);
+  $('bh').innerHTML=`<div style="flex:1"><h3>블랙홀</h3><div class="hb"><span>실제</span><span class="tr"><i class="abs" style="width:${(100*bh/mx).toFixed(1)}%;background:var(--warn)"></i></span><span class="v">${fmt(bh)||0}건</span><span>기대</span><span class="tr"><i class="abs" style="width:${(100*ex/mx).toFixed(1)}%;background:var(--mut)"></i></span><span class="v">${ex.toFixed(2)}건</span></div><span class="sm" style="margin-top:6px">원정 ${fmt(n)||0}회에 참고 확률 0.33%를 곱한 값이 기대 건수입니다.</span></div>`;
+}
+
+const idTime=id=>{const m=String(id).match(/(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/);return m?srv(`${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}`):null};
+function tradeTimes(){
+  return (M.trade||[]).map(t=>{const a=srv(t.agreed)??idTime(t.id),e=a!=null?a+T72:srv(t.due);return {...t,a,e,fin:/완료/.test(t.state),cancel:/취소/.test(t.state)}});
+}
+function renderOps(){
+  const now=Date.now();
+  const al=D.alerts.map(r=>`<li><span class="t">${esc(when(r.t))}</span>${sw(r.acc)}<b>${esc(r.acc)}</b> ${r.al?'<span class="warn">경보</span> '+esc(r.al):''}${r.rq?' <span class="warn">요청</span> '+esc(r.rq):''}</li>`).join('');
+  const mail=M.dash.accounts.filter(a=>M.sum[a.name]).map(a=>`<li>${sw(a.name)}<b>${esc(a.name)}</b><span class="sm">${esc(M.sum[a.name])}</span></li>`).join('');
+  $('alerts').innerHTML=`<h3>최근 12시간</h3>${al?`<ul class="list">${al}</ul>`:'<p class="empty">경보와 요청이 없습니다.</p>'}<h3 style="margin-top:18px">우편함</h3>${mail?`<ul class="list">${mail}</ul>`:'<p class="empty">모든 우편함이 비어 있습니다.</p>'}`;
+  const tt=tradeTimes().filter(t=>!t.cancel),open=tt.filter(t=>!t.fin),recent=tt.filter(t=>t.fin&&t.e!=null&&t.e>now),older=tt.length-open.length-recent.length;
+  const bar=t=>{
+    if(t.e==null)return `<li><b>${esc(t.who)}</b> <span class="t">${esc(t.qty)}</span><span class="sm">합의 시각이 없어 72시간 계산 불가, ${esc(t.state||'상태 없음')}</span></li>`;
+    const left=t.e-now,f=Math.max(0,Math.min(1,left/T72)),red=!t.fin&&left<24*HR;
+    const lab=t.fin?`이행 완료, 72시간 기한 ${md(t.e)} ${hm(t.e)}`:left<=0?'72시간 지남, 바로 확인 필요':`남은 시간 ${span(left)}`;
+    return `<li><div class="tdue"><span><b>${esc(t.who)}</b> <span class="t">${esc(t.qty)}</span></span><span class="${red?'warn':'mute'}">${esc(lab)}</span><span class="tr"><i style="width:${(100*f).toFixed(1)}%;background:${t.fin?'var(--mut)':red?'var(--warn)':'var(--acc)'};opacity:${t.fin?.5:1}"></i></span></div>${!t.fin&&t.done?`<span class="sm">${esc(t.done.length>120?t.done.slice(0,120)+'...':t.done)}</span>`:''}</li>`;
+  };
+  const tg=(M.tgt||[]).filter(t=>!/완료|취소|만료/.test(t.state)).map(t=>`<li><b>${esc(t.coord)}</b> ${esc(t.by)}<span class="sm">등록 ${esc(t.reg)}, 도착 ${esc(t.eta)}, 만료 ${esc(t.exp)}</span></li>`).join('');
+  $('deals').innerHTML=`<h3>정상 거래, 72시간 기한</h3><p class="note" style="margin:0 0 6px">막대는 합의 시각부터 72시간 기한까지 남은 시간입니다. 24시간 안 남은 진행 중 거래는 빨간색입니다.</p>${open.length?`<ul class="list">${open.map(bar).join('')}</ul>`:'<p class="empty">진행 중인 거래가 없습니다.</p>'}${recent.length?`<ul class="list">${recent.map(bar).join('')}</ul>`:''}<p class="note">기한이 지난 완료 거래 ${older}건, 비율은 메탈 3 : 크리스탈 2 : 듀테륨 1</p><h3 style="margin-top:18px">표적 예약과 ACS</h3>${tg?`<ul class="list">${tg}</ul>`:''}<p class="note">유효 예약 ${esc(M.dash.open.tgt||'0')}건, 진행 중 ACS ${fmt(M.dash.open.acs??0)||0}건, 중복 기록 ${fmt(M.dash.open.dup??0)||0}건</p>`;
+}
+
+/* 최근 활동: 계정 칩과 경보, 개척, 거래 토글 */
+const FF={acc:new Set(),cat:new Set()};
+const CATS=[['al','경보'],['col','개척'],['tr','거래']];
+const COLRE=/식민|개척|colony|colship|필드|\d+\s*f\b/i,TRRE=/거래|trade/i;
+function feedItems(){
+  const it=[];
+  for(const r of D.rows){if(!(r.memo||r.al||r.rq))continue;const cats=[];if(r.al||r.rq)cats.push('al');if(COLRE.test(r.memo))cats.push('col');if(TRRE.test(r.memo))cats.push('tr');
+    it.push({t:r.t,accs:[r.acc],cats,html:`${r.al?'<span class="warn">'+esc(r.al)+'</span> ':''}${r.rq?'<span class="warn">요청 '+esc(r.rq)+'</span> ':''}${esc(r.memo)}`})}
+  for(const c of M.col||[]){const t=srv(c.t);if(t==null)continue;const k=keepOf(c.keep);it.push({t,accs:[c.acc],cats:['col'],html:`개척 ${esc(c.coord)} ${c.f!=null?fmt(c.f)+'칸':''}${c.temp!=null?', 최고 '+esc(c.temp)+'도':''}${k?', '+(k==='keep'?'유지':'포기'):''}`})}
+  for(const t of tradeTimes()){if(t.a==null)continue;const accs=String(t.who).split(/↔|<->|,|\//).map(s=>s.trim()).filter(Boolean);it.push({t:t.a,accs:accs.length?accs:[''],cats:['tr'],html:`거래 합의 ${esc(t.who)} ${esc(t.qty)}, ${esc(t.state||'상태 없음')}`})}
+  return it.sort((a,b)=>b.t-a.t);
+}
+function renderFeed(){
+  const all=feedItems();
+  const btn=(kind,key,label,extra='')=>`<button type="button" data-k="${kind}" data-v="${esc(key)}" aria-pressed="${kind==='all'?String(!FF.acc.size&&!FF.cat.size):String(FF[kind].has(key))}">${extra}${esc(label)}</button>`;
+  $('filters').innerHTML=`${btn('all','','전체')}<span class="gapx"></span><span class="lb">계정</span>${names().map(n=>btn('acc',n,n,sw(n))).join('')}<span class="gapx"></span><span class="lb">모아보기</span>${CATS.map(([k,l])=>btn('cat',k,l+' '+all.filter(x=>x.cats.includes(k)).length)).join('')}`;
+  const shown=all.filter(x=>(!FF.acc.size||x.accs.some(a=>FF.acc.has(a)))&&(!FF.cat.size||x.cats.some(c=>FF.cat.has(c)))).slice(0,15);
+  const tag=c=>`<span class="cat${c==='al'?' al':''}">${CATS.find(x=>x[0]===c)[1]}</span>`;
+  $('feed').innerHTML=shown.length?shown.map(x=>`<li><span class="t">${esc(when(x.t))}</span>${x.cats.map(tag).join('')}${sw(x.accs[0])}<b>${esc(x.accs.join(', '))}</b> ${x.html}</li>`).join(''):`<li class="empty">${all.length?'이 조건에 맞는 활동이 없습니다.':'아직 기록이 없습니다.'}</li>`;
+}
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
+  if(k==='all'){FF.acc.clear();FF.cat.clear()}else{const s=FF[k];s.has(v)?s.delete(v):s.add(v)}safe(renderFeed)});
+
+function setStatus(){
+  const dot=$('dot'),st=$('status'),allow=$('allow'),codes=Object.values(ERR).map(e=>e&&e.code),has=c=>codes.includes(c);
+  const stamps=Object.values(STAMP),t=stamps.length?Math.max(...stamps):0;
+  dot.className='dot';allow.hidden=true;$('refresh').hidden=mode==='snap';
+  if(mode==='snap'){st.textContent=`실시간 연결을 할 수 없어 ${SNAP.asOf} 기준 스냅샷을 보여 줍니다`;return}
+  if(mode==='wait'){st.textContent='연결 확인 중';return}
+  if(mode==='pub'){
+    if(!Object.keys(LIVE).length){st.textContent=codes.length?`공개 시트를 읽지 못해 ${SNAP.asOf} 기준 스냅샷을 보여 줍니다. 1분 뒤 다시 시도합니다`:'공개 시트 읽는 중';if(codes.length)dot.classList.add('bad');return}
+    if(codes.length){st.textContent=`일부를 읽지 못해 ${hm(t)} 데이터를 유지 중입니다`;return}
+    dot.classList.add('on');st.textContent=`실시간, ${hm(t)} 갱신, 1분마다 다시 읽음. 원본 반영까지 몇 분 걸릴 수 있음`;return}
+  if(has('server_not_connected')){dot.classList.add('bad');st.textContent='Google Sheets 커넥터가 없습니다. claude.ai 설정의 커넥터에서 추가하면 실시간으로 바뀝니다. 지금은 스냅샷입니다';return}
+  if(has('needs_reauth')){dot.classList.add('bad');st.textContent='Google Sheets 연결이 만료됐습니다. claude.ai 설정의 커넥터에서 다시 연결하세요. 지금은 스냅샷입니다';return}
+  if(has('approval_required')||has('not_in_manifest')){dot.classList.add('bad');allow.hidden=false;st.textContent='이 화면이 시트를 읽도록 허용해야 합니다';return}
+  if(has('selection_required')){dot.classList.add('bad');st.textContent='Google Sheets 커넥터가 여러 개라 하나를 골라야 합니다';return}
+  if(has('blocked_by_policy')){dot.classList.add('bad');st.textContent='조직 정책으로 시트를 읽을 수 없습니다. 지금은 스냅샷입니다';return}
+  if(!Object.keys(LIVE).length){st.textContent=codes.length?'시트를 읽지 못했습니다. 잠시 뒤 자동으로 다시 시도합니다':'시트 읽는 중';return}
+  if(codes.length){st.textContent=`연결이 잠시 끊겨 ${hm(t)} 데이터를 유지 중입니다`;return}
+  dot.classList.add('on');st.textContent=`실시간, ${hm(t)} 갱신, 1분마다 다시 읽음`;
+}
+function safe(f){try{f()}catch(e){console.error(e)}}
+function drawAll(){safe(drawChart);safe(drawTimeline);safe(drawMap)}
+function render(){
+  try{D=derive()}catch(e){console.error(e)}
+  let ti={per:{},line:''};try{ti=tradeInfo()}catch(e){console.error(e)}
+  safe(renderBanner);safe(renderHead);safe(renderGrowth);safe(()=>renderCards(ti));safe(renderDet);safe(renderWork);safe(renderFields);safe(renderExp);safe(renderOps);safe(renderFeed);drawAll();safe(tick);setStatus();
+}
+
+/* 데이터 경로 1: claude.ai 아티팩트에서 보는 사람 본인의 Google Sheets 연결 */
+const DENY=['needs_reauth','server_not_connected','blocked_by_policy','approval_required','not_in_manifest','selection_required'];
+function onEv(k,ev){
+  if(ev.type==='data'){
+    const p=ev.result?.payload,v=Array.isArray(p?.values)?p.values:Array.isArray(p?.content?.values)?p.content.values:[];
+    try{M[k]=PARSE[k](v);LIVE[k]=true;STAMP[k]=ev.result?.cache?.storedAt||Date.now();delete ERR[k]}catch(e){ERR[k]={code:'tool_error',message:String(e)}}
+  }else{
+    ERR[k]=ev.error||{code:'upstream_error'};
+    if(DENY.includes(ERR[k].code)){M[k]=clone(SNAP[k]);delete LIVE[k];delete STAMP[k]}
+  }
+  render();
+}
+function watchAll(){
+  unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];
+  for(const [k,range] of Object.entries(RANGES))unsubs.push(mcp.watchTool(SRV,TOOL,{spreadsheetId:MAIN,range},ev=>onEv(k,ev),{refetchInterval:60000,cache:{staleTime:30000,gcTime:600000}}));
+}
+
+/* 데이터 경로 2: 공개 페이지에서 읽기 전용 공개 시트(gviz) */
+let gvN=0;
+function gviz(range){return new Promise((res,rej)=>{
+  const cb='__gv'+(++gvN)+'_'+Date.now(),s=document.createElement('script');
+  const done=()=>{clearTimeout(to);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove()};
+  const to=setTimeout(()=>{done();rej(new Error('timeout'))},20000);
+  window[cb]=r=>{done();if(!r||r.status==='error'){rej(new Error('gviz'));return}
+    res(((r.table&&r.table.rows)||[]).map(x=>(x.c||[]).map(c=>c==null?'':c.f!=null?String(c.f):c.v==null?'':String(c.v))))};
+  s.onerror=()=>{done();rej(new Error('load'))};
+  s.src=`https://docs.google.com/spreadsheets/d/${PUB}/gviz/tq?tqx=out:json;responseHandler:${cb}&sheet=${encodeURIComponent('공개')}&range=${range}&headers=0&_=${Date.now()}`;
+  document.head.appendChild(s);
+})}
+async function pullPub(){
+  await Promise.all(Object.entries(PUBR).map(async([k,[range,head]])=>{
+    try{let v=await gviz(range);if(head)v=v.slice(1);v=v.filter(r=>r.some(x=>x!==''));M[k]=PARSE[k](v);LIVE[k]=true;STAMP[k]=Date.now();delete ERR[k]}
+    catch(e){ERR[k]={code:'pub_error'}}
+  }));
+  render();
+}
+function startPub(){mode='pub';setStatus();pullPub();clearInterval(pubTimer);pubTimer=setInterval(pullPub,60000)}
+
+/* 라이트, 다크 */
+function setMode(m){document.documentElement.dataset.mode=m;$('mode').textContent=m==='light'?'다크 모드':'라이트 모드';$('mode').setAttribute('aria-label',m==='light'?'다크 모드로 바꾸기':'라이트 모드로 바꾸기');try{localStorage.setItem('jdh-mode',m)}catch(e){}drawAll()}
+let saved=null;try{saved=localStorage.getItem('jdh-mode')}catch(e){}
+setMode(saved==='light'||saved==='dark'?saved:'dark');
+$('mode').addEventListener('click',()=>setMode(document.documentElement.dataset.mode==='light'?'dark':'light'));
+/* 접고 펼친 상태 기억 */
+for(const d of document.querySelectorAll('details.fold')){
+  try{const v=localStorage.getItem('jdh-'+d.id);if(v==='0')d.open=false;if(v==='1')d.open=true}catch(e){}
+  d.addEventListener('toggle',()=>{try{localStorage.setItem('jdh-'+d.id,d.open?'1':'0')}catch(e){}});
+}
+
+$('refresh').addEventListener('click',()=>{$('status').textContent='다시 읽는 중';if(mode==='pub'){pullPub();return}if(!mcp){render();return}mcp.invalidate(SRV,TOOL).catch(()=>watchAll())});
+$('allow').addEventListener('click',async()=>{
+  if(!mcp)return;$('allow').disabled=true;
+  try{const r=await mcp.callTool(SRV,TOOL,{spreadsheetId:MAIN,range:RANGES.dash});for(const k in ERR)delete ERR[k];onEv('dash',{type:'data',result:r});watchAll()}
+  catch(e){ERR.dash=e;render()}
+  finally{$('allow').disabled=false}
+});
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>drawAll());for(const id of ['chart','timeline','map'])ro.observe($(id))}
+setInterval(()=>safe(tick),1000);
+setInterval(render,30000);
+render();
+(async()=>{
+  if(window.claude&&window.claude.use&&MAIN){
+    try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
+    if(mcp){mode='live';setStatus();watchAll();return}
+  }
+  if(PUB&&!(window.claude&&window.claude.use))startPub();else{mode='snap';setStatus()}
+})();
+}
+</script>
+</body>
+</html>
