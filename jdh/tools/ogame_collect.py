@@ -2,7 +2,7 @@
 """OGame 공개 통계(로그인 없이 읽는 서버 API)를 받아 현황판용 JSON으로 저장한다.
 서버: Xolotlan (EN 279). 순위는 게임 쪽에서 1시간마다, 플레이어와 동맹 목록은 하루마다 갱신된다.
 표준 라이브러리만 쓴다. 실패하면 기존 파일을 그대로 두고 오류만 남긴다."""
-import json, os, sys, time, urllib.request, xml.etree.ElementTree as ET
+import csv, io, json, os, re, sys, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
 BASE = "https://s279-en.ogame.gameforge.com/api"
@@ -11,6 +11,8 @@ OURS = ["Lord Beid", "lulth", "sh3039", "Genesis"]   # 동맹 명단이 비어 �
 NEAR_SYSTEMS = 15                                     # 우리 행성 기준 같은 은하 앞뒤 몇 태양계까지 근처로 볼지
 NEAR_LIMIT = 25
 HIST_DAYS = 30
+# 전체 행성 목록(universe.xml)은 1주에 한 번 갱신돼 새 행성이 늦게 나온다. 그 사이에는 동맹 공유 시트의 읽기 전용 공개 사본에서 우리 행성 좌표를 읽는다.
+PUB_SHEET = "1JPWkjzaSXBssGbWADG87Q3c0KtlvGj07IjwVODIFpE0"
 TYPES = {0: "total", 1: "economy", 2: "research", 3: "military", 4: "milLost", 5: "milBuilt", 6: "milDestroyed", 7: "honor"}
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "data")
@@ -26,6 +28,30 @@ def get(path, tries=3):
             last = e
             time.sleep(5 * (i + 1))
     raise RuntimeError(f"{path}: {last}")
+
+def sheet_rows(rng):
+    q = urllib.parse.urlencode({"tqx": "out:csv", "sheet": "공개", "range": rng, "headers": "0"})
+    req = urllib.request.Request(f"https://docs.google.com/spreadsheets/d/{PUB_SHEET}/gviz/tq?{q}", headers={"User-Agent": "jdh-dashboard-stats/1.0"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return list(csv.reader(io.StringIO(r.read().decode("utf-8"))))
+
+def sheet_coords():
+    """계정 현황(행성 목록)과 개척기록(포기 제외)에서 계정별 좌표를 모은다."""
+    out = {}
+    pat = re.compile(r"\[?(\d+):(\d+):(\d+)\]?")
+    try:
+        for r in sheet_rows("AI1:AP4"):
+            if r and r[0]:
+                for m in pat.finditer(r[2] if len(r) > 2 else ""):
+                    out.setdefault(r[0], set()).add(":".join(m.groups()))
+        for r in sheet_rows("BB1:BH3000"):
+            if len(r) > 2 and r[1] and r[2] and not re.search(r"포기|abandon|drop", r[5] if len(r) > 5 else "", re.I):
+                m = pat.search(r[2])
+                if m:
+                    out.setdefault(r[1], set()).add(":".join(m.groups()))
+    except Exception as e:  # noqa: BLE001
+        print("warn sheet", e, file=sys.stderr)
+    return out
 
 def iso(ts):
     try:
@@ -72,6 +98,7 @@ def main():
             continue
         planets.setdefault(pl.get("player"), []).append({"coords": pl.get("coords"), "name": pl.get("name"), "moon": pl.find("moon") is not None, "c": c})
 
+    uni_stamp = iso(uni_x.get("timestamp"))
     ally = next((a for a in allys.values() if (a["tag"] or "").upper() == ALLY_TAG), None)
     our_ids = list(ally["members"]) if ally and ally["members"] else []
     if not our_ids:
@@ -84,6 +111,14 @@ def main():
         return {"id": pid, "name": p["name"], "status": p["status"], "ally": a["tag"] if a else "",
                 "hs": hs.get(pid, {}), "planets": [{k: v for k, v in q.items() if k != "c"} for q in planets.get(pid, [])]}
 
+    # 공식 행성 목록에 우리 행성이 없으면 공유 시트 좌표로 채운다
+    sc = sheet_coords()
+    for pid in our_ids:
+        name = players.get(pid, {}).get("name")
+        have = {q["coords"] for q in planets.get(pid, [])}
+        for co in sorted(sc.get(name, set())):
+            if co not in have and coords(co):
+                planets.setdefault(pid, []).append({"coords": co, "name": "", "moon": False, "c": coords(co), "src": "sheet"})
     accounts = sorted((card(pid) for pid in our_ids), key=lambda c: c["hs"].get("total", {}).get("rank", 10**9))
     ours_xy = [q["c"] for pid in our_ids for q in planets.get(pid, [])]
     near = []
@@ -114,7 +149,7 @@ def main():
     if ally:
         ally_out = {"id": ally["id"], "tag": ally["tag"], "name": ally["name"], "members": len(ally["members"]), **ally_rank.get(ally["id"], {})}
     data = {"fetched": now.isoformat(), "source": BASE, "server": {k: sd.get(k) for k in ("name", "number", "language", "speed", "speedFleetPeaceful", "speedFleetWar", "galaxies", "systems", "debrisFactor", "version") if k in sd},
-            "stamps": stamps, "players": len(players), "alliances": len(allys), "ally": ally_out, "accounts": accounts, "near": near, "top": top,
+            "stamps": stamps, "universe": uni_stamp, "players": len(players), "alliances": len(allys), "ally": ally_out, "accounts": accounts, "near": near, "top": top,
             "allyTop": [{"tag": allys.get(i, {}).get("tag", "?"), "name": allys.get(i, {}).get("name", "?"), **r} for i, r in sorted(ally_rank.items(), key=lambda kv: kv[1]["rank"])[:10]]}
     with open(os.path.join(OUT, "ogame.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
