@@ -365,7 +365,7 @@ cfg:{off:9},mem:{}};
 
 function pDash(v){
   const acc=[];
-  for(let i=3;i<v.length;i++){const x=v[i]||[];if(!x[0]||x[0]==='동맹 합계')break;acc.push({name:x[0],cls:x[1]||'',mode:x[2]||'',last:x[3]||'',next:x[5]||'',score:num(x[6]),rank:num(x[8]),prod:num(x[10]),exp:num(x[11]),alert:x[12]||'',obs:x[14]||''})}
+  for(let i=3;i<v.length;i++){const x=v[i]||[];if(!x[0]||x[0]==='동맹 합계')break;acc.push({name:x[0],cls:x[1]||'',mode:x[2]||'',last:x[3]||'',next:x[5]||'',score:num(x[6]),rank:num(x[8]),prod:num(x[10]),exp:num(x[11]),alert:cleanAl(x[12]),obs:x[14]||''})}
   const row=f=>v.find(x=>x&&f(x))||[];
   const tot=row(x=>x[0]==='동맹 합계');
   const eh=v.findIndex(x=>x&&x[1]==='귀환 수'),ch=v.findIndex(x=>x&&x[2]==='평균 필드');
@@ -398,7 +398,7 @@ const keepOf=s=>/포기|abandon|drop/i.test(String(s))?'drop':/유지|keep|kept/
 function slopeDay(pts){const n=pts.length;if(n<2)return null;const mt=pts.reduce((s,p)=>s+p[0],0)/n,mv=pts.reduce((s,p)=>s+p[1],0)/n;let a=0,b=0;for(const [t,v] of pts){a+=(t-mt)*(v-mv);b+=(t-mt)*(t-mt)}return b>0?a/b*DAY:null}
 function derive(){
   const now=Date.now();
-  const rows=M.log.map(r=>({t:kst(r[0]),acc:r[1],s:num(r[2]),m:num(r[3]),c:num(r[4]),d:num(r[5]),k:num(r[6]),v:num(r[7]),al:r[8]||'',rq:r[9]||'',memo:r[10]||'',bh:num(r[11]),pl:num(r[12]),fl:num(r[13]),nx:kst(r[14])})).filter(r=>r.t!=null&&r.acc);
+  const rows=M.log.map(r=>({t:kst(r[0]),acc:r[1],s:num(r[2]),m:num(r[3]),c:num(r[4]),d:num(r[5]),k:num(r[6]),v:num(r[7]),al:cleanAl(r[8]),rq:cleanAl(r[9]),memo:r[10]||'',bh:num(r[11]),pl:num(r[12]),fl:num(r[13]),nx:kst(r[14])})).filter(r=>r.t!=null&&r.acc);
   rows.sort((a,b)=>a.t-b.t);
   const by={};for(const r of rows)(by[r.acc]??=[]).push(r);
   const full=r=>r.m!=null&&r.c!=null&&r.d!=null&&r.m>=0&&r.c>=0&&r.d>=0&&(r.m+r.c+r.d)>0;
@@ -460,6 +460,9 @@ function overtakes(){
 }
 
 /* 경보 종류와 사건 시각 */
+/* 피클이 경보 칸에 적는 없음, none, - 같은 값은 경보가 아니다. 대시보드 탭은 최근 경보를 ' / '로 이어 붙이므로 나눠서 거른다 */
+function cleanAl(s){const NONE_AL=/^(없음|해당\s*없음|이상\s*없음|none|no|nil|n\/a|-+|x)\.?$/i;const parts=String(s??'').split(/\s+\/\s+/).map(x=>x.trim()).filter(x=>x&&!NONE_AL.test(x));return [...new Set(parts)].join(' / ')}
+function alertHit(n,al){const ps=al.split(' / ');return D.rows.filter(r=>r.acc===n&&r.al&&(r.al===al||ps.includes(r.al))).pop()}
 function alertKind(s){s=String(s??'');if(/공격|attack|침공|습격|hostile|적대/i.test(s))return {k:'atk',l:'공격'};if(/정찰|espionage|spy|probe|scan|탐지/i.test(s))return {k:'spy',l:'정찰'};return {k:'etc',l:'경보'}}
 const kindTag=a=>`<span class="kind k-${a.k}">${a.l}</span>`;
 function eventTime(s){
@@ -475,7 +478,7 @@ function alertList(){
   for(const a of M.dash.accounts){
     const rs=D.rows.filter(r=>r.acc===a.name&&r.al),lr=rs[rs.length-1];
     let al=a.alert;if(!al&&lr&&lr.t>=now-12*HR)al=lr.al;if(!al)continue;
-    const hit=rs.filter(r=>r.al===al).pop();list.push({n:a.name,al,t:hit?hit.t:null,kind:alertKind(al),ev:eventTime(al)});
+    const hit=alertHit(a.name,al);list.push({n:a.name,al,t:hit?hit.t:null,kind:alertKind(al),ev:eventTime(al)});
   }
   if(meOn())list.sort((x,y)=>(y.n===ME)-(x.n===ME));
   return list;
@@ -618,7 +621,7 @@ function renderCards(ti){
     const pileTxt=rk&&rk.pile!=null?`예상 누적 자원 약 ${fmt(rk.pile)}천`:'누적 자원 계산 불가';
     const riskEl=!rk?`<span class="risk">털릴 각 데이터 부족</span>`:rk.hold?`<span class="risk" title="${esc(rk.why+', '+pileTxt)}">털릴 각 판단 보류</span>`:`<span class="risk${rk.v>=0.65?' hi':''}" title="${esc(`마지막 접속 ${span(rk.h*HR)} 전, ${pileTxt}, 함대 비중 ${pct(rk.fs)}`)}">털릴 각 <span class="g"><i style="width:${Math.max(4,100*rk.v).toFixed(0)}%;background:${rk.v>=0.65?'var(--warn)':rk.v>=0.35?'var(--c2)':'var(--acc)'}"></i></span>${rk.lab}</span>`;
     const riskRow=!rk?'':rk.hold?`<div class="row"><span>털릴 각</span><b>판단 보류, ${esc(rk.why)}</b></div><div class="row"><span></span><span>${esc(pileTxt)}</span></div>`:`<div class="row"><span>털릴 각 근거</span><b>함대 비중 ${pct(rk.fs)}, ${esc(pileTxt)}</b></div>`;
-    const ak=a.alert?alertKind(a.alert):null,aRow=a.alert?(()=>{const hit=D.rows.filter(r=>r.acc===a.name&&r.al===a.alert).pop();return `<div class="row"><span>${kindTag(ak)}${hit?esc(agoShort(hit.t))+' 기록':'기록 시각 모름'}</span></div><div class="sm" style="margin-top:-6px">원문 ${esc(a.alert)}</div>`})():'';
+    const ak=a.alert?alertKind(a.alert):null,aRow=a.alert?(()=>{const hit=alertHit(a.name,a.alert);return `<div class="row"><span>${kindTag(ak)}${hit?esc(agoShort(hit.t))+' 기록':'기록 시각 모름'}</span></div><div class="sm" style="margin-top:-6px">원문 ${esc(a.alert)}</div>`})():'';
     const pp=d.planets>0&&day!=null?day/d.planets:null;
     return `<article class="card${meOn()&&a.name===ME?' me':''}">
 <div class="top"><span class="nm"><span class="sw" style="background:${c};width:16px;height:4px"></span>${esc(a.name)}</span>${riskEl}</div>
