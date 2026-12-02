@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JDH pr0game 현황판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 동맹 4계정 실시간 작전판, 조밀하고 정확하게
+   IDEA 함대 사령부 작전판: 점수 궤적, 함장 카드, 24시간 교신 기록, 은하 지도
+   PICTURE 점수 궤적(핑크가 재균님 계정), 이어서 접속 타임라인과 은하 성도
+   COLOUR 다크는 심해 남색, 라이트는 흰 바탕과 짙은 회색 글자, 계정색 5개는 모드마다 대비 맞춤
+   TYPE Hanken Grotesk 300 큰 숫자 + Hanken Grotesk 본문
+   LAYOUT 띠를 위아래로 쌓고 모두 같은 시간축과 계정색을 공유, 600px 아래는 한 줄씩 */
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f2f52;--ink:#f4f8ff;--mut:#a9bdd6;--rule:rgba(255,255,255,.14);--track:rgba(255,255,255,.08);--acc:#8fd3ff;--onacc:#0a2540;--warn:#ff5c8a;--warnbg:#5a1430;--scan:#ffb547;--scanbg:#4a3510;--gap:rgba(255,92,138,.16);--c0:#338ced;--c1:#e76624;--c2:#00a888;--c3:#d28e05;--c4:#e24d8b}
+:root[data-mode=light]{color-scheme:light;--bg:#ffffff;--bg2:#f4f6f9;--ink:#1f2933;--mut:#5c6b7d;--rule:rgba(15,23,42,.12);--track:rgba(15,23,42,.08);--acc:#1971c2;--onacc:#ffffff;--warn:#c92a2a;--warnbg:#fff0f0;--scan:#b35c00;--scanbg:#fff4e0;--gap:rgba(224,49,49,.11);--c0:#257de0;--c1:#f47230;--c2:#00b894;--c3:#f2a600;--c4:#ee7fac}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Hanken Grotesk","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.mid{background:var(--bg2);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.alertbar{position:sticky;top:0;z-index:5;background:var(--scanbg);color:var(--ink);border-bottom:2px solid var(--scan);padding:8px max(5vw,16px);font-size:15px}
+.alertbar.atk{background:var(--warnbg);border-bottom-color:var(--warn)}
+.alertbar summary{cursor:pointer;list-style:none;min-height:28px;display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center}
+.alertbar summary::-webkit-details-marker{display:none}
+.alertbar summary .more{color:var(--mut);font-size:13px;margin-left:auto}
+.alertbar .adet{margin:6px 0 4px;font-size:14px;line-height:1.5}
+.alertbar .adet p{margin:4px 0}
+.kind{display:inline-block;font-size:13px;font-weight:600;border-radius:4px;padding:0 6px;margin-right:6px;border:1px solid currentColor;white-space:nowrap}
+.k-spy{color:var(--scan)}.k-atk{color:var(--warn)}.k-etc{color:var(--mut)}
+.est{display:inline-block;font-size:12px;font-weight:600;color:var(--scan);border:1px solid var(--scan);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.badge .why{display:block;font-size:12px;color:var(--mut);margin-top:1px}
+label.mepick{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
+label.mepick select{font:600 15px "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--acc);border-radius:8px;min-height:44px;padding:0 10px}
+.mine{margin:18px 0 4px;border:2px solid var(--acc);border-radius:12px;padding:14px 16px;background:var(--bg2)}
+.mine .mh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:10px}
+.mine .mh b{font-size:18px}
+.mine .mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px 20px}
+.mine .mg b{display:block;font-weight:300;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.mine .ma{margin-top:12px;border-top:1px solid var(--rule);padding-top:10px}
+.mine .ma h3{font-size:15px;margin:0 0 6px}
+.card.me{border:2px solid var(--acc)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 32px;align-items:start}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0;text-wrap:balance}
+.sub{color:var(--mut);margin:8px 0 0;font-size:17px}
+.live{display:flex;flex-direction:column;gap:8px;align-items:flex-end;width:min(400px,40vw)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.next{text-align:right;line-height:1.25}
+.next b{display:block;font-weight:300;font-size:clamp(24px,2.6vw,32px);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.next span{font-size:14px;color:var(--mut)}
+.next .late{color:var(--warn);font-size:14px;display:block}
+.chip{display:block;font-size:14px;color:var(--mut);line-height:1.35;text-align:right}
+.chip .dot{display:inline-block;margin-right:7px;vertical-align:0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
+.dot.on{background:var(--acc);animation:pulse 2.4s infinite}
+.dot.bad{background:var(--warn)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 60%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.dot.on{animation:none}}
+button{font-weight:600;font-size:15px;line-height:1;font-family:inherit;color:var(--onacc);background:var(--acc);border:0;border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:14px 28px;margin:22px 0 8px;padding-top:16px;border-top:1px solid var(--rule)}
+.kpi b{display:block;font-weight:300;font-size:clamp(28px,3.4vw,40px);line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
+.kpi span{color:var(--mut);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);margin:0 0 8px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.badge{font-size:14px;border:1px solid var(--rule);border-radius:999px;padding:4px 12px;background:var(--bg2)}
+.badge b{font-weight:600}
+.fig{position:relative;min-height:340px;height:42vh;max-height:460px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.tl{height:212px;min-height:0}
+.fig.map{height:236px;min-height:0}
+svg text{font:13px "Hanken Grotesk",sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.mid svg text{stroke:var(--bg2)}
+svg text.lab{font-size:14px;font-weight:600;fill:var(--ink)}
+h2{font-size:22px;line-height:1.2;margin:0 0 4px;font-weight:600;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 8px;font-weight:600}
+.lede{color:var(--mut);margin:0 0 14px}
+.note{color:var(--mut);font-size:14px;margin:8px 0 0}
+.hint{margin:16px 0 0;padding:12px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--bg)}
+.hint b{font-weight:600}
+.sw{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+details.fold{margin-top:18px;border-top:1px solid var(--rule);padding-top:12px}
+details.fold>summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;min-height:32px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"+";display:inline-block;width:1em;color:var(--acc);font-weight:600}
+details.fold[open]>summary::before{content:"-"}
+details.fold>summary .sm{display:inline;font-weight:400;font-size:14px}
+details.fold>div{margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.card .nm{font-weight:600;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:13px;color:var(--mut);white-space:nowrap;margin-top:-8px}
+.risk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);white-space:nowrap;flex:none}
+.risk .g{width:44px;height:6px;border-radius:3px;background:var(--track);position:relative;overflow:hidden}
+.risk .g i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.risk.hi{color:var(--warn)}
+.score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.score b{font-weight:300;font-size:clamp(34px,3.6vw,44px);line-height:1;letter-spacing:-.02em}
+.up{color:var(--acc);font-weight:600;white-space:nowrap}
+.spark{display:block;width:100%;height:46px}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut)}
+.row b{color:var(--ink);font-weight:600;text-align:right}
+.stackbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--track)}
+.stackbar i{display:block;height:100%}
+.goal{font-size:14px;border-top:1px solid var(--rule);padding-top:8px}
+.warn{color:var(--warn)}
+.mute{color:var(--mut)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px 40px}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:9px 0;border-bottom:1px solid var(--rule)}
+.list li:last-child{border-bottom:0}
+.t{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;margin-right:8px}
+.sm{display:block;color:var(--mut);font-size:13px}
+.empty{color:var(--mut);margin:0}
+.hb{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:8px 10px;align-items:center;font-size:15px}
+.hb .tr{position:relative;height:12px;background:var(--track);border-radius:6px;overflow:hidden;display:flex}
+.hb .tr i{display:block;height:100%}
+.hb .tr i.abs{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.hb .tr i.hatch{background-image:repeating-linear-gradient(135deg,transparent 0 3px,var(--bg) 3px 5px)}
+.hb .tr u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.hb .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.meter{display:flex;gap:14px;align-items:center;margin-top:14px}
+.foot{color:var(--mut);font-size:14px}
+.det{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px 40px}
+.det h3{margin-top:4px}
+.scroll{overflow-x:auto}
+table.hm{border-collapse:collapse;width:100%}
+.hm th,.hm td{padding:6px 8px;font-size:14px;border-bottom:1px solid var(--rule)}
+.hm thead th{font-weight:600;text-align:right;vertical-align:bottom;white-space:nowrap}
+.hm th[scope=row]{text-align:left;font-weight:400;white-space:nowrap}
+.hm td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:44px}
+.hm td.no{color:var(--mut)}
+button.nm{background:none;color:inherit;font:inherit;font-weight:400;min-height:0;padding:4px 0;border:0;border-bottom:1px dotted var(--mut);border-radius:0;cursor:pointer;text-align:left;line-height:1.3}
+button.nm:hover{color:var(--acc);border-bottom-color:var(--acc)}
+dialog#info{max-width:min(92vw,420px);border:1px solid var(--rule);border-radius:12px;background:var(--bg2);color:var(--ink);padding:18px 20px}
+dialog#info::backdrop{background:rgba(0,0,0,.55)}
+dialog#info h3{margin:0 0 2px}
+dialog#info p{margin:10px 0 0;line-height:1.6}
+dialog#info form{margin-top:16px;text-align:right}
+.pl{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:6px 10px;align-items:center;font-size:14px;margin-bottom:14px}
+.pl .tr{height:10px;background:var(--track);border-radius:5px;position:relative}
+.pl .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.tstrip{position:relative;height:22px;margin:6px 0 2px;border-bottom:1px solid var(--rule)}
+.tstrip i{position:absolute;top:4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid var(--bg2)}
+.tstrip i.drop{background:transparent!important;border:2px solid var(--mut)}
+.tdue{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:4px 12px;align-items:center;font-size:14px}
+.tdue .tr{grid-column:1/-1;height:8px;background:var(--track);border-radius:4px;position:relative;overflow:hidden}
+.tdue .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;align-items:center}
+.filters .lb{font-size:13px;color:var(--mut);margin-right:2px}
+.filters button{min-height:36px;padding:0 12px;font-size:14px;font-weight:600;background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:999px}
+.filters button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.filters .gapx{width:12px}
+.pwrap{position:relative}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 20px}
+.pcell h3{margin:0 0 2px;font-size:15px}
+.pfig{position:relative;height:220px;touch-action:pan-y}
+.pfig svg{display:block;width:100%;height:100%}
+.ptip{position:absolute;z-index:3;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.55;box-shadow:0 4px 14px rgba(0,0,0,.25);min-width:200px}
+.ptip b{font-weight:600}.ptip .mute{color:var(--mut)}
+.ptip table{border-collapse:collapse}.ptip td{padding:0 0 0 10px;text-align:right;font-variant-numeric:tabular-nums}.ptip td:first-child{padding-left:0;text-align:left}
+details.tv{margin-top:10px}details.tv>summary{cursor:pointer;color:var(--acc);font-size:14px;min-height:32px}
+.cat{font-size:12px;border:1px solid var(--rule);border-radius:4px;padding:0 5px;margin-right:6px;color:var(--mut);white-space:nowrap}
+.cat.al{color:var(--warn);border-color:var(--warn)}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}.live{width:auto;align-items:flex-start}.ctl{justify-content:flex-start}.next,.chip{text-align:left}}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols>.wide{grid-column:1/-1}.two,.det{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#growth .hb{grid-template-columns:max-content minmax(0,1fr)}#growth .hb .v{grid-column:1/-1;text-align:left;margin-top:-4px}.alertbar{font-size:14px;padding:8px 16px}.cards,.cols{grid-template-columns:minmax(0,1fr)}.live{align-items:flex-start}.ctl{justify-content:flex-start}.next,.chip{text-align:left}.fig{height:300px;min-height:280px}.fig.tl{height:200px;min-height:0}.fig.map{height:236px;min-height:0}}
+
+/* 오게임식 배치: 위 자원 막대, 왼쪽 메뉴, 가운데 내용, 오른쪽 계정 목록 */
+.sticky{position:sticky;top:0;z-index:6}
+.alertbar{position:static}
+header.top{background:var(--bg2);border-bottom:1px solid var(--rule);padding:14px max(2vw,16px) 12px}
+.topin{max-width:1480px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:start}
+.top h1{font-size:clamp(24px,2.6vw,34px)}
+.top .sub{font-size:15px;margin-top:4px}
+.top .live{width:auto}
+.top .kpis{grid-column:1/-1;margin:4px 0 0;padding:10px 0 0;gap:8px 20px;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr))}
+.top .kpi b{font-size:clamp(20px,2vw,26px)}
+.top .kpi span{font-size:13px}
+.shell{max-width:1480px;margin:0 auto;display:grid;grid-template-columns:190px minmax(0,1fr) 230px;gap:0 28px;padding:0 max(2vw,16px)}
+.side,.accts{position:sticky;top:calc(var(--sth,0px) + 16px);align-self:start;margin-top:22px;max-height:calc(100vh - var(--sth,0px) - 32px);overflow:auto}
+.side a{display:flex;align-items:center;min-height:44px;padding:0 14px;margin-bottom:4px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;border:1px solid var(--rule);background:var(--bg2)}
+.side a:hover{border-color:var(--acc)}
+.side a[aria-current=page]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.side a .n{margin-left:auto;font-size:12px;font-weight:600;min-width:20px;text-align:center;border-radius:999px;padding:1px 6px;background:var(--warn);color:#fff}
+.main{padding:22px 0 30px}
+.view h2{margin:0 0 12px;font-size:clamp(22px,2.2vw,28px)}
+.view h3{margin:22px 0 8px;font-size:17px}
+.view.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px}.view.two .full{grid-column:1/-1}
+.ovtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px 28px;align-items:start;border-bottom:1px solid var(--rule);padding-bottom:14px}
+.ovtop .next{text-align:left;padding-top:22px}
+.ovtop h3{margin-top:0}
+.foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
+.ovd{margin-top:18px}.ovd h3{margin:0 0 6px}.ovd p{margin:0 0 6px;line-height:1.5}.ovd a{color:var(--acc);font-weight:600}
+.side a .n.o,.tabs a .n.o{background:var(--c0)}
+.ah{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
+.acct{display:block;width:100%;text-align:left;background:var(--bg2);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;margin-bottom:8px;min-height:44px;font-weight:400;line-height:1.35}
+.acct:hover{border-color:var(--acc)}
+.acct[aria-pressed=true]{border:2px solid var(--acc);padding:9px 11px}
+.acct b{font-weight:600;font-size:15px}
+.acct .r{display:block;font-size:13px;color:var(--mut);margin-top:2px;font-variant-numeric:tabular-nums}
+.acct .r .warn{color:var(--warn)}
+.tabs{display:none}
+@media(max-width:1100px){.shell{grid-template-columns:170px minmax(0,1fr)}.accts{display:none}}
+@media(max-width:760px){
+ .shell{grid-template-columns:minmax(0,1fr)}.side{display:none}
+ .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-bottom:1px solid var(--rule);padding:8px 16px}
+ .tabs::-webkit-scrollbar{display:none}
+ .tabs a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+ .tabs a[aria-current=page]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+ .tabs a .n{margin-left:6px;font-size:12px;border-radius:999px;padding:0 6px;background:var(--warn);color:#fff}
+ .topin{grid-template-columns:minmax(0,1fr)}.top .live{align-items:flex-start}.top .ctl{justify-content:flex-start}.top .chip{text-align:left}
+ .top .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .main{padding-top:16px}
+ .ovtop{grid-template-columns:minmax(0,1fr)}.ovtop .next{padding-top:0}
+ .view.two{grid-template-columns:minmax(0,1fr)}
+}
+
+/* 오게임풍 재디자인
+   바탕은 깊은 우주 남색, 칸은 제목 띠가 있는 상자, 선택 표시는 금색 막대.
+   단 하나의 볼거리는 함장 행성: 둘레 고리가 다음 접속까지 지난 비율을 보여 준다. */
+:root{--bg:#07101d;--bg2:#0e1a2c;--panel:#0e1a2c;--ph:#16294a;--edge:#24405f;--ink:#dce7f4;--mut:#8ea3bd;--rule:rgba(140,175,215,.15);--track:rgba(140,175,215,.13);--acc:#79c3ff;--onacc:#07101d;--gold:#f2a93b;--num:"Chakra Petch","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+:root[data-mode=light]{--bg:#e6ecf3;--bg2:#ffffff;--panel:#ffffff;--ph:#dbe5f1;--edge:#c2cfde;--ink:#1b2635;--mut:#566578;--rule:rgba(20,40,70,.12);--track:rgba(20,40,70,.08);--acc:#1f6fc0;--onacc:#ffffff;--gold:#a85f00}
+html,body{background:var(--bg)}
+body{font:15px/1.55 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(1100px 520px at 85% -8%,rgba(64,118,196,.20),transparent 62%),
+ radial-gradient(800px 480px at -8% 38%,rgba(46,88,150,.14),transparent 60%),
+ radial-gradient(1px 1px at 12% 22%,rgba(255,255,255,.55),transparent 2px),radial-gradient(1px 1px at 36% 74%,rgba(255,255,255,.4),transparent 2px),
+ radial-gradient(1px 1px at 58% 14%,rgba(255,255,255,.5),transparent 2px),radial-gradient(1px 1px at 77% 52%,rgba(255,255,255,.35),transparent 2px),
+ radial-gradient(1px 1px at 91% 83%,rgba(255,255,255,.45),transparent 2px),radial-gradient(1px 1px at 24% 91%,rgba(255,255,255,.3),transparent 2px),
+ radial-gradient(1.5px 1.5px at 67% 33%,rgba(190,220,255,.6),transparent 2px),radial-gradient(1px 1px at 5% 60%,rgba(255,255,255,.35),transparent 2px)}
+:root[data-mode=light] body::before{display:none}
+[hidden]{display:none!important}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button{font-size:14px;border-radius:3px;min-height:40px}
+button.ghost{background:linear-gradient(#16294a,#0e1c33);color:var(--ink);border:1px solid var(--edge)}
+:root[data-mode=light] button.ghost{background:linear-gradient(#fff,#eef3f9)}
+button.ghost:hover{border-color:var(--acc)}
+/* 위 띠: 이름, 상태, 설정, 자원 막대 */
+header.top{background:linear-gradient(#0f2038,#0a1628);border-bottom:1px solid var(--edge);padding:10px max(2vw,14px)}
+:root[data-mode=light] header.top{background:linear-gradient(#ffffff,#edf2f8)}
+.topin{max-width:1480px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand tools" "kpis kpis";gap:8px 20px;align-items:center}
+.brand{grid-area:brand}.tools{grid-area:tools}.top .kpis{grid-area:kpis}
+.top h1{font:700 22px/1.1 var(--num);letter-spacing:.03em;margin:0;white-space:nowrap}
+.top .sub{font-size:12.5px;margin:3px 0 0;color:var(--mut);white-space:nowrap}
+.tools{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.chip{display:flex;align-items:center;gap:7px;max-width:230px;min-height:36px;padding:4px 10px;background:transparent;color:var(--mut);border:1px solid var(--edge);border-radius:3px;font:400 12.5px/1.35 inherit;text-align:left}
+.chip #status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip[aria-expanded=true]{max-width:340px}.chip[aria-expanded=true] #status{white-space:normal}
+details.set{position:relative}
+details.set>summary{list-style:none;cursor:pointer;min-height:36px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--edge);border-radius:3px;font-weight:600;font-size:14px;background:linear-gradient(#16294a,#0e1c33)}
+:root[data-mode=light] details.set>summary{background:linear-gradient(#fff,#eef3f9)}
+details.set>summary::-webkit-details-marker{display:none}
+details.set[open]>summary{border-color:var(--gold);color:var(--gold)}
+details.set .pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--panel);border:1px solid var(--edge);border-radius:4px;padding:12px;display:grid;gap:8px;min-width:230px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+label.mepick select{font:600 14px inherit;border-radius:3px;border-color:var(--edge);min-height:40px;background:var(--bg)}
+.top .kpis{display:flex;gap:4px;margin:0;padding:0;border:0;overflow-x:auto;scrollbar-width:none}
+.top .kpis::-webkit-scrollbar{display:none}
+.top .kpis .kpi{flex:1 1 0;min-width:96px;display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:7px;align-items:center;padding:5px 10px;background:rgba(2,8,18,.35);border:1px solid var(--edge);border-radius:3px}
+:root[data-mode=light] .top .kpis .kpi{background:#f6f9fc}
+.kpi .ic{grid-row:1/3;width:22px;height:22px}
+.top .kpis .kpi b{font:600 17px/1.15 var(--num);letter-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.top .kpis .kpi span{font-size:11.5px;line-height:1.3;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .kpis .kpi.bad{border-color:color-mix(in srgb,var(--warn) 60%,var(--edge))}.top .kpis .kpi.bad b{color:var(--warn)}
+/* 왼쪽 메뉴와 휴대폰 탭: 금색 막대가 지금 화면 */
+.shell{gap:0 18px}
+.side a{min-height:40px;margin-bottom:3px;border-radius:3px;border:1px solid var(--edge);border-left:3px solid var(--edge);background:linear-gradient(#152846,#0c1a2e);font-size:14.5px;padding:0 12px}
+:root[data-mode=light] .side a{background:linear-gradient(#fff,#eef3f9)}
+.side a:hover{border-color:var(--acc)}
+.side a[aria-current=page]{background:linear-gradient(#1d3557,#132744);color:var(--gold);border-color:var(--edge);border-left-color:var(--gold)}
+:root[data-mode=light] .side a[aria-current=page]{background:#fff6e8}
+.tabs a{border-radius:3px;border:1px solid var(--edge);background:var(--panel);min-height:36px;font-size:14px}
+.tabs a[aria-current=page]{background:var(--ph);color:var(--gold);border-color:var(--gold)}
+.tabs{background:color-mix(in srgb,var(--bg) 92%,transparent)}
+/* 화면은 제목 띠가 있는 상자 */
+.main{padding:16px 0 30px}
+.view{background:var(--panel);border:1px solid var(--edge);border-radius:4px;padding:0 14px 16px}
+.view>h2{margin:0 -14px 12px;padding:8px 14px;background:linear-gradient(90deg,var(--ph),transparent 85%);border-bottom:1px solid var(--edge);font-size:17px;font-weight:700}
+.view.two>h2{margin-bottom:12px}
+.view h3{font-size:15px;font-weight:700;margin:18px 0 8px}
+.view.ov{background:none;border:0;padding:0}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:4px;margin:0 0 14px;overflow:hidden}
+.panel>.ph{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,var(--ph),transparent 85%);border-bottom:1px solid var(--edge);padding:7px 12px}
+.panel>.ph h3{margin:0;font-size:15px;font-weight:700}
+.pb{padding:12px}
+.pb>h3:first-child,#alerts h3:first-child{margin-top:0}
+#alerts h3{font-size:13.5px;color:var(--mut);font-weight:600;margin:14px 0 4px}
+.ovgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 14px}
+#ovdeals p{margin:0 0 8px;line-height:1.6}#ovdeals a{color:var(--acc);font-weight:600}
+svg text{font-family:var(--num);stroke:var(--panel)}
+.mid svg text{stroke:var(--panel)}
+/* 물음표 설명 버튼 */
+button.qi{display:inline-grid;place-items:center;width:22px;height:22px;min-height:0;padding:0;margin-left:8px;border-radius:50%;border:1px solid var(--edge);background:transparent;color:var(--mut);font:600 12px/1 var(--num);vertical-align:2px}
+button.qi:hover{color:var(--gold);border-color:var(--gold)}
+dialog#info{border:1px solid var(--edge);border-radius:4px;background:var(--panel)}
+dialog#info p{white-space:pre-line}
+/* 함장 목록 */
+.orb{--p:0;--rc:var(--c);flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--rc) calc(var(--p) * 360deg),var(--track) 0)}
+.orb i{display:block;width:34px;height:34px;border-radius:50%;border:3px solid var(--panel);background:radial-gradient(circle at 32% 30%,color-mix(in srgb,var(--c) 40%,#fff) 0,var(--c) 42%,color-mix(in srgb,var(--c) 45%,#000) 100%);box-shadow:inset -3px -4px 7px rgba(0,0,0,.35)}
+.cmd{display:grid;grid-template-columns:48px minmax(8.5em,1.3fr) minmax(7em,1fr) minmax(5em,.7fr) minmax(8.5em,1fr) minmax(7.5em,.9fr);grid-template-areas:"orb who sc mil nx rk";align-items:center;gap:4px 14px;padding:10px 12px;border-bottom:1px solid var(--rule)}
+.cmd:last-child{border-bottom:0}
+.cmd.me{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 13%,transparent),transparent 65%)}
+.cmd .orb{grid-area:orb;display:grid}.cmd .who{grid-area:who}.cmd .sc{grid-area:sc}.cmd .mil{grid-area:mil}.cmd .nx{grid-area:nx}.cmd .rk{grid-area:rk}
+.cmd b{display:block;font:600 17px/1.2 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmd .who b{font-size:16px;overflow:hidden;text-overflow:ellipsis}
+.cmd .who .kind{display:inline-block;width:auto;margin:0 0 0 8px;vertical-align:2px;font-family:inherit}
+.cmd span{display:block;font-size:12.5px;line-height:1.35;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmd .rk .risk{display:flex}
+.cmd b.none{font:400 13px/1.2 inherit;color:var(--mut)}
+.cmd.late .orb{--rc:var(--warn)}.cmd.late .nx b{color:var(--warn)}
+/* 오른쪽 계정 목록도 행성으로 */
+.ah{font:600 13px/1.2 inherit;color:var(--mut)}
+.acct{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px;align-items:center;background:linear-gradient(#152846,#0c1a2e);border:1px solid var(--edge);border-radius:3px;padding:8px 10px;margin-bottom:6px}
+:root[data-mode=light] .acct{background:linear-gradient(#fff,#eef3f9)}
+.acct .orb{width:30px;height:30px;grid-row:1/4;background:none}.acct .orb i{width:26px;height:26px;border-width:0}
+.acct b{font:600 15px/1.2 var(--num)}
+.acct .r{font-size:12px}
+.acct[aria-pressed=true]{border:1px solid var(--gold);padding:8px 10px;box-shadow:inset 3px 0 0 var(--gold)}
+/* 기존 카드와 표 정리 */
+.cards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.card{background:rgba(2,8,18,.22);border:1px solid var(--edge);border-radius:4px}
+:root[data-mode=light] .card{background:#f6f9fc}
+.card .score b,.mine .mg b{font-family:var(--num);font-weight:500}
+.mine{border:1px solid var(--gold);border-radius:4px;background:var(--panel);margin:0 0 14px}
+.hm td,.hb .v,.t{font-family:var(--num)}
+.hint{background:transparent;border-color:var(--edge);border-radius:3px}
+.foot{font-size:13px}
+@media(max-width:1100px){.cmd{grid-template-columns:48px minmax(8em,1.2fr) minmax(7em,1fr) minmax(8em,1fr) minmax(7em,.9fr);grid-template-areas:"orb who sc nx rk"}.cmd .mil{display:none}}
+@media(max-width:900px){.ovgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ header.top{padding:8px 12px}
+ .top .sub{display:none}
+ .top h1{font-size:19px}
+ .chip{max-width:44vw;min-height:34px}
+ details.set>summary{min-height:34px}
+ .top .kpis .kpi{min-width:92px;flex:0 0 auto;padding:4px 9px}
+ .top .kpis .kpi b{font-size:15.5px}
+ .main{padding-top:12px}
+ .view{padding:0 12px 14px}.view>h2{margin:0 -12px 10px;padding:8px 12px}
+ .cmd{grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"orb who sc" "orb nx rk";gap:2px 10px;padding:10px}
+ .cmd .sc,.cmd .rk{text-align:right}.cmd .rk .risk{justify-content:flex-end}
+ .cmd .sc b{font-size:16px}
+}
+
+/* 개요 타일 */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(104px,auto);gap:10px}
+.tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px 12px;background:var(--panel);border:1px solid var(--edge);border-radius:4px;color:var(--ink);text-decoration:none;overflow:hidden}
+.tile:hover{border-color:var(--gold)}
+.tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tile .tt{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--mut)}
+.tile .tt::after{content:"";flex:none;width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin-right:3px;opacity:.7}
+.tile:hover .tt{color:var(--gold)}
+.tile .tv{font:600 22px/1.2 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .ts{font-size:12px;line-height:1.35;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.bad .tv{color:var(--warn)}
+.tile.wide{grid-column:span 2;grid-row:span 2}.tile.w2{grid-column:span 2}
+.tile svg.mc{display:block;width:100%;height:30px;margin-top:auto}
+.mbars{display:grid;gap:3px;margin-top:auto}.mbars i{display:block;height:4px;border-radius:2px}
+.mrows{display:grid;gap:8px;margin-top:6px}
+.mrow{display:grid;grid-template-columns:30px minmax(0,1fr) auto 4.6em;gap:0 10px;align-items:center}
+.mrow .orb{width:30px;height:30px}.mrow .orb i{width:24px;height:24px;border-width:2px}
+.mrow .nm{font:600 15px/1.2 var(--num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .ms{font:500 14px/1.2 var(--num);color:var(--mut);font-variant-numeric:tabular-nums}
+.mrow .nx{text-align:right}.mrow .nx b{font:600 14px/1.2 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}.mrow .nx span{display:none}
+.mrow.late .orb{--rc:var(--warn)}.mrow.late .nx b{color:var(--warn)}
+.mrow.me .nm{color:var(--gold)}
+#v-함장 .roster{margin:0 -14px;border-bottom:1px solid var(--edge)}
+@media(max-width:1100px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile.wide{grid-column:1/-1;grid-row:auto}.tile.w2{grid-column:1/-1}}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:8px}.tile{padding:8px 10px 9px}.tile .tv{font-size:18px}.tile svg.mc,.mbars{display:none}.mrows{gap:6px}#v-함장 .roster{margin:0 -12px}}
+
+/* 서버 순위 화면 */
+.srvline{margin:0 0 6px;line-height:1.6}.srvline b{font-family:var(--num);color:var(--gold)}
+table.og td{vertical-align:top}table.og tr.idle{opacity:.55}table.og td .sm{font-size:11.5px}
+table.og th[scope=row]{font-family:var(--num);font-weight:600}
+table.og .cat{font-family:inherit;font-weight:400}
+.srvcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
+.srvcols li.mine b{color:var(--gold)}
+@media(max-width:760px){.srvcols{grid-template-columns:minmax(0,1fr)}}
+/* 다음 광산 추천, 근처 동향 */
+.mines{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.mcard{background:var(--panel);border:1px solid var(--edge);border-radius:4px;padding:10px 12px 8px;min-width:0}
+.mcard h3{margin:0 0 2px;font-size:16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.mcard h3 .sm{font-size:12px;font-weight:400;color:var(--mut)}
+.mcard .mline{font-size:12.5px;color:var(--mut);margin:0 0 6px;line-height:1.55}
+.mcard .mline .rc{margin-left:4px;opacity:.8}.mcard .mline .rc::before{content:"("}.mcard .mline .rc::after{content:")"}
+ol.mpick{list-style:none;margin:0;padding:0;counter-reset:mp}
+ol.mpick li{counter-increment:mp;display:grid;grid-template-columns:1.3em minmax(0,1fr) auto;grid-template-areas:"no n h" ". w w" ". s s";gap:0 8px;align-items:baseline;padding:7px 0;border-top:1px solid var(--rule)}
+ol.mpick li::before{content:counter(mp);grid-area:no;font:600 13px var(--num);color:var(--gold)}
+ol.mpick .n{grid-area:n;font-weight:600}
+ol.mpick .h{grid-area:h;font:600 16px var(--num);color:var(--gold);white-space:nowrap}
+ol.mpick .w{grid-area:w;font:500 12.5px var(--num);color:var(--acc)}
+ol.mpick .sm{grid-area:s;font-size:12px;color:var(--mut);line-height:1.45}
+.mcard details.tv{margin-top:4px}
+table.mt td{font-family:var(--num);white-space:nowrap}table.mt td .sm,table.mt th .sm{display:block;font-size:11.5px;color:var(--mut);font-family:inherit}
+table.mt td.best{box-shadow:inset 0 0 0 1px var(--gold)}
+.cat.up{color:var(--acc);border-color:var(--acc)}
+table.og th[scope=row] .cat{margin:0 0 0 6px}
+.sm .up{color:var(--acc)}.sm .dn{color:var(--warn)}
+</style>
+</head>
+<body>
+<div class="sticky" id="sticky"><div class="alertbar" id="alertbar" role="status" hidden></div><nav class="tabs" id="tabs" aria-label="메뉴"></nav></div>
+<header class="top"><div class="topin">
+  <div class="brand"><h1 id="title">JDH pr0game</h1><p class="sub" id="sub">시트 데이터를 불러오는 중입니다.</p></div>
+  <div class="tools">
+    <button type="button" class="chip" id="chip" aria-expanded="false" aria-label="연결 상태, 눌러서 전체 보기"><span class="dot" id="dot"></span><span id="status">연결 확인 중</span></button>
+    <button id="allow" type="button" hidden>Google Sheets 읽기 허용</button>
+    <details class="set" id="set"><summary>설정</summary><div class="pop">
+      <label class="mepick"><span>내 계정</span><select id="me" aria-label="내 계정 고정"><option value="">전체 동맹</option></select></label>
+      <button class="ghost" id="mode" type="button">라이트 모드</button>
+      <button class="ghost" id="refresh" type="button">지금 갱신</button>
+    </div></details>
+  </div>
+  <div class="kpis" id="kpis" aria-label="동맹 자원 막대"></div>
+</div></header>
+<div class="shell">
+  <nav class="side" id="side" aria-label="메뉴"></nav>
+  <main class="main" id="main">
+    <section class="view ov" id="v-개요" aria-labelledby="h-개요">
+      <h2 id="h-개요" class="sr">개요</h2>
+      <div class="tiles" id="tiles"></div><div id="next" hidden></div>
+    </section>
+    <section class="view" id="v-함장" aria-labelledby="h-함장" hidden>
+      <h2 id="h-함장">함장</h2>
+      <div id="mine" hidden></div>
+      <div class="roster" id="roster"></div>
+      <h3>계정별 생산</h3>
+      <p class="lede">막대는 하루 생산을 메탈 환산으로 나눈 것입니다. 진한 순서로 메탈, 크리스탈(x1.5), 듀테륨(x3). 오른쪽 위 털릴 각 게이지는 마지막 접속 뒤 쌓였을 자원(12시간치면 만점)과 함대 점수 비중(50%면 만점)을 6:4로 섞은 참고 값입니다. 접속로그에 함대 점수가 비어 있으면 판단을 보류하고 예상 누적 자원만 보여 줍니다. 0으로 적힌 경우는 0으로 계산합니다.</p>
+      <div class="cards" id="cards"></div>
+      <p class="hint" id="trade"></p>
+    </section>
+    <section class="view" id="v-점수" aria-labelledby="h-점수" hidden>
+      <h2 id="h-점수">점수 추이</h2>
+      <div class="legend" id="legend"></div>
+      <div class="badges" id="badges"></div>
+      <div class="fig" aria-label="계정별 점수 추이"><svg id="chart" role="img"></svg></div>
+      <p class="note">접속로그의 한국시각 기준 점수 궤적입니다. 같은 시각 중복 기록은 뺐습니다. 추월 예상은 최근 24시간 점수 증가 속도가 그대로 간다고 가정한 값입니다.</p>
+      <details class="fold" id="f-growth" open><summary>성장 체질 분해 <span class="sm" id="growthsum"></span></summary><div>
+    <p class="lede">하루 점수 증가 속도를 광산 생산으로 설명되는 몫(진한 막대)과 광산 생산 추정치 초과분(빗금 막대)으로 나눴습니다. 초과분은 원정, 약탈, 이벤트뿐 아니라 전에 모아 둔 자원을 오늘 써도 커집니다. 점수는 자원 종류와 상관없이 1,000당 1점이라 광산 한도는 생산 합계로 잡았고, 세로 눈금이 그 한도입니다. 속도는 최근 24시간 기록 전체에 맞춘 추세선 기울기이고, 기록이 24시간이 안 되면 초기 추정으로 표시합니다.</p>
+    <div id="growth"></div></div></details>
+    </section>
+    <section class="view" id="v-서버" aria-labelledby="h-서버" hidden>
+      <h2 id="h-서버">서버 순위</h2>
+      <p class="lede">OGame 공개 통계(로그인 없이 읽는 서버 API)를 GitHub가 1시간마다 받아 저장한 값입니다. 군사 점수는 Highscore의 Military 점수이고 함선만 센 값이 아닐 수 있어 참고 지표로 씁니다. 원본 시각이 3시간보다 오래되면 털릴 각에 쓰지 않고 판단 보류로 둡니다. 순위는 게임에서 1시간마다, 플레이어와 동맹 목록은 하루마다 갱신됩니다. 게임은 지난 기록을 주지 않아서 추이는 수집을 시작한 때부터 쌓입니다. 근처 플레이어는 우리 행성과 같은 은하에서 앞뒤 15태양계 안에 행성이 있는 플레이어를 가까운 순서로 보여 줍니다. 전체 행성 목록은 게임에서 1주에 한 번만 갱신돼 최근에 생긴 행성은 늦게 나타납니다.</p>
+      <div id="srv"><p class="empty">공개 통계를 아직 받지 못했습니다. 첫 수집 뒤 몇 분 안에 나타납니다.</p></div>
+    </section>
+    <section class="view" id="v-자원" aria-labelledby="h-자원" hidden>
+      <h2 id="h-자원">자원</h2>
+      <details class="fold" id="f-mine" open><summary>다음 광산 추천 <span class="sm" id="minesum"></span></summary><div>
+    <p class="lede">계정 현황 탭의 행성별 레벨로 다음 레벨 비용과 늘어나는 시간당 생산을 게임 공식으로 계산했습니다. 회수 시간은 비용을 늘어나는 생산으로 나눈 값이고, 짧을수록 먼저 짓는 게 이득입니다. 건설은 행성마다 한 번에 하나라서, 목록은 행성마다 회수가 가장 빠른 광산 하나씩을 빠른 순서로 보여 줍니다. 플라즈마 연구가 있는 계정은 다음 플라즈마 레벨도 함께 비교합니다. 비용과 생산은 메탈 기준으로 바꿔 더합니다(크리스탈 1.5, 듀테륨 3). 광산이 더 쓰는 에너지는 같은 행성의 다음 태양광 발전소 값으로 바꿔 비용에 더했습니다. 반영한 것: Universum 8 자원 2배, 행성 자리 보너스(크리스탈만, 1번 +15%, 2번 +9%, 3번 +4%, 13번 +3%, 14번 +2%), 플라즈마 연구, 지질학자 +10%(메모에 적혀 있을 때). 넣지 않은 것: 에너지 부족으로 줄어드는 생산. 기본 생산과 플라즈마 효과는 오게임 공식으로 어림했으니 화면 값과 다르면 화면을 따릅니다. 본성 온도는 기록이 없어 자리별 평균으로 어림하며, 듀테륨 값에만 영향이 있습니다. 계산 생산과 시트 기록이 크게 다르면 피클이 한 행성 값만 적었거나 에너지가 모자란 경우일 수 있습니다.</p>
+    <div class="mines" id="mines"></div>
+  </div></details>
+      <details class="fold" id="f-prod" open><summary>자원 생산 추이 <span class="sm" id="prodsum"></span></summary><div>
+    <p class="lede">접속로그에 적힌 계정별 시간당 생산(천 단위)을 최근 48시간 동안 그렸습니다. 하루당은 시간당 값에 24를 곱한 값입니다. 좁은 화면에서는 선 끝에 이름만 쓰고, 값은 표나 그래프를 눌러서 봅니다. 행성별 생산은 시트에 없어 계정 합계만 보여 줍니다. 그래프를 가리키거나 누르면 그 시각의 값이 나옵니다.</p>
+    <div class="filters" id="produnit" role="group" aria-label="생산 단위"><span class="lb">단위</span><button type="button" data-u="h" aria-pressed="true">시간당</button><button type="button" data-u="d" aria-pressed="false">하루당</button></div>
+    <div class="pwrap"><div class="pgrid">
+      <div class="pcell"><h3 id="pmh">메탈</h3><div class="pfig"><svg id="pm" role="img" aria-label="계정별 메탈 생산 추이"></svg></div></div>
+      <div class="pcell"><h3 id="pch">크리스탈</h3><div class="pfig"><svg id="pc" role="img" aria-label="계정별 크리스탈 생산 추이"></svg></div></div>
+      <div class="pcell"><h3 id="pdh">듀테륨</h3><div class="pfig"><svg id="pd" role="img" aria-label="계정별 듀테륨 생산 추이"></svg></div></div>
+    </div><div class="ptip" id="ptip" hidden></div></div>
+    <details class="tv"><summary>표로 보기</summary><div class="scroll" id="ptable"></div></details>
+  </div></details>
+    </section>
+    <section class="view" id="v-경보" aria-labelledby="h-경보" hidden>
+      <h2 id="h-경보">경보와 우편함</h2>
+      <div id="alerts"></div>
+    </section>
+    <section class="view" id="v-함대" aria-labelledby="h-함대" hidden>
+      <h2 id="h-함대">함대와 기지</h2>
+      <p class="lede">계정 현황 탭에서 읽은 건물, 연구, 함선, 방어입니다. 칸이 진할수록 그 줄에서 높은 값이고, 아직 짓지 않은 항목은 0입니다. 이름을 누르면 설명이 나옵니다.</p>
+  <div class="det" id="det"></div>
+  <dialog id="info" aria-labelledby="info-h"><h3 id="info-h"></h3><span class="sm" id="info-sub"></span><p id="info-t"></p><form method="dialog"><button type="submit">닫기</button></form></dialog>
+    </section>
+    <section class="view two" id="v-은하" aria-labelledby="h-은하" hidden>
+      <h2 id="h-은하" class="full">은하</h2>
+      <div><h3>은하 지도</h3><p class="lede">점 하나가 개척한 식민지이고, 크기는 화면 최대 필드입니다. 띠 왼쪽 이름이 그 은하 담당입니다. 테두리만 있는 점은 포기한 곳입니다.</p>
+    <div class="fig map" aria-label="은하별 식민지 위치"><svg id="map" role="img"></svg></div></div>
+  <div><h3>식민지 필드</h3><p class="lede">세로 눈금이 역할별 하한(공유 시트 설정 B6, B7, 처음 값 160)입니다.</p><div id="fields"></div><p class="note" id="colstat"></p><div id="colinfo" style="margin-top:16px"></div></div>
+    </section>
+    <section class="view" id="v-원정" aria-labelledby="h-원정" hidden>
+      <h2 id="h-원정">원정</h2>
+      <p class="lede">계정별 원정 결과 수와 회당 평균 획득 자원(메탈 환산, 천)입니다.</p><div id="exp"></div><div id="team" style="margin-top:18px"></div><div class="meter" id="bh"></div>
+    </section>
+    <section class="view" id="v-협의" aria-labelledby="h-협의" hidden>
+      <h2 id="h-협의">협의</h2>
+      <p class="lede">정상 거래, ACS 협의, 표적 예약 가운데 진행 중인 건입니다.</p>
+      <div id="deals"></div>
+    </section>
+    <section class="view" id="v-접속" aria-labelledby="h-접속" hidden>
+      <h2 id="h-접속">접속 기록</h2>
+      <p class="lede">눈금 하나가 피클의 접속 기록 한 줄입니다. 빈 원은 다음 접속 예정, 색이 찬 원은 예정을 15분 넘긴 접속, 붉은 음영은 네 계정 모두 2시간 넘게 접속하지 않은 동맹 공백입니다.</p>
+  <div class="fig tl" aria-label="최근 24시간 접속 타임라인"><svg id="timeline" role="img"></svg></div>
+  <p class="note" id="gapnote"></p>
+  <details class="fold" id="f-work" open><summary>피클 근무 태도 리포트 <span class="sm" id="worksum"></span></summary><div>
+    <p class="lede">정시율은 직전 기록에 적힌 다음 접속 예정보다 15분 넘게 늦지 않은 접속의 비율(최근 7일)입니다. 세션당 점수는 최근 24시간 점수 증가를 그 사이 접속 횟수로 나눈 값입니다.</p>
+    <div class="scroll" id="work"></div></div></details>
+    </section>
+    <section class="view" id="v-활동" aria-labelledby="h-활동" hidden>
+      <h2 id="h-활동">최근 활동</h2>
+      <div class="filters" id="filters" aria-label="최근 활동 필터"></div>
+      <ul class="list" id="feed"></ul>
+    </section>
+    <footer class="foot"><p>데이터 출처: JDH pr0game 동맹 공유 시트를 자동으로 옮겨 담는 <a href="https://docs.google.com/spreadsheets/d/1npDbh8gqKEb57gSQ7H07DQJ8arqsDbELJ5hF3NxBR7Y/edit" target="_blank" rel="noopener">읽기 전용 공개 사본</a>. 1분마다 다시 읽고, 원본 시트의 변경이 사본에 반영되기까지 몇 분 걸릴 수 있습니다.</p></footer>
+  </main>
+  <aside class="accts" aria-label="계정 목록"><h2 class="ah">계정</h2><div id="accts"></div></aside>
+</div>
+
+<script>
+{
+const MAIN='',PUB='1npDbh8gqKEb57gSQ7H07DQJ8arqsDbELJ5hF3NxBR7Y';
+const SRV='Google Sheets',TOOL='get_values';
+const RANGES={dash:"'대시보드'!A1:Q26",sum:"'요약'!A3:C7",log:"'접속로그'!A2:Z",trade:"'정상 거래'!A2:I",col:"'개척기록'!A2:G",gal:"'은하 분담'!A2:B6",tgt:"'표적 예약'!A2:F",det:"'계정 현황'!A2:H6",cfg:"'설정'!B3",mem:"'동맹원 현황'!A2:F6"};
+/* 공개용 복사본 시트의 공개 탭 위치. 두 번째 값이 1이면 첫 줄은 원본 머리글이라 건너뛴다 */
+const PUBR={dash:['A1:Q26'],sum:['S1:U5'],cfg:['W1:W1'],gal:['Y1:Z5'],mem:['AB1:AG5'],det:['AI1:AP5'],trade:['AR1:AZ3000',1],col:['BB1:BH3000',1],tgt:['BJ1:BO3000',1],log:['BQ1:CP3000',1]};
+const COLORS=['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+const RES=['메탈','크리스탈','듀테륨'],RATE=[3,2,1];
+const H9=9*3600e3,HR=3600e3,DAY=864e5,MIN=6e4,LATE=15*MIN,T24=24*HR;
+const TEAMS=[['광산','광산 팀'],['탐험','탐험 팀']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=s=>{if(s==null||s==='')return null;const n=parseFloat(String(s).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:null};
+const fmt=n=>n==null||!isFinite(n)?'':Math.round(n).toLocaleString('ko-KR');
+const sign=n=>n==null||!isFinite(n)?'':(n>=0?'+':'')+fmt(n);
+const pct=x=>x==null||!isFinite(x)?'':Math.round(x*100)+'%';
+function kst(s){const m=String(s??'').match(/(?:(\d{4})-)?(\d{1,2})-(\d{1,2})\s+(\d{1,2}):(\d{2})/);if(!m)return null;const yNow=new Date(Date.now()+H9).getUTCFullYear();let t=Date.UTC(m[1]?+m[1]:yNow,m[2]-1,+m[3],+m[4],+m[5])-H9;if(!m[1]&&t-Date.now()>180*DAY)t=Date.UTC(yNow-1,m[2]-1,+m[3],+m[4],+m[5])-H9;return isFinite(t)?t:null}
+const hm=ms=>{const d=new Date(ms+H9);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
+const md=ms=>{const d=new Date(ms+H9);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()};
+const when=ms=>{const d=new Date(ms+H9),n=new Date(Date.now()+H9);return d.getUTCDate()===n.getUTCDate()?hm(ms):md(ms)+' '+hm(ms)};
+const hms=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const span=ms=>{const m=Math.round(ms/MIN),h=Math.floor(m/60);return (h?h+'시간 ':'')+(m%60||!h?m%60+'분':'')};
+function ago(ms){const m=Math.round((Date.now()-ms)/MIN);if(m<1)return '방금';if(m<60)return m+'분 전';const h=Math.floor(m/60);return h<48?h+'시간 '+(m%60?m%60+'분 ':'')+'전':Math.floor(h/24)+'일 전'}
+function until(ms){const m=Math.round((ms-Date.now())/MIN);if(m>=0)return m<60?m+'분 후':Math.floor(m/60)+'시간 '+(m%60)+'분 후';return -m<60?(-m)+'분 지남':Math.floor(-m/60)+'시간 지남'}
+function dur(days){if(!isFinite(days)||days<0)return null;if(days<1)return Math.max(1,Math.round(days*24))+'시간';return (days<10?days.toFixed(1):Math.round(days))+'일'}
+
+/* 빌드할 때 읽은 스냅샷. 실시간 연결이 안 될 때만 쓴다 */
+const SNAP={"asOf": "2026-12-02 17:30", "dash": {"accounts": [{"name": "Lord Beid", "cls": "광산", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}, {"name": "lulth", "cls": "탐험", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}, {"name": "sh3039", "cls": "광산", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}, {"name": "Genesis", "cls": "탐험", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}, {"name": "서피스 계정(이름 미정)", "cls": "광산", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}], "total": {"score": 0, "prod": 0, "exp": 0}, "exp": [["광산", 0, 0, "", null], ["탐험", 0, 0, "", null], ["전체", 0, 0, "", null]], "colStat": [["광산", 0, null, null, null, 160, ""], ["탐험", 0, null, null, null, 160, ""]], "open": {"trade": 0, "acs": 0, "tgt": "미확인", "dup": 0}}, "sum": {"Lord Beid": "", "lulth": "", "sh3039": "", "Genesis": "", "서피스 계정(이름 미정)": ""}, "log": [], "trade": [], "col": [], "gal": {"Lord Beid": "", "lulth": "", "sh3039": "", "Genesis": "", "서피스 계정(이름 미정)": ""}, "tgt": [], "det": [], "cfg": {"off": null}, "mem": {}};
+
+function pDash(v){
+  const acc=[];
+  for(let i=3;i<v.length;i++){const x=v[i]||[];if(!x[0]||x[0]==='동맹 합계')break;acc.push({name:x[0],cls:x[1]||'',mode:x[2]||'',last:x[3]||'',next:x[5]||'',score:num(x[6]),rank:num(x[8]),prod:num(x[10]),exp:num(x[11]),alert:cleanAl(x[12]),obs:x[14]||''})}
+  const row=f=>v.find(x=>x&&f(x))||[];
+  const tot=row(x=>x[0]==='동맹 합계');
+  const eh=v.findIndex(x=>x&&x[1]==='귀환 수'),ch=v.findIndex(x=>x&&x[2]==='평균 필드');
+  return {accounts:acc,total:{score:num(tot[6]),prod:num(tot[10]),exp:num(tot[11])},
+    exp:eh<0?[]:v.slice(eh+1,eh+4).filter(x=>x&&x[0]).map(x=>[x[0],num(x[1]),num(x[2]),x[3]||'',num(x[4])]),
+    colStat:ch<0?[]:v.slice(ch+1,ch+3).filter(x=>x&&x[0]).map(x=>[x[0],num(x[1]),num(x[2]),num(x[3]),num(x[4]),num(x[5]),x[6]||'']),
+    open:{trade:num(row(x=>x[0]==='진행 중 거래')[1]),acs:num(row(x=>x[0]==='진행 중 ACS')[1]),tgt:row(x=>String(x[0]).startsWith('유효 표적'))[1]??'',dup:num(row(x=>String(x[0]).startsWith('중복'))[1])}};
+}
+const PARSE={
+  dash:pDash,
+  sum:v=>Object.fromEntries(v.filter(r=>r&&r[0]).map(r=>[r[0],r[2]||''])),
+  /* [한국시각, 계정, 점수, 메탈/시, 크리스탈/시, 듀테륨/시, 원정 귀환, 획득 자원, 경보, 요청, 메모, 블랙홀, 행성 수, 함대 점수, 다음 접속(한국)] */
+  log:v=>v.filter(r=>r&&r[1]&&r[25]!=='TRUE').map(r=>[r[16]||'',r[1],r[20]||r[2]||'',r[5]||'',r[6]||'',r[7]||'',r[22]||'',num(r[12])!=null?r[12]:(r[24]||''),r[13]||'',r[14]||'',r[15]||'',r[23]||'',r[4]||'',r[8]||'',r[17]||'']),
+  trade:v=>v.filter(r=>r&&r[0]).map(r=>({id:r[0],who:r[1]||'',qty:r[2]||'',agreed:r[4]||'',due:r[5]||'',done:r[6]||'',state:r[8]||''})),
+  col:v=>v.filter(r=>r&&r[2]).map(r=>({t:r[0]||'',acc:r[1]||'',coord:r[2],f:num(r[3]),temp:num(r[4]),keep:r[5]||'',cls:r[6]||''})),
+  gal:v=>Object.fromEntries(v.filter(r=>r&&r[0]).map(r=>[r[0],r[1]||''])),
+  tgt:v=>v.filter(r=>r&&r[0]).map(r=>({coord:r[0],by:r[1]||'',reg:r[2]||'',eta:r[3]||'',exp:r[4]||'',state:r[5]||''})),
+  det:v=>v.filter(r=>r&&r[0]&&r.slice(1).some(x=>x)).map(r=>({acc:r[0],t:r[1]||'',pl:r[2]||'',b:r[3]||'',r:r[4]||'',s:r[5]||'',d:r[6]||'',memo:r[7]||''})),
+  cfg:v=>({off:num((v[0]||[])[0])}),
+  mem:v=>Object.fromEntries(v.filter(r=>r&&r[0]).map(r=>[r[0],num(r[5])]))
+};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const M={};for(const k in PARSE)M[k]=clone(SNAP[k]);
+const LIVE={},STAMP={},ERR={};
+let mcp=null,unsubs=[],mode='wait',pubTimer=null;
+const srv=s=>{const t=kst(s);if(t==null)return null;return t+(/utc/i.test(String(s))?9:(M.cfg?.off??9))*HR};
+const keepOf=s=>/포기|abandon|drop/i.test(String(s))?'drop':/유지|keep|kept/i.test(String(s))?'keep':'';
+
+/* 최근 24시간 점들에 맞춘 추세선 기울기(하루 점수) */
+function slopeDay(pts){const n=pts.length;if(n<2)return null;const mt=pts.reduce((s,p)=>s+p[0],0)/n,mv=pts.reduce((s,p)=>s+p[1],0)/n;let a=0,b=0;for(const [t,v] of pts){a+=(t-mt)*(v-mv);b+=(t-mt)*(t-mt)}return b>0?a/b*DAY:null}
+function derive(){
+  const now=Date.now();
+  const rows=M.log.map(r=>({t:kst(r[0]),acc:r[1],s:num(r[2]),m:num(r[3]),c:num(r[4]),d:num(r[5]),k:num(r[6]),v:num(r[7]),al:cleanAl(r[8]),rq:cleanAl(r[9]),memo:r[10]||'',bh:num(r[11]),pl:num(r[12]),fl:num(r[13]),nx:kst(r[14])})).filter(r=>r.t!=null&&r.acc);
+  rows.sort((a,b)=>a.t-b.t);
+  const by={};for(const r of rows)(by[r.acc]??=[]).push(r);
+  const full=r=>r.m!=null&&r.c!=null&&r.d!=null&&r.m>=0&&r.c>=0&&r.d>=0&&(r.m+r.c+r.d)>0;
+  const A={};
+  for(const n in by){
+    const p=by[n],sc=p.filter(r=>r.s!=null).map(r=>[r.t,r.s]),last=sc[sc.length-1];
+    const win=last?sc.filter(q=>q[0]>=last[0]-24*HR):[],first=win[0];
+    const hrs=last&&first?(last[0]-first[0])/HR:0,hist=last&&sc.length?(last[0]-sc[0][0])/HR:0;
+    const delta=win.length>1?last[1]-first[1]:null;
+    const prod=[...p].reverse().find(full);
+    const pw=last?p.filter(r=>r.t>=last[0]-24*HR&&full(r)):[];
+    const rawH=pw.length?pw.reduce((s,r)=>s+r.m+r.c+r.d,0)/pw.length:(prod?prod.m+prod.c+prod.d:null);
+    const ev=p.filter(r=>r.v!=null&&r.k>0);
+    let pn=0,on=0,dl=0;
+    for(let i=1;i<p.length;i++){const sch=p[i-1].nx;if(sch==null||p[i].t<now-7*DAY)continue;const d=p[i].t-sch;pn++;if(d<=LATE)on++;dl+=Math.max(0,d)}
+    const lp=[...p].reverse().find(r=>r.pl!=null&&r.pl>0);
+    /* 함대 점수: 최근 24시간 안에 실제로 적힌 값만 쓴다. 빈칸은 null, 0은 0 */
+    const lastT=p[p.length-1].t,lf=[...p].reverse().find(r=>r.fl!=null&&r.fl>=0&&r.t>=lastT-24*HR);
+    A[n]={series:sc,delta,hrs,hist,nWin:win.length,early:hist<24,
+      rate:hrs>=3&&win.length>=3?slopeDay(win):null,
+      times:p.map(r=>r.t),lastT,raw:prod?[prod.m,prod.c,prod.d]:null,prod:prod?[prod.m*24,prod.c*1.5*24,prod.d*3*24]:null,rawH,
+      k:p.reduce((s,r)=>s+(r.k||0),0),bh:p.reduce((s,r)=>s+(r.bh||0),0),vsum:ev.reduce((s,r)=>s+r.v,0),vk:ev.reduce((s,r)=>s+r.k,0),
+      pun:{n:pn,on,avg:pn?dl/pn:null},n24:win.length,perSess:delta!=null&&win.length>0?delta/win.length:null,planets:lp?lp.pl:null,
+      fleet:lf?lf.fl:null,fleetT:lf?lf.t:null};
+    A[n].avg=A[n].vk>0?A[n].vsum/A[n].vk:null;
+  }
+  return {A,rows,all:rows.map(r=>r.t),alerts:rows.filter(r=>(r.al||r.rq)&&r.t>=now-12*HR).reverse()};
+}
+let D=derive();
+const names=()=>M.dash.accounts.map(a=>a.name);
+const colorOf=n=>{const i=names().indexOf(n);return COLORS[i]??'var(--mut)'};
+const sw=n=>`<span class="sw" style="background:${colorOf(n)}"></span>`;
+const isLate=a=>{const n=kst(a.next);return n!=null&&Date.now()>n+LATE};
+
+/* 3:2:1 거래 힌트: 메탈 환산 생산 비중을 동맹 평균과 비교 */
+function tradeInfo(){
+  const el=M.dash.accounts.map(a=>({n:a.name,p:D.A[a.name]?.raw})).filter(x=>x.p&&x.p.every(v=>v!=null&&v>=0));
+  const out={per:{},line:''};
+  const sh=el.map(x=>{const e=[x.p[0],x.p[1]*1.5,x.p[2]*3],T=e[0]+e[1]+e[2];return T>0?{n:x.n,s:e.map(v=>v/T)}:null}).filter(Boolean);
+  if(sh.length<2){out.line='생산 기록이 있는 계정이 2개보다 적어 3:2:1 거래 추천을 계산할 수 없습니다.';return out}
+  const mu=[0,1,2].map(i=>sh.reduce((s,x)=>s+x.s[i],0)/sh.length);
+  for(const x of sh){x.dev=x.s.map((v,i)=>v-mu[i]);const mx=Math.max(...x.dev),mn=Math.min(...x.dev);x.sur=mx>0.02?x.dev.indexOf(mx):-1;x.def=mn<-0.02?x.dev.indexOf(mn):-1;out.per[x.n]=x}
+  let best=null;
+  for(const a of sh)for(const b of sh){if(a===b||a.sur<0||a.def<0)continue;const X=a.sur,Y=a.def;if(b.dev[X]<0&&b.dev[Y]>0){const sc=a.dev[X]-b.dev[X]+b.dev[Y]-a.dev[Y];if(!best||sc>best.sc)best={a,b,X,Y,sc}}}
+  if(!best){out.line='네 계정의 생산 비율이 비슷해 지금은 서로 남고 모자란 자원을 맞바꿀 3:2:1 조합이 없습니다.';return out}
+  const {a,b,X,Y}=best,u=3000,pp=v=>Math.round(Math.abs(v)*100);
+  out.line=`<b>추천 거래</b> ${sw(a.n)}<b>${esc(a.n)}</b>의 ${RES[X]} ${fmt(RATE[X]*u)} 대 ${sw(b.n)}<b>${esc(b.n)}</b>의 ${RES[Y]} ${fmt(RATE[Y]*u)} (${RES[X]} ${RATE[X]} : ${RES[Y]} ${RATE[Y]}). ${esc(a.n)} 생산은 ${RES[X]} 비중이 동맹 평균보다 ${pp(a.dev[X])}%p 높고, ${esc(b.n)} 생산은 ${RES[Y]} 비중이 ${pp(b.dev[Y])}%p 높습니다.`;
+  return out;
+}
+
+/* 추월 예상 배지: 추세선 속도 기준, 근거(관측 시간, 기록 수)를 같이 */
+const basis=n=>{const d=D.A[n];return d?`${n} ${d.hrs.toFixed(1)}시간 ${d.nWin}건`:`${n} 기록 없음`};
+function overtakes(){
+  const a=[...M.dash.accounts].filter(x=>x.score!=null).sort((x,y)=>y.score-x.score),out=[];
+  for(let i=1;i<a.length;i++){const up=a[i-1],me=a[i],r1=D.A[up.name]?.rate,r2=D.A[me.name]?.rate;
+    if(r1==null||r2==null||r2<=r1)continue;const d=(up.score-me.score)/(r2-r1),s=dur(d);
+    if(s&&d<=365)out.push({n:me.name,up:up.name,rank:i,s,d,early:!!(D.A[up.name].early||D.A[me.name].early)})}
+  return out.sort((x,y)=>x.d-y.d);
+}
+
+/* 경보 종류와 사건 시각 */
+/* 피클이 경보 칸에 적는 없음, none, - 같은 값은 경보가 아니다. 대시보드 탭은 최근 경보를 ' / '로 이어 붙이므로 나눠서 거른다 */
+function cleanAl(s){const NONE_AL=/^(없음|해당\s*없음|이상\s*없음|none|no|nil|n\/a|-+|x)\.?$/i;const parts=String(s??'').split(/\s+\/\s+/).map(x=>x.trim()).filter(x=>x&&!NONE_AL.test(x));return [...new Set(parts)].join(' / ')}
+function alertHit(n,al){const ps=al.split(' / ');return D.rows.filter(r=>r.acc===n&&r.al&&(r.al===al||ps.includes(r.al))).pop()}
+function alertKind(s){s=String(s??'');if(/공격|attack|침공|습격|hostile|적대/i.test(s))return {k:'atk',l:'공격'};if(/정찰|espionage|spy|probe|scan|탐지/i.test(s))return {k:'spy',l:'정찰'};return {k:'etc',l:'경보'}}
+const ICON={
+score:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><polygon points="10,1.5 12.6,7.2 18.8,7.6 14,11.6 15.6,17.8 10,14.4 4.4,17.8 6,11.6 1.2,7.6 7.4,7.2" fill="var(--gold)"/></svg>',
+m:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><polygon points="2.5,8 10,4 17.5,8 10,12" fill="#d3dbe4"/><polygon points="2.5,8 10,12 10,17 2.5,13" fill="#7f8c9b"/><polygon points="10,12 17.5,8 17.5,13 10,17" fill="#a7b2bf"/></svg>',
+c:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><polygon points="10,1.5 4,7.5 10,18.5" fill="#6db6ff"/><polygon points="10,1.5 16,7.5 10,18.5" fill="#2f7fe0"/><polygon points="4,7.5 16,7.5 10,1.5" fill="#a9d6ff"/></svg>',
+d:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8C10 1.8 4.3 9.2 4.3 12.6a5.7 5.7 0 0 0 11.4 0C15.7 9.2 10 1.8 10 1.8Z" fill="#2fc3a0"/><ellipse cx="7.8" cy="12.2" rx="1.3" ry="2.2" fill="#b8f3e4"/></svg>',
+exp:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5L15 13l-5-2.2L5 13Z" fill="var(--acc)"/><path d="M7.5 14.2h5L10 18.5Z" fill="var(--gold)"/></svg>',
+al:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.2L18.6 17H1.4Z" fill="none" stroke="var(--warn)" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 7.5v4.6M10 14.2v.4" stroke="var(--warn)" stroke-width="1.9" stroke-linecap="round"/></svg>',
+late:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" fill="none" stroke="var(--mut)" stroke-width="1.8"/><path d="M10 5.5V10l3.2 2" fill="none" stroke="var(--mut)" stroke-width="1.8" stroke-linecap="round"/></svg>'};
+const kindTag=a=>`<span class="kind k-${a.k}">${a.l}</span>`;
+function eventTime(s){
+  const m=String(s??'').match(/((?:\d{4}-)?\d{1,2}-\d{1,2}\s+\d{1,2}:\d{2})\s*(UTC|서버|KST|한국)/i);
+  if(!m)return null;return /UTC|서버/i.test(m[2])?srv(m[1]+' UTC'):kst(m[1]);
+}
+function agoShort(ms){const m=Math.round((Date.now()-ms)/MIN);if(m<1)return '방금';if(m<60)return m+'분 전';const h=Math.floor(m/60);return h<48?h+'시간 전':Math.floor(h/24)+'일 전'}
+let ME='';try{ME=localStorage.getItem('jdh-me')||''}catch(e){}
+const meOn=()=>ME&&names().includes(ME);
+/* 계정별 현재 경보 목록: 대시보드 경보(최근)와 최근 12시간 접속로그 경보 */
+function alertList(){
+  const now=Date.now(),list=[];
+  for(const a of M.dash.accounts){
+    const rs=D.rows.filter(r=>r.acc===a.name&&r.al),lr=rs[rs.length-1];
+    let al=a.alert;if(!al&&lr&&lr.t>=now-12*HR)al=lr.al;if(!al)continue;
+    const hit=alertHit(a.name,al);list.push({n:a.name,al,t:hit?hit.t:null,kind:alertKind(al),ev:eventTime(al)});
+  }
+  if(meOn())list.sort((x,y)=>(y.n===ME)-(x.n===ME));
+  return list;
+}
+const recLabel=x=>x.t!=null?`${agoShort(x.t)} 기록`:'기록 시각 모름';
+function alertDetail(x){
+  return `<p>${sw(x.n)}<b>${esc(x.n)}</b> ${kindTag(x.kind)}원문 ${esc(x.al)}</p><p class="mute">사건 시각: ${x.ev!=null?esc(md(x.ev)+' '+hm(x.ev))+' (한국시각)':'원문에 날짜나 시간대가 없어 원문 그대로 둡니다'}. 시트 기록 시각: ${x.t!=null?esc(md(x.t)+' '+hm(x.t))+' (한국시각, '+agoShort(x.t)+')':'알 수 없음'}</p>`;
+}
+function renderBanner(){
+  const el=$('alertbar'),list=alertList();
+  if(!list.length){el.hidden=true;el.innerHTML='';return}
+  el.hidden=false;el.classList.toggle('atk',list.some(x=>x.kind.k==='atk'));
+  const open=el.querySelector('details')?.open?' open':'';
+  el.innerHTML=`<div class="wrap"><details${open}><summary><b>경보 고정</b>${list.map(x=>`<span>${kindTag(x.kind)}${sw(x.n)}<b>${esc(x.n)}</b>, ${esc(recLabel(x))}</span>`).join('')}<span class="more">눌러서 상세</span></summary><div class="adet">${list.map(alertDetail).join('')}</div></details></div>`;
+}
+
+function renderHead(){
+  const a=[...M.dash.accounts].sort((x,y)=>(y.score??0)-(x.score??0)),lead=a[0],tot=M.dash.total;
+  const sum24=Object.values(D.A).reduce((s,v)=>s+(v.delta||0),0);
+  $('title').textContent='JDH pr0game';
+  $('sub').textContent=lead&&lead.score!=null?`선두 ${lead.name} ${fmt(lead.score)}점, 24시간 동맹 ${sign(sum24)||'+0'}점`:'아직 접속 기록이 없습니다. 피클이 접속로그에 첫 줄을 적으면 채워집니다';
+  const bh=(M.dash.exp.find(r=>r[0]==='전체')||[])[2];
+  const raw=names().map(n=>D.A[n]?.raw).filter(Boolean),hs=[0,1,2].map(j=>raw.reduce((s,r)=>s+(r[j]||0),0));
+  const k1=v=>(Math.round(v*10)/10).toLocaleString('ko-KR')+'k';
+  const late=M.dash.accounts.filter(isLate).length,al=D.alerts.length;
+  const k=[['score',fmt(tot.score)||'0','동맹 점수'],['m',k1(hs[0]),'메탈 시간당'],['c',k1(hs[1]),'크리스탈 시간당'],['d',k1(hs[2]),'듀테륨 시간당'],['exp',fmt(tot.exp)||'0','원정, 블랙홀 '+(fmt(bh??0)||0)],['al',String(al),'경보, 요청 12시간',al>0],['late',String(late),'늦은 접속',late>0]];
+  $('kpis').innerHTML=k.map(([ic,b,t,bad])=>`<div class="kpi${bad?' bad':''}">${ICON[ic]}<b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
+  $('legend').innerHTML=names().map(n=>`<span>${sw(n)}${esc(n)}</span>`).join('');
+  const ov=overtakes();
+  const allEarly=Object.values(D.A).some(d=>d.early);
+  $('badges').innerHTML=ov.length?ov.map(o=>`<span class="badge">${sw(o.n)}<b>${esc(o.n)}</b> 약 ${esc(o.s)} 뒤 ${o.rank}위 추월 예상${o.early?'<span class="est">초기 추정</span>':''}<span class="why">근거: ${esc(basis(o.n))}, ${esc(basis(o.up))}</span></span>`).join(''):`<span class="badge">현재 순위 유지 예상${allEarly?'<span class="est">초기 추정</span>':''}<span class="why">근거: ${esc(names().map(basis).join(', ')||'기록 없음')}</span></span>`;
+}
+
+/* 내 계정 패널 */
+function renderMine(){
+  const el=$('mine'),sel=$('me');
+  const opts=['',...names()];
+  if(sel.options.length!==opts.length||[...sel.options].some((o,i)=>o.value!==opts[i]))sel.innerHTML=opts.map(n=>`<option value="${esc(n)}">${n?esc(n):'전체 동맹'}</option>`).join('');
+  sel.value=meOn()?ME:'';
+  if(!meOn()){el.hidden=true;el.innerHTML='';return}
+  const a=M.dash.accounts.find(x=>x.name===ME),d=D.A[ME]||{},rk=riskOf(a,d),nt=kst(a.next);
+  const since=Date.now()-12*HR,mine=D.rows.filter(r=>r.acc===ME&&r.al&&r.t>=since).reverse().map(r=>({n:ME,al:r.al,t:r.t,kind:alertKind(r.al)})),req=D.rows.filter(r=>r.acc===ME&&r.rq&&r.t>=since).reverse();
+  const al=mine.map(x=>`<li>${kindTag(x.kind)}${esc(recLabel(x))}<span class="sm">원문 ${esc(x.al)}</span></li>`).join('')+req.map(r=>`<li><span class="kind k-etc">요청</span>${esc(agoShort(r.t))} 기록<span class="sm">${esc(r.rq)}</span></li>`).join('');
+  el.hidden=false;
+  el.innerHTML=`<div class="mine"><div class="mh">${sw(ME)}<b>내 계정 ${esc(ME)}</b><span class="tag" style="margin:0">${esc(a.cls)}${M.gal[ME]?', '+esc(M.gal[ME])+'은하':''}</span></div>
+<div class="mg"><div><span class="sm">점수, 순위</span><b>${fmt(a.score)||'0'}</b><span class="sm">${d.delta!=null?esc(sign(d.delta))+' / 24시간, ':''}${a.rank!=null?fmt(a.rank)+'위':'순위 없음'}</span></div>
+<div><span class="sm">내 다음 접속${nt!=null?' '+esc(hm(nt)):''}</span><b id="mycd">${nt!=null?'':'예정 없음'}</b><span class="sm" id="mycd2"></span></div>
+<div><span class="sm">털릴 각</span><b style="font-size:20px;font-weight:600">${rk?(rk.hold?'판단 보류':esc(rk.lab)):'데이터 부족'}</b><span class="sm">${rk?(rk.hold?'함대 점수 미기록, ':'')+(rk.pile!=null?'예상 누적 자원 약 '+fmt(rk.pile)+'천':'누적 자원 계산 불가'):''}</span></div></div>
+<div class="ma" id="myalerts"><h3>내 계정에서 기록한 경보·요청</h3>${al?`<ul class="list">${al}</ul>`:'<p class="empty">최근 12시간 동안 이 계정에서 기록한 경보·요청이 없습니다.</p>'}<h3 style="margin-top:10px">동맹에서 받은 알림</h3>${M.sum[ME]?`<p class="empty" style="color:var(--ink)">${esc(M.sum[ME])}</p>`:'<p class="empty">받은 알림이 없습니다.</p>'}</div></div>`;
+}
+
+function tick(){
+  safe(tickRoster);
+  const now=Date.now(),list=M.dash.accounts.map(a=>({n:a.name,t:kst(a.next)})).filter(x=>x.t!=null);
+  if(!list.length){$('next').innerHTML='<span>다음 접속 예정 정보가 없습니다</span>';return}
+  const late=list.filter(x=>x.t<=now).sort((a,b)=>a.t-b.t),up=list.filter(x=>x.t>now).sort((a,b)=>a.t-b.t);
+  let h='';
+  if(up.length)h+=`<span>다음 접속 ${esc(up[0].n)}</span><b>${hms(up[0].t-now)}</b>`;else h+='<span>남은 접속 예정이 없습니다</span>';
+  if(late.length)h+=`<span class="late">${esc(late[0].n)} 지연 중 +${hms(now-late[0].t)}${late.length>1?`, 외 ${late.length-1}명 지연`:''}</span>`;
+  $('next').innerHTML=h;
+  const cd=$('mycd');if(cd&&meOn()){const a=M.dash.accounts.find(x=>x.name===ME),t=a?kst(a.next):null;if(t!=null){cd.textContent=t>now?hms(t-now):'+'+hms(now-t);cd.className=t>now?'':'warn';$('mycd2').textContent=t>now?'남음':'예정 지나 지연 중'}}
+}
+
+function nice(v){const p=10**Math.floor(Math.log10(v||1));for(const m of[1,2,2.5,5,10])if(m*p>=v)return m*p;return 10*p}
+function timeTicks(t0,t1,W,x,y0,bottom){
+  const hrs=(t1-t0)/HR,max=W<520?4:8,hs=[1,2,3,6,12,24].find(h=>hrs/h<=max)||24;let g='';
+  for(let t=Math.ceil((t0+H9)/(hs*HR))*hs*HR-H9;t<=t1;t+=hs*HR){const lab=new Date(t+H9).getUTCHours()===0?md(t):hm(t);g+=`<line x1="${x(t)}" x2="${x(t)}" y1="${y0}" y2="${bottom}" style="stroke:var(--rule)"/><text x="${x(t)}" y="${bottom+16}" text-anchor="middle">${lab}</text>`}
+  return g;
+}
+function drawChart(){
+  const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const ns=names().filter(n=>D.A[n]?.series.length);
+  if(!ns.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">아직 점수 기록이 없습니다</text>`;return}
+  let t0=Infinity,t1=-Infinity,ymax=0;
+  for(const n of ns)for(const [t,v] of D.A[n].series){t0=Math.min(t0,t);t1=Math.max(t1,t);ymax=Math.max(ymax,v)}
+  t0=Math.max(t0,t1-48*HR);if(t1-t0<HR)t0=t1-HR;if(ymax<=0)ymax=1;
+  const narrow=W<520,L=narrow?38:50,R=narrow?96:140,T=14,B=28;
+  const step=nice(ymax/4),top=Math.ceil(ymax*1.06/step)*step;
+  const x=t=>L+(t-t0)/(t1-t0)*(W-L-R),y=v=>T+(1-v/top)*(H-T-B);
+  let g=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--c0);stop-opacity:.3"/><stop offset="1" style="stop-color:var(--c0);stop-opacity:0"/></linearGradient></defs>`;
+  for(let v=0;v<=top+1e-9;v+=step)g+=`<line x1="${L}" x2="${W-R+8}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--rule)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${narrow&&v>=1000?(v/1000)+'k':fmt(v)}</text>`;
+  g+=timeTicks(t0,t1,W,x,H-B,H-B+5);
+  const ends=[];
+  [...ns].reverse().forEach(n=>{
+    const i=names().indexOf(n),p=D.A[n].series.filter(q=>q[0]>=t0);if(!p.length)return;
+    const d=p.map((q,j)=>(j?'L':'M')+x(q[0]).toFixed(1)+','+y(q[1]).toFixed(1)).join('');
+    if(i===0)g+=`<path d="${d}L${x(p[p.length-1][0]).toFixed(1)},${H-B}L${x(p[0][0]).toFixed(1)},${H-B}Z" fill="url(#ga)"/>`;
+    g+=`<path d="${d}" style="fill:none;stroke:${colorOf(n)};stroke-width:${i===0?3.5:2};stroke-linejoin:round;stroke-linecap:round"/>`;
+    const e=p[p.length-1];g+=`<circle cx="${x(e[0])}" cy="${y(e[1])}" r="${i===0?5:4}" style="fill:${colorOf(n)}"/>`;
+    ends.push({n,v:e[1],x:x(e[0]),y:y(e[1])});
+  });
+  ends.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<18)ends[i].y=ends[i-1].y+18;
+  const over=ends.length?ends[ends.length-1].y-(H-B-4):0;if(over>0)ends.forEach(e=>e.y-=over);
+  for(const e of ends)g+=`<text class="lab" x="${e.x+9}" y="${e.y+5}">${esc(narrow&&e.n.length>7?e.n.slice(0,7):e.n)} ${fmt(e.v)}</text>`;
+  s.innerHTML=g;
+}
+
+/* 성장 체질: 하루 점수 증가 속도(추세선) vs 광산 한도(생산 합계 x24) */
+function renderGrowth(){
+  const rs=M.dash.accounts.map(a=>{const d=D.A[a.name]||{},rate=d.rate,cap=d.rawH!=null?d.rawH*24:null,why=d.nWin?`관측 ${d.hrs.toFixed(1)}시간, 기록 ${d.nWin}건`:'기록 없음';
+    if(rate==null||cap==null||rate<=0)return {n:a.name,ok:false,why:rate!=null&&rate<=0?'24시간 점수 증가가 없음':'데이터 부족 (3시간, 3건 이상 필요)',basis:why,early:d.early};
+    const mine=Math.min(rate,cap);return {n:a.name,ok:true,rate,cap,mine,other:rate-mine,share:mine/rate,use:rate/cap,basis:why,early:d.early}});
+  const ok=rs.filter(r=>r.ok),mx=Math.max(1,...ok.map(r=>Math.max(r.rate,r.cap)));
+  $('growth').innerHTML=`<div class="hb">${rs.map(r=>{
+    if(!r.ok)return `<span>${sw(r.n)}${esc(r.n)}</span><span class="tr"></span><span class="v mute">${esc(r.why)}<span class="sm">${esc(r.basis)}</span></span>`;
+    const c=colorOf(r.n);
+    return `<span>${sw(r.n)}${esc(r.n)}</span><span class="tr"><i style="width:${(100*r.mine/mx).toFixed(1)}%;background:${c}" title="광산 생산으로 설명되는 몫 하루 ${fmt(r.mine)}점"></i><i class="hatch" style="width:${(100*r.other/mx).toFixed(1)}%;background-color:${c}" title="광산 생산 추정치 초과분 하루 ${fmt(r.other)}점"></i><u style="left:${Math.min(99.5,100*r.cap/mx).toFixed(1)}%" title="광산 한도 하루 ${fmt(r.cap)}점"></u></span><span class="v">광산 ${pct(r.share)}, 초과분 ${pct(1-r.share)}${r.early?'<span class="est">초기 추정</span>':''}<span class="sm">하루 ${fmt(r.rate)}점, ${r.use<1?'생산의 '+pct(r.use)+'만 점수로':'광산 한도 '+fmt(r.cap)+'점 초과'}, ${esc(r.basis)}</span></span>`}).join('')}</div>`;
+  $('growthsum').textContent=ok.length?`광산 몫 평균 ${pct(ok.reduce((s,r)=>s+r.share,0)/ok.length)}, 광산 생산 추정치 초과분이 가장 큰 계정 ${ok.slice().sort((a,b)=>a.share-b.share)[0].n}${ok.some(r=>r.early)?', 초기 추정':''}`:'데이터 부족';
+}
+
+function spark(p,c){
+  if(!p||p.length<2)return '';
+  const t0=p[0][0],t1=p[p.length-1][0],lo=Math.min(...p.map(q=>q[1])),hi=Math.max(...p.map(q=>q[1]));
+  const x=t=>(t-t0)/((t1-t0)||1)*200,y=v=>40-(v-lo)/((hi-lo)||1)*36;
+  const d=p.map((q,j)=>(j?'L':'M')+x(q[0]).toFixed(1)+','+y(q[1]).toFixed(1)).join('');
+  return `<svg class="spark" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L200,44L0,44Z" style="fill:${c};fill-opacity:.14"/><path d="${d}" style="fill:none;stroke:${c};stroke-width:2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function goalLine(a,d){
+  const t=M.mem?.[a.name];if(!t||t<=0)return '';
+  if(a.score!=null&&a.score>=t)return `<div class="goal">목표 ${fmt(t)}점 달성</div>`;
+  const r=d?.rate;if(r==null||r<=0||a.score==null)return `<div class="goal">목표 ${fmt(t)}점, 성장 속도를 계산할 기록이 부족합니다</div>`;
+  const days=(t-a.score)/r;if(days>3650)return `<div class="goal">목표 ${fmt(t)}점, 지금 속도로는 10년 넘게 걸립니다</div>`;
+  return `<div class="goal">목표 ${fmt(t)}점 <b>D-${Math.ceil(days)}</b> <span class="mute">(${md(Date.now()+days*DAY)} 예상, 하루 ${sign(r)}점 속도)</span></div>`;
+}
+/* 털릴 각: 마지막 접속 뒤 경과(12시간이면 1)와 함대 비중(50%면 1)을 6:4. 함대 점수가 비어 있으면 판단 보류 */
+function riskOf(a,d){
+  const lt=kst(a.last)??d.lastT;if(lt==null)return null;
+  const h=Math.max(0,(Date.now()-lt)/HR),acc=Math.min(1,h/12),pile=d.rawH!=null?d.rawH*h:null;
+  const fleet=ogMil(a.name);
+  if(fleet==null||!(a.score>0))return {hold:true,h,pile,why:fleet==null?'접속로그 함대 점수 기록 없음':'점수 없음'};
+  const fs=fleet/a.score,v=0.6*acc+0.4*Math.min(1,fs/0.5);
+  return {hold:false,v,h,pile,fs,lab:v>=0.65?'높음':v>=0.35?'보통':'낮음'};
+}
+function renderCards(ti){
+  if(!M.dash.accounts.length){$('cards').innerHTML='<p class="empty">대시보드에서 계정 정보를 읽지 못했습니다.</p>';$('trade').innerHTML=ti.line;return}
+  const tots=M.dash.accounts.map(a=>{const p=D.A[a.name]?.prod;return p?p[0]+p[1]+p[2]:(a.prod||0)}),pmax=Math.max(1,...tots);
+  const order=M.dash.accounts.map((a,i)=>[a,i]);if(meOn())order.sort((x,y)=>(y[0].name===ME)-(x[0].name===ME));
+  $('cards').innerHTML=order.map(([a,i])=>{
+    const c=COLORS[i]??'var(--mut)',d=D.A[a.name]||{},p=d.prod,lt=kst(a.last),nt=kst(a.next),late=isLate(a),stale=lt!=null&&Date.now()-lt>12*HR,tr=ti.per[a.name];
+    const day=p?p[0]+p[1]+p[2]:a.prod;
+    const seg=p?p.map((v,j)=>`<i style="width:${(100*v/pmax).toFixed(1)}%;background:${c};opacity:${[1,.62,.34][j]}" title="${RES[j]} ${fmt(v)}천"></i>`).join(''):`<i style="width:${(100*(a.prod||0)/pmax).toFixed(1)}%;background:${c}"></i>`;
+    const bal=tr?[tr.sur>=0?`남는 자원 ${RES[tr.sur]}`:'',tr.def>=0?`부족 ${RES[tr.def]}`:''].filter(Boolean).join(', ')||'생산 비율이 동맹 평균과 비슷':'생산 기록 부족';
+    const rk=riskOf(a,d);
+    const pileTxt=rk&&rk.pile!=null?`예상 누적 자원 약 ${fmt(rk.pile)}천`:'누적 자원 계산 불가';
+    const riskEl=!rk?`<span class="risk">털릴 각 데이터 부족</span>`:rk.hold?`<span class="risk" title="${esc(rk.why+', '+pileTxt)}">털릴 각 판단 보류</span>`:`<span class="risk${rk.v>=0.65?' hi':''}" title="${esc(`마지막 접속 ${span(rk.h*HR)} 전, ${pileTxt}, 군사 점수 비중 ${pct(rk.fs)}`)}">털릴 각 <span class="g"><i style="width:${Math.max(4,100*rk.v).toFixed(0)}%;background:${rk.v>=0.65?'var(--warn)':rk.v>=0.35?'var(--c2)':'var(--acc)'}"></i></span>${rk.lab}</span>`;
+    const riskRow=!rk?'':rk.hold?`<div class="row"><span>털릴 각</span><b>판단 보류, ${esc(rk.why)}</b></div><div class="row"><span></span><span>${esc(pileTxt)}</span></div>`:`<div class="row"><span>털릴 각 근거</span><b>군사 점수 비중 ${pct(rk.fs)}, ${esc(pileTxt)}</b></div>`;
+    const ak=a.alert?alertKind(a.alert):null,aRow=a.alert?(()=>{const hit=alertHit(a.name,a.alert);return `<div class="row"><span>${kindTag(ak)}${hit?esc(agoShort(hit.t))+' 기록':'기록 시각 모름'}</span></div><div class="sm" style="margin-top:-6px">원문 ${esc(a.alert)}</div>`})():'';
+    const pp=d.planets>0&&day!=null?day/d.planets:null;
+    return `<article class="card${meOn()&&a.name===ME?' me':''}">
+<div class="top"><span class="nm"><span class="sw" style="background:${c};width:16px;height:4px"></span>${esc(a.name)}</span>${riskEl}</div>
+<div class="tag">${meOn()&&a.name===ME?'내 계정, ':''}${esc(CLSNAME[a.cls]||a.cls)}${M.gal[a.name]?', '+esc(M.gal[a.name])+'은하':''}</div>
+<div class="score"><b>${fmt(a.score)||'0'}</b>${d.delta!=null?`<span class="up">${esc(sign(d.delta))} / 24시간</span>`:''}</div>
+${spark(d.series,c)}
+<div class="row"><span>순위</span><b>${a.rank!=null?fmt(a.rank)+'위':'없음'}</b></div>
+<div class="row"><span>하루 생산(천)</span><b>${fmt(day)||'0'}</b></div>
+<div class="stackbar">${seg}</div>
+<div class="row"><span>행성당 하루 생산</span><b>${pp!=null?fmt(pp)+'천 ('+fmt(d.planets)+'개)':'데이터 부족'}</b></div>
+<div class="row"><span>자원 균형</span><b>${esc(bal)}</b></div>
+<div class="row"><span>원정</span><b>${fmt(a.exp)||'0'}회${d.avg!=null?', 회당 '+fmt(d.avg)+'천':''}</b></div>
+<div class="row"><span>마지막 기록</span><b${stale?' class="warn"':''}>${lt!=null?esc(ago(lt)):'없음'}</b></div>
+<div class="row"><span>다음 접속</span><b${late?' class="warn"':''}>${nt!=null?esc(hm(nt)+', '+until(nt)):'없음'}</b></div>
+${riskRow}${aRow}${goalLine(a,d)}</article>`}).join('');
+  $('trade').innerHTML=ti.line;
+}
+
+const DICT={
+b:[['Metal Mine','메탈 광산'],['Crystal Mine','크리스탈 광산'],['Deuterium Synthesizer','듀테륨 합성기'],['Solar Plant','태양광 발전소'],['Fusion Reactor','핵융합로'],['Robotics Factory','로봇 공장'],['Nanite Factory','나노 공장'],['Shipyard','조선소'],['Research Lab','연구소'],['Metal Storage','메탈 저장고'],['Crystal Storage','크리스탈 저장고'],['Deuterium Tank','듀테륨 탱크'],['Terraformer','테라포머'],['Alliance Depot','동맹 창고'],['Space Dock','우주 정박소'],['Missile Silo','미사일 격납고']],
+r:[['Energy Technology','에너지'],['Laser Technology','레이저'],['Ion Technology','이온'],['Hyperspace Technology','초공간'],['Plasma Technology','플라즈마'],['Combustion Drive','연소 엔진'],['Impulse Drive','임펄스 엔진'],['Hyperspace Drive','초공간 엔진'],['Espionage Technology','첩보'],['Computer Technology','컴퓨터'],['Astrophysics','천체물리'],['Intergalactic Research Network','은하간 연구망'],['Graviton Technology','중력자'],['Weapons Technology','무기'],['Shielding Technology','보호막'],['Armour Technology','장갑']],
+s:[['Light Fighter','경전투기'],['Heavy Fighter','중전투기'],['Cruiser','순양함'],['Battleship','전함'],['Battlecruiser','전투순양함'],['Bomber','폭격기'],['Destroyer','구축함'],['Deathstar','죽음의 별'],['Reaper','리퍼'],['Pathfinder','패스파인더'],['Small Cargo','소형 화물선'],['Large Cargo','대형 화물선'],['Colony Ship','식민선'],['Recycler','수확선'],['Espionage Probe','정찰기'],['Solar Satellite','태양광 위성'],['Crawler','크롤러']],
+d:[['Rocket Launcher','로켓 발사대'],['Light Laser','경레이저'],['Heavy Laser','중레이저'],['Gauss Cannon','가우스포'],['Ion Cannon','이온포'],['Plasma Turret','플라즈마 포탑'],['Small Shield Dome','소형 보호막'],['Large Shield Dome','대형 보호막'],['Anti-Ballistic Missiles','요격 미사일'],['Interplanetary Missiles','행성간 미사일']]};
+/* 같은 항목을 한 줄로: 영어 이름(Technology 꼬리 무시, 영국식 철자)과 한글 이름(기술 꼬리 무시)을 같은 키로 */
+const nkEn=s=>String(s).toLowerCase().replace(/armor(?!u)/g,'armour').replace(/synthesiser/g,'synthesizer').replace(/[^a-z]/g,'').replace(/technology$/,'').replace(/s$/,'');
+const KOKEY={};for(const c in DICT)for(const [en,ko] of DICT[c])KOKEY[ko.replace(/\s/g,'')]=nkEn(en);
+const nk=s=>{const t=String(s??'').trim();if(/[가-힣]/.test(t)){const k=t.replace(/[^가-힣a-z0-9]/gi,'').replace(/기술$/,'');return KOKEY[k]??('ko:'+k)}return nkEn(t)};
+const IDX={};for(const c in DICT)IDX[c]=Object.fromEntries(DICT[c].map(([en,ko],i)=>[nk(en),[i,ko]]));
+const look=(c,n)=>IDX[c][nk(n)]||[999,n];
+/* 이름을 누르면 나오는 설명. DICT와 같은 순서 */
+const DESC_T={
+b:['메탈을 캐는 기본 광산. 거의 모든 건물과 함선에 가장 많이 들어가는 자원이다. 레벨이 오를수록 생산과 에너지 소모가 함께 늘고, 행성 위치 8번에 가까울수록 생산 보너스가 크다.',
+'크리스탈을 캐는 광산. 연구와 고급 함선에 많이 쓰인다. 행성 위치 1~3번에서 생산 보너스가 있다.',
+'듀테륨을 만든다. 함대 연료이자 고급 연구 재료다. 행성 온도가 낮을수록 생산이 많고, 같은 레벨의 메탈, 크리스탈 광산보다 에너지를 더 쓴다.',
+'자원 없이 에너지를 만든다. 광산을 올리면 에너지가 모자라기 쉬워서 함께 올려야 한다. 에너지가 부족하면 모든 광산 생산이 그 비율만큼 줄어든다.',
+'듀테륨을 태워 에너지를 만든다. 에너지 기술이 높을수록 더 많이 만든다. 대신 듀테륨 순생산이 줄어든다.',
+'건물 건설 시간을 줄인다. 조선소와 나노 공장의 선행 조건이다.',
+'레벨마다 건물, 함선, 방어시설을 만드는 시간을 절반으로 줄인다. 로봇 공장 10과 컴퓨터 기술 10이 필요하다.',
+'함선과 방어시설을 만드는 곳. 레벨이 높을수록 생산이 빨라지고 큰 함선이 열린다.',
+'연구를 하는 곳. 레벨이 높을수록 연구가 빨라지고 고급 연구가 열린다.',
+'메탈을 쌓아 둘 수 있는 한도를 늘린다. 한도가 차면 메탈 광산 생산이 멈춘다.',
+'크리스탈을 쌓아 둘 수 있는 한도를 늘린다. 한도가 차면 크리스탈 광산 생산이 멈춘다.',
+'듀테륨을 쌓아 둘 수 있는 한도를 늘린다. 한도가 차면 듀테륨 생산이 멈춘다.',
+'행성에서 쓸 수 있는 필드 수를 늘린다. 필드가 모자란 행성을 넓힐 때 쓴다.',
+'내 행성 궤도에서 대기 중인 동맹원 함대에 듀테륨을 보급한다. 연합 방어 때 쓰인다.',
+'방어 전투에서 부서진 내 함선 일부를 난파선으로 남겨 수리할 수 있게 한다.',
+'요격 미사일과 행성간 미사일을 보관한다. 레벨이 높을수록 더 많이 보관한다.'],
+r:['에너지를 다루는 기본 연구. 핵융합로 효율을 높이고, 많은 고급 연구와 건물의 선행 조건이다.',
+'레이저 무기 연구. 경레이저, 중레이저 같은 방어시설과 여러 연구의 선행 조건이다.',
+'이온 무기 연구. 이온포와 순양함의 선행 조건이다.',
+'초공간 엔진과 고급 연구의 선행 조건이다. 함선 화물칸 용량도 늘린다.',
+'메탈, 크리스탈, 듀테륨 생산을 늘린다(메탈 효과가 가장 크다). 플라즈마 포탑과 폭격기의 선행 조건이다.',
+'소형 화물선, 대형 화물선, 경전투기, 수확선, 정찰기처럼 연소 엔진을 쓰는 함선을 레벨마다 10%씩 빠르게 한다.',
+'중전투기, 순양함, 폭격기, 식민선처럼 임펄스 엔진을 쓰는 함선을 레벨마다 20%씩 빠르게 한다.',
+'전함, 전투순양함, 구축함, 죽음의 별처럼 큰 함선을 레벨마다 30%씩 빠르게 한다.',
+'정찰 보고에 나오는 정보량을 늘리고 상대가 나를 정찰하기 어렵게 한다. 들어오는 공격 함대 정보도 더 자세히 보인다.',
+'동시에 보낼 수 있는 함대 수(함대 슬롯)를 레벨마다 하나씩 늘린다.',
+'가질 수 있는 식민지 수와 원정 슬롯을 늘린다. 홀수 레벨마다 식민지가 하나 더 열린다.',
+'여러 행성의 연구소를 묶어 한 연구에 함께 쓰게 해서 연구 시간을 줄인다.',
+'죽음의 별을 만들 때 필요한 연구. 자원 대신 아주 큰 에너지가 필요하다.',
+'모든 함선과 방어시설의 공격력을 레벨마다 10% 올린다.',
+'모든 함선과 방어시설의 보호막을 레벨마다 10% 올린다.',
+'모든 함선과 방어시설의 구조(체력)를 레벨마다 10% 올린다.'],
+s:['싸고 빨리 만드는 기본 전투기. 혼자서는 약하지만 큰 함대에서 피해를 대신 받아 주는 역할을 한다.',
+'경전투기보다 튼튼하고 공격력이 높은 전투기.',
+'경전투기와 로켓 발사대를 상대로 연속 사격을 하는 함선. 초반 약탈과 방어 돌파에 많이 쓴다.',
+'공격력과 내구가 높은 주력 전투함.',
+'다른 전투함을 상대로 연속 사격을 하는 빠른 전투함. 화물칸이 있어 약탈에도 쓴다.',
+'방어시설 파괴에 특화된 함선. 방어가 두꺼운 행성을 칠 때 쓴다.',
+'전투순양함 상대로 강하고 내구가 매우 높은 대형 전투함.',
+'가장 크고 비싼 함선. 공격력과 내구가 압도적이고 달을 파괴할 수 있다.',
+'장군 클래스만 만들 수 있는 전투함. 전투가 끝나면 잔해 일부를 바로 거둬들인다.',
+'탐험가 클래스만 만들 수 있는 함선. 원정 성과가 좋고 원정 위치의 잔해를 거둘 수 있다. 다른 클래스도 원정에서 얻으면 쓸 수 있다.',
+'자원을 나르는 작고 빠른 운송선. 거래 수송, 원정, 약탈의 기본이다.',
+'화물칸이 큰 운송선. 많은 자원을 한 번에 옮길 때 쓴다.',
+'빈 자리에 새 식민지를 세운다. 쓰면 사라진다.',
+'전투 뒤 우주에 남은 잔해(메탈, 크리스탈)를 거둬들인다.',
+'다른 행성을 정찰해 자원, 함대, 방어, 건물 정보를 가져온다. 아주 빠르지만 쉽게 격추된다.',
+'행성 궤도에서 에너지를 만든다. 행성 온도가 높을수록 많이 만들지만 공격받으면 쉽게 부서진다.',
+'광산 생산을 늘리는 장치. 대신 에너지를 쓰고, 둘 수 있는 수는 광산 레벨 합에 비례한다. 콜렉터는 효과가 더 크다.'],
+d:['가장 싸고 빨리 만드는 방어시설. 많이 깔아서 적의 공격을 분산시킨다.',
+'로켓 발사대보다 강한 기본 레이저 방어.',
+'공격력과 내구가 높아진 레이저 방어.',
+'큰 탄을 쏘는 강한 방어. 중대형 함선 상대로 효과적이다.',
+'보호막이 두꺼운 방어시설. 다른 방어를 지키는 역할을 한다.',
+'가장 강한 방어 포탑. 큰 함선에도 큰 피해를 준다.',
+'행성 전체를 덮는 보호막. 행성당 하나만 지을 수 있다.',
+'소형 보호막보다 훨씬 강한 행성 보호막. 행성당 하나만 지을 수 있다.',
+'날아오는 행성간 미사일을 요격한다. 미사일 격납고에 보관한다.',
+'다른 행성의 방어시설을 부수는 미사일. 미사일 격납고에 보관한다.']};
+const CATN={b:'건물',r:'연구',s:'함선',d:'방어시설'};
+const DESC={};for(const c in DICT)DICT[c].forEach(([en,ko],i)=>{if(DESC_T[c][i])DESC[c+':'+nk(en)]={en,ko,c,t:DESC_T[c][i]}});
+function showInfo(c,key){const v=DESC[c+':'+key],dl=$('info');if(!v||!dl)return;$('info-h').textContent=v.ko;$('info-sub').textContent=v.en+', '+CATN[v.c];$('info-t').textContent=v.t;if(dl.showModal)dl.showModal();else dl.setAttribute('open','')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.nm');if(b){showInfo(b.dataset.c,b.dataset.k);return}const dl=$('info');if(dl&&e.target===dl)dl.close()});
+function items(str){const o={};for(const part of String(str??'').split(/,|\n/)){const m=part.trim().match(/^(.+?)[\s:=]+(\d[\d,]*)\s*(?:\([^)]*\))?$/);if(m){const k=m[1].trim(),n=+m[2].replace(/,/g,'');if(isFinite(n))o[k]=(o[k]||0)+n}}return o}
+function planets(str){return String(str??'').split(/\s+\/\s+|\n/).map(ch=>{const m=ch.trim().match(/^\[([^\]]+)\]\s*(.*)$/);return m?{coord:m[1],body:m[2]}:null}).filter(Boolean)}
+function detModel(){
+  const out={};
+  for(const r of M.det||[]){
+    const pl=planets(r.pl).map(p=>{const f=p.body.match(/(\d+)\s*\/\s*(\d+)/);return {coord:p.coord,used:f?+f[1]:null,max:f?+f[2]:null}});
+    const bld=planets(r.b).map(p=>({coord:p.coord,it:items(p.body)}));
+    const df={},dp=planets(r.d);for(const p of dp)for(const [k,v] of Object.entries(items(p.body)))df[k]=(df[k]||0)+v;
+    if(!dp.length)Object.assign(df,items(r.d));
+    const blank=x=>!String(x??'').trim();
+    out[r.acc]={t:r.t,pl,bld,res:blank(r.r)?null:items(r.r),ship:blank(r.s)?null:items(r.s),def:blank(r.d)?null:df,memo:r.memo};
+  }
+  return out;
+}
+function heat(title,cat,cols){
+  if(!cols.some(c=>c.vals))return `<h3>${esc(title)}</h3><p class="empty">아직 적힌 값이 없습니다.</p>`;
+  const nm=new Map();
+  DICT[cat].forEach(([en,ko],i)=>nm.set(nk(en),{i,ko}));
+  for(const c of cols)for(const k of Object.keys(c.vals||{})){const [i,ko]=look(cat,k),key=nk(k);if(!nm.has(key))nm.set(key,{i,ko})}
+  const rows=[...nm.entries()].sort((a,b)=>a[1].i-b[1].i||a[1].ko.localeCompare(b[1].ko));
+  const get=(c,key)=>{for(const [k,v] of Object.entries(c.vals||{}))if(nk(k)===key)return v;return null};
+  const head=`<thead><tr><th></th>${cols.map(c=>`<th>${sw(c.acc)}${esc(c.label)}${c.sub?`<span class="sm">${esc(c.sub)}</span>`:''}</th>`).join('')}</tr></thead>`;
+  const body=rows.map(([key,r])=>{const vs=cols.map(c=>get(c,key)),mx=Math.max(1,...vs.map(v=>v||0));
+    return `<tr><th scope="row">${DESC[cat+':'+key]?`<button type="button" class="nm" data-c="${cat}" data-k="${key}">${esc(r.ko)}</button>`:esc(r.ko)}</th>${cols.map((c,j)=>{const v=vs[j];if(!c.vals)return '<td class="no">미기록</td>';if(v==null)return '<td class="no">0</td>';return `<td style="background:color-mix(in srgb,${colorOf(c.acc)} ${Math.round(8+40*v/mx)}%,transparent)">${fmt(v)}</td>`}).join('')}</tr>`}).join('');
+  return `<h3>${esc(title)}</h3><div class="scroll"><table class="hm">${head}<tbody>${body}</tbody></table></div>`;
+}
+function renderDet(){
+  const dm=detModel(),acc=names(),have=acc.filter(n=>dm[n]);
+  if(!have.length){$('det').innerHTML='<p class="empty" style="grid-column:1/-1">아직 계정 현황을 적은 피클이 없습니다. 피클이 v2.0 규칙대로 계정 현황 탭을 채우면 건물, 연구, 함선, 방어가 여기에 표로 나타납니다.</p>';return}
+  const age=n=>{const t=srv(dm[n]?.t);return t!=null?ago(t):''};
+  const bcols=[];for(const n of acc){const d=dm[n];if(!d||!d.bld.length){bcols.push({acc:n,label:n,sub:'미기록',vals:null});continue}for(const p of d.bld){const f=d.pl.find(q=>q.coord===p.coord);bcols.push({acc:n,label:p.coord.replace(/^\d+:/,''),sub:f&&f.max?`${f.used}/${f.max}칸`:n,vals:p.it})}}
+  const acols=k=>acc.map(n=>({acc:n,label:n,sub:dm[n]&&dm[n][k]?age(n):'미기록',vals:dm[n]?dm[n][k]:null}));
+  const plRows=acc.filter(n=>dm[n]).flatMap(n=>dm[n].pl.filter(p=>p.max>0).map(p=>`<span>${sw(n)}${esc(p.coord)}</span><span class="tr"><i style="width:${Math.min(100,100*(p.used||0)/p.max).toFixed(1)}%;background:${colorOf(n)}"></i></span><span class="t">${fmt(p.used)}/${fmt(p.max)}</span>`)).join('');
+  const memo=acc.filter(n=>dm[n]&&dm[n].memo).map(n=>`<span class="sm">${sw(n)}${esc(n)}: ${esc(dm[n].memo)}</span>`).join('');
+  $('det').innerHTML=`<div>${plRows?`<h3>행성 필드 사용</h3><div class="pl">${plRows}</div>`:''}${heat('건물 (행성별 레벨)','b',bcols)}${memo?`<div style="margin-top:12px">${memo}</div>`:''}</div><div>${heat('연구 레벨','r',acols('res'))}</div><div>${heat('함선 (계정 전체 수량)','s',acols('ship'))}</div><div>${heat('방어 (모든 행성 합계)','d',acols('def'))}</div>`;
+}
+
+/* 동맹 공백: 네 계정 모두 기록이 없는 2시간 이상 구간 */
+function gaps(t0,now){
+  const all=D.all.filter(t=>t<=now).sort((a,b)=>a-b),before=all.filter(t=>t<t0).pop();
+  const ts=(before!=null?[before]:[]).concat(all.filter(t=>t>=t0)),out=[];
+  for(let i=1;i<ts.length;i++)if(ts[i]-ts[i-1]>=2*HR)out.push([Math.max(t0,ts[i-1]),ts[i]]);
+  if(ts.length&&now-ts[ts.length-1]>=2*HR)out.push([Math.max(t0,ts[ts.length-1]),now]);
+  return out.filter(g=>g[1]-g[0]>=2*HR||g[0]===t0);
+}
+function drawTimeline(){
+  const s=$('timeline'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const ns=names(),narrow=W<520,L=narrow?74:100,R=16,T=8,B=26,now=Date.now(),t0=now-24*HR,t1=now+2*HR;
+  const x=t=>L+(t-t0)/(t1-t0)*(W-L-R),rh=(H-T-B)/Math.max(1,ns.length);
+  const gp=gaps(t0,now);
+  let g=gp.map(([a,b])=>`<rect x="${x(a).toFixed(1)}" y="${T}" width="${Math.max(1,x(b)-x(a)).toFixed(1)}" height="${H-T-B}" style="fill:var(--gap)"/>`).join('');
+  g+=timeTicks(t0,t1,W,x,T,H-B);
+  g+=`<line x1="${x(now)}" x2="${x(now)}" y1="${T}" y2="${H-B}" style="stroke:var(--ink)" stroke-dasharray="3 3"/><text x="${x(now)}" y="${T+10}" text-anchor="middle" class="lab">지금</text>`;
+  ns.forEach((n,i)=>{
+    const cy=T+rh*i+rh/2,c=colorOf(n),a=M.dash.accounts[i],nt=kst(a.next);
+    g+=`<line x1="${L}" x2="${W-R}" y1="${cy}" y2="${cy}" style="stroke:var(--rule)"/><text x="${L-10}" y="${cy+4}" text-anchor="end" class="lab">${esc(narrow&&n.length>8?n.slice(0,8):n)}</text>`;
+    for(const t of (D.A[n]?.times||[]))if(t>=t0)g+=`<rect x="${(x(t)-1.5).toFixed(1)}" y="${cy-9}" width="3" height="18" rx="1.5" style="fill:${c}"/>`;
+    if(nt!=null&&nt>=t0&&nt<=t1){const lt=now>nt+LATE;g+=`<circle cx="${x(nt)}" cy="${cy}" r="6" style="fill:${lt?'var(--warn)':'none'};stroke:${lt?'var(--warn)':c};stroke-width:2"/>`}
+  });
+  s.innerHTML=g;
+  const real=gp.filter(v=>v[1]-v[0]>=2*HR),longest=real.reduce((m,v)=>!m||v[1]-v[0]>m[1]-m[0]?v:m,null);
+  $('gapnote').textContent=!D.all.length?'아직 접속 기록이 없어 동맹 공백을 계산할 수 없습니다.':longest?`최근 24시간 동맹 공백 ${real.length}구간, 최장 ${hm(longest[0])}부터 ${hm(longest[1])}까지 ${span(longest[1]-longest[0])}.`:'최근 24시간 동안 네 계정 모두 2시간 넘게 비운 구간은 없습니다.';
+}
+
+function renderWork(){
+  const rs=M.dash.accounts.map(a=>{const d=D.A[a.name]||{},p=d.pun||{n:0};return {n:a.name,n24:d.n24||0,rate:p.n>=3?p.on/p.n:null,pn:p.n||0,avg:p.n>=3?p.avg:null,per:(d.n24||0)>=2?d.perSess:null}});
+  const cell=(v,f)=>v==null?'<td class="no">데이터 부족</td>':`<td>${f(v)}</td>`;
+  $('work').innerHTML=`<table class="hm"><thead><tr><th style="text-align:left">계정</th><th>접속(24시간)</th><th>정시율</th><th>평균 지연</th><th>세션당 점수</th></tr></thead><tbody>${rs.map(r=>`<tr><th scope="row">${sw(r.n)}${esc(r.n)}</th><td>${fmt(r.n24)||0}회</td>${cell(r.rate,v=>`<span${v<0.8?' class="warn"':''}>${pct(v)}</span> <span class="mute">(${r.pn}회 중)</span>`)}${cell(r.avg,v=>Math.round(v/MIN)+'분')}${cell(r.per,v=>sign(v)+'점')}</tr>`).join('')}</tbody></table>`;
+  const ok=rs.filter(r=>r.rate!=null),best=ok.slice().sort((a,b)=>b.rate-a.rate||(b.per??-1e9)-(a.per??-1e9))[0],eff=rs.filter(r=>r.per!=null).sort((a,b)=>b.per-a.per)[0];
+  $('worksum').textContent=ok.length?`정시율 최고 ${best.n} ${pct(best.rate)}${eff?`, 세션 효율 최고 ${eff.n} ${sign(eff.per)}점`:''}`:'데이터 부족';
+}
+
+function drawMap(){
+  const s=$('map'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const L=W<520?74:96,R=14,T=6,B=24,rh=(H-T-B)/6,x=v=>L+(v-1)/498*(W-L-R);
+  const by={};for(const [n,gx] of Object.entries(M.gal||{}))if(gx)(by[gx]??=[]).push(n);
+  let g='';
+  for(const v of [1,100,200,300,400,499])g+=`<text x="${x(v)}" y="${H-6}" text-anchor="middle">${v}</text>`;
+  for(let gx=1;gx<=6;gx++){
+    const cy=T+rh*(gx-1)+rh/2,own=by[gx]||[];
+    g+=`<rect x="${L}" y="${cy-rh/2+3}" width="${W-L-R}" height="${rh-6}" rx="6" style="fill:${own.length?colorOf(own[0]):'var(--ink)'};fill-opacity:${own.length?.1:.03}"/>`;
+    g+=`<text x="${L-10}" y="${cy-2}" text-anchor="end" class="lab">${gx}은하</text><text x="${L-10}" y="${cy+13}" text-anchor="end">${esc(own.join(', ').slice(0,12)||'담당 없음')}</text>`;
+  }
+  for(const c of M.col||[]){
+    const m=String(c.coord).match(/(\d+):(\d+):(\d+)/);if(!m)continue;
+    const gx=+m[1],sy=+m[2];if(gx<1||gx>6||sy<1||sy>499)continue;
+    const cy=T+rh*(gx-1)+rh/2,r=Math.max(3,Math.min(9,((c.f||200)-180)/14)),drop=keepOf(c.keep)==='drop';
+    g+=`<circle cx="${x(sy).toFixed(1)}" cy="${cy}" r="${r.toFixed(1)}" style="fill:${drop?'none':colorOf(c.acc)};stroke:${drop?colorOf(c.acc):'var(--bg)'};stroke-width:${drop?2:1.5}"><title>${esc(c.coord+' '+c.acc+' '+fmt(c.f)+'칸'+(drop?' 포기':''))}</title></circle>`;
+  }
+  s.innerHTML=g;
+}
+
+const clsOf=c=>{const s=String(c.cls??'').trim();return /^(광산|collector)$/i.test(s)?'광산':/^(탐험|discoverer)$/i.test(s)?'탐험':''};
+const CLSNAME={광산:'광산',탐험:'탐험','':'미분류'};
+function renderFields(){
+  const floor={광산:160,탐험:160};for(const r of M.dash.colStat)if(r[5]!=null&&floor[r[0]]!=null)floor[r[0]]=r[5];
+  const col=M.col||[],fmax=Math.max(320,...col.map(c=>c.f||0));
+  const rows=[...col].sort((a,b)=>(b.f||0)-(a.f||0)).map(c=>{const k=clsOf(c),fl=k?floor[k]:null,lo=fl!=null&&(c.f??0)<fl,drop=keepOf(c.keep)==='drop';
+    return `<span${drop?' class="mute"':''}>${sw(c.acc)}${esc(c.coord)}${drop?' 포기':''}${k?'':' <span class="kind k-etc">미분류</span>'}</span><span class="tr"><i class="abs" style="width:${(100*(c.f||0)/fmax).toFixed(1)}%;background:${lo?'var(--warn)':colorOf(c.acc)};opacity:${drop?.35:1}"></i>${fl!=null?`<u style="left:${(100*fl/fmax).toFixed(1)}%"></u>`:''}</span><span class="v${lo?' warn':''}">${c.f!=null?fmt(c.f):'필드 없음'}</span>`}).join('');
+  $('fields').innerHTML=rows?`<div class="hb">${rows}</div>`:'<p class="empty">개척 기록이 없습니다.</p>';
+  /* 역할별 집계를 개척기록에서 직접: 광산 + 탐험 + 미분류 = 전체 */
+  const st=['광산','탐험',''].map(k=>{const g=col.filter(c=>clsOf(c)===k),fv=g.map(c=>c.f).filter(v=>v!=null&&v>0),pass=k?fv.filter(v=>v>=floor[k]).length:null;
+    return {k,n:g.length,avg:fv.length?fv.reduce((s,v)=>s+v,0)/fv.length:null,pass,nf:fv.length}});
+  const line=st.filter(x=>x.k||x.n).map(x=>x.k?`${CLSNAME[x.k]} ${x.n}곳${x.avg!=null?' 평균 '+fmt(x.avg)+'칸':''}${x.nf?', 하한 통과 '+pct(x.pass/x.nf):''}`:`미분류 ${x.n}건${x.avg!=null?' 평균 '+fmt(x.avg)+'칸':''}`).join(' / ');
+  const tot=st.reduce((s,x)=>s+x.n,0);
+  $('colstat').innerHTML=col.length?`${esc(line)}<br>합계 ${tot}건 (광산 ${st[0].n} + 탐험 ${st[1].n} + 미분류 ${st[2].n}), 전체 개척 기록 ${col.length}건${st[2].n?' <span class="warn">역할이 비어 있는 기록이 있습니다</span>':''}`:'';
+  /* 개척 타율과 최고 온도 */
+  const judged=col.filter(c=>keepOf(c.keep)),kept=judged.filter(c=>keepOf(c.keep)==='keep').length;
+  const per=names().map(n=>{const j=judged.filter(c=>c.acc===n);return j.length?`${n} ${j.filter(c=>keepOf(c.keep)==='keep').length}/${j.length}`:''}).filter(Boolean).join(', ');
+  const tc=col.filter(c=>c.temp!=null);
+  let h=`<h3>개척 타율과 최고 온도</h3>`;
+  h+=judged.length?`<p class="empty" style="color:var(--ink)">유지 ${kept} / 포기 ${judged.length-kept}, 타율 <b>${pct(kept/judged.length)}</b><span class="sm">${esc(per)}</span></p>`:'<p class="empty">유지, 포기 기록이 없습니다.</p>';
+  if(tc.length){
+    const ts=tc.map(c=>c.temp),lo=Math.min(...ts),hi=Math.max(...ts),a=Math.floor((lo-5)/10)*10,b=Math.ceil((hi+5)/10)*10,X=v=>(100*(v-a)/((b-a)||1)).toFixed(1);
+    const avg=ts.reduce((s,v)=>s+v,0)/ts.length;
+    h+=`<div class="tstrip" aria-label="식민지 최고 온도 분포">${tc.map(c=>`<i class="${keepOf(c.keep)==='drop'?'drop':''}" style="left:${X(c.temp)}%;background:${colorOf(c.acc)}" title="${esc(c.coord+' '+c.acc+' 최고 '+c.temp+'도')}"></i>`).join('')}</div><div class="row"><span>${a}도</span><span>평균 ${Math.round(avg)}도, 범위 ${lo}~${hi}도</span><span>${b}도</span></div><p class="note">온도가 낮을수록 듀테륨 생산이 늘고, 높을수록 태양광 위성 전력이 늘어납니다.</p>`;
+  }else h+='<p class="empty">최고 온도 기록이 없습니다.</p>';
+  $('colinfo').innerHTML=h;
+}
+
+function renderExp(){
+  const a=M.dash.accounts,kmax=Math.max(1,...a.map(r=>r.exp||0));
+  $('exp').innerHTML=`<div class="hb">${a.map(r=>{const d=D.A[r.name]||{};return `<span>${sw(r.name)}${esc(r.name)}</span><span class="tr"><i class="abs" style="width:${(100*(r.exp||0)/kmax).toFixed(1)}%;background:${colorOf(r.name)}"></i></span><span class="v">${fmt(r.exp)||0}회, 회당 ${d.avg!=null?fmt(d.avg)+'천':'기록 없음'}</span>`}).join('')}</div>`;
+  const teams=TEAMS.map(([cls,label])=>{const mem=a.filter(r=>r.cls===cls);const sum=mem.reduce((s,r)=>s+(D.A[r.name]?.vsum||0),0),vk=mem.reduce((s,r)=>s+(D.A[r.name]?.vk||0),0);return {label,mem,sum,avg:vk>0?sum/vk:null}});
+  const tmax=Math.max(1,...teams.map(t=>t.sum));
+  const win=!(teams[0].sum+teams[1].sum)?'아직 기록 없음':teams[0].sum===teams[1].sum?'동률':(teams[0].sum>teams[1].sum?teams[0].label:teams[1].label)+' 앞섬';
+  $('team').innerHTML=`<h3>원정 수익 대결, ${esc(win)}</h3><div class="hb">${teams.map(t=>`<span>${esc(t.label)}<span class="sm">${t.mem.map(r=>esc(r.name)).join(', ')||'계정 없음'}</span></span><span class="tr">${t.mem.map(r=>`<i style="width:${(100*(D.A[r.name]?.vsum||0)/tmax).toFixed(1)}%;background:${colorOf(r.name)}" title="${esc(r.name)} ${fmt(D.A[r.name]?.vsum||0)}천"></i>`).join('')}</span><span class="v">${fmt(t.sum)||0}천${t.avg!=null?`<span class="sm">회당 ${fmt(t.avg)}천</span>`:''}</span>`).join('')}</div><p class="note">접속로그 M열(원정 획득 자원, 메탈 환산 천)의 누적입니다. 값을 적지 않은 원정은 회당 평균에서 뺍니다.</p>`;
+  const tot=M.dash.exp.find(r=>r[0]==='전체')||['',0,0,'',null],n=tot[1]||0,bh=tot[2]||0,ex=n*0.0033,mx=Math.max(1,bh,ex);
+  $('bh').innerHTML=`<div style="flex:1"><h3>블랙홀</h3><div class="hb"><span>실제</span><span class="tr"><i class="abs" style="width:${(100*bh/mx).toFixed(1)}%;background:var(--warn)"></i></span><span class="v">${fmt(bh)||0}건</span><span>기대</span><span class="tr"><i class="abs" style="width:${(100*ex/mx).toFixed(1)}%;background:var(--mut)"></i></span><span class="v">${ex.toFixed(2)}건</span></div><span class="sm" style="margin-top:6px">원정 ${fmt(n)||0}회에 참고 확률 0.33%를 곱한 값이 기대 건수입니다.</span></div>`;
+}
+
+const idTime=id=>{const m=String(id).match(/(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/);return m?srv(`${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}`):null};
+function tradeTimes(){
+  return (M.trade||[]).map(t=>{const a=srv(t.agreed)??idTime(t.id),e=a!=null?a+T24:srv(t.due);return {...t,a,e,fin:/완료/.test(t.state),cancel:/취소/.test(t.state)}});
+}
+function renderOps(){
+  const now=Date.now();
+  const al=D.alerts.map(r=>`<li><span class="t">${esc(when(r.t))} 기록</span>${sw(r.acc)}<b>${esc(r.acc)}</b> ${r.al?kindTag(alertKind(r.al))+'원문 '+esc(r.al):''}${r.rq?' <span class="kind k-etc">요청</span>'+esc(r.rq):''}</li>`).join('');
+  const mail=M.dash.accounts.filter(a=>M.sum[a.name]).map(a=>`<li>${sw(a.name)}<b>${esc(a.name)}</b><span class="sm">${esc(M.sum[a.name])}</span></li>`).join('');
+  $('alerts').innerHTML=`<h3>최근 12시간</h3>${al?`<ul class="list">${al}</ul>`:'<p class="empty">경보와 요청이 없습니다.</p>'}<h3 style="margin-top:18px">우편함</h3>${mail?`<ul class="list">${mail}</ul>`:'<p class="empty">모든 우편함이 비어 있습니다.</p>'}`;
+  const tt=tradeTimes().filter(t=>!t.cancel),open=tt.filter(t=>!t.fin),recent=tt.filter(t=>t.fin&&t.e!=null&&t.e>now),older=tt.length-open.length-recent.length;
+  const bar=t=>{
+    if(t.e==null)return `<li><b>${esc(t.who)}</b> <span class="t">${esc(t.qty)}</span><span class="sm">합의 시각이 없어 24시간 계산 불가, ${esc(t.state||'상태 없음')}</span></li>`;
+    const left=t.e-now,f=Math.max(0,Math.min(1,left/T24)),red=!t.fin&&left<6*HR;
+    const lab=t.fin?`이행 완료, 24시간 기한 ${md(t.e)} ${hm(t.e)}`:left<=0?'24시간 지남, 바로 확인 필요':`남은 시간 ${span(left)}`;
+    return `<li><div class="tdue"><span><b>${esc(t.who)}</b> <span class="t">${esc(t.qty)}</span></span><span class="${red?'warn':'mute'}">${esc(lab)}</span><span class="tr"><i style="width:${(100*f).toFixed(1)}%;background:${t.fin?'var(--mut)':red?'var(--warn)':'var(--acc)'};opacity:${t.fin?.5:1}"></i></span></div>${!t.fin&&t.done?`<span class="sm">${esc(t.done.length>120?t.done.slice(0,120)+'...':t.done)}</span>`:''}</li>`;
+  };
+  const tg=(M.tgt||[]).filter(t=>!/완료|취소|만료/.test(t.state)).map(t=>`<li><b>${esc(t.coord)}</b> ${esc(t.by)}<span class="sm">등록 ${esc(t.reg)}, 도착 ${esc(t.eta)}, 만료 ${esc(t.exp)}</span></li>`).join('');
+  $('deals').innerHTML=`<h3>정상 거래, 24시간 기한</h3><p class="note" style="margin:0 0 6px">막대는 합의 시각부터 24시간 기한까지 남은 시간입니다. 6시간 안 남은 진행 중 거래는 빨간색입니다. JDH 거래는 서버 시세 확인 전까지 보류입니다(2026-12-02 소유자 결정).</p>${open.length?`<ul class="list">${open.map(bar).join('')}</ul>`:'<p class="empty">진행 중인 거래가 없습니다.</p>'}${recent.length?`<ul class="list">${recent.map(bar).join('')}</ul>`:''}<p class="note">기한이 지난 완료 거래 ${older}건, 비율은 메탈 3 : 크리스탈 2 : 듀테륨 1</p><h3 style="margin-top:18px">표적 예약과 ACS</h3>${tg?`<ul class="list">${tg}</ul>`:''}<p class="note">유효 예약 ${esc(M.dash.open.tgt||'0')}건, 진행 중 ACS ${fmt(M.dash.open.acs??0)||0}건, 중복 기록 ${fmt(M.dash.open.dup??0)||0}건</p>`;
+}
+
+/* 최근 활동: 계정 칩과 경보, 개척, 거래 토글 */
+const FF={acc:new Set(),cat:new Set()};
+const CATS=[['al','경보'],['col','개척'],['tr','거래']];
+const COLRE=/식민|개척|colony|colship|필드|\d+\s*f\b/i,TRRE=/거래|trade/i;
+function feedItems(){
+  const it=[];
+  for(const r of D.rows){if(!(r.memo||r.al||r.rq))continue;const cats=[];if(r.al||r.rq)cats.push('al');if(COLRE.test(r.memo))cats.push('col');if(TRRE.test(r.memo))cats.push('tr');
+    it.push({t:r.t,accs:[r.acc],cats,html:`${r.al?kindTag(alertKind(r.al))+'<span class="mute">'+esc(r.al)+'</span> ':''}${r.rq?'<span class="kind k-etc">요청</span>'+esc(r.rq)+' ':''}${esc(r.memo)}`})}
+  for(const c of M.col||[]){const t=srv(c.t);if(t==null)continue;const k=keepOf(c.keep);it.push({t,accs:[c.acc],cats:['col'],html:`개척 ${esc(c.coord)} ${c.f!=null?fmt(c.f)+'칸':''}${c.temp!=null?', 최고 '+esc(c.temp)+'도':''}${k?', '+(k==='keep'?'유지':'포기'):''}`})}
+  for(const t of tradeTimes()){if(t.a==null)continue;const accs=String(t.who).split(/↔|<->|,|\//).map(s=>s.trim()).filter(Boolean);it.push({t:t.a,accs:accs.length?accs:[''],cats:['tr'],html:`거래 합의 ${esc(t.who)} ${esc(t.qty)}, ${esc(t.state||'상태 없음')}`})}
+  return it.sort((a,b)=>b.t-a.t);
+}
+function renderFeed(){
+  const all=feedItems();
+  const btn=(kind,key,label,extra='')=>`<button type="button" data-k="${kind}" data-v="${esc(key)}" aria-pressed="${kind==='all'?String(!FF.acc.size&&!FF.cat.size):String(FF[kind].has(key))}">${extra}${esc(label)}</button>`;
+  $('filters').innerHTML=`${btn('all','','전체')}<span class="gapx"></span><span class="lb">계정</span>${names().map(n=>btn('acc',n,n,sw(n))).join('')}<span class="gapx"></span><span class="lb">모아보기</span>${CATS.map(([k,l])=>btn('cat',k,l+' '+all.filter(x=>x.cats.includes(k)).length)).join('')}`;
+  const shown=all.filter(x=>(!FF.acc.size||x.accs.some(a=>FF.acc.has(a)))&&(!FF.cat.size||x.cats.some(c=>FF.cat.has(c)))).slice(0,15);
+  const tag=c=>`<span class="cat${c==='al'?' al':''}">${CATS.find(x=>x[0]===c)[1]}</span>`;
+  $('feed').innerHTML=shown.length?shown.map(x=>`<li><span class="t">${esc(when(x.t))}</span>${x.cats.map(tag).join('')}${sw(x.accs[0])}<b>${esc(x.accs.join(', '))}</b> ${x.html}</li>`).join(''):`<li class="empty">${all.length?'이 조건에 맞는 활동이 없습니다.':'아직 기록이 없습니다.'}</li>`;
+}
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
+  if(k==='all'){FF.acc.clear();FF.cat.clear()}else{const s=FF[k];s.has(v)?s.delete(v):s.add(v)}safe(renderFeed)});
+
+$('me').addEventListener('change',e=>{ME=e.target.value;try{localStorage.setItem('jdh-me',ME)}catch(err){}render()});
+function setStatus(){
+  const dot=$('dot'),st=$('status'),allow=$('allow'),codes=Object.values(ERR).map(e=>e&&e.code),has=c=>codes.includes(c);
+  const stamps=Object.values(STAMP),t=stamps.length?Math.max(...stamps):0;
+  dot.className='dot';allow.hidden=true;$('refresh').hidden=mode==='snap';
+  if(mode==='snap'){st.textContent=`실시간 연결을 할 수 없어 ${SNAP.asOf} 기준 스냅샷을 보여 줍니다`;return}
+  if(mode==='wait'){st.textContent='연결 확인 중';return}
+  if(mode==='pub'){
+    if(!Object.keys(LIVE).length){st.textContent=codes.length?`공개 시트를 읽지 못해 ${SNAP.asOf} 기준 스냅샷을 보여 줍니다. 1분 뒤 다시 시도합니다`:'공개 시트 읽는 중';if(codes.length)dot.classList.add('bad');return}
+    if(codes.length){st.textContent=`일부를 읽지 못해 ${hm(t)} 데이터를 유지 중입니다`;return}
+    dot.classList.add('on');st.textContent=`실시간, ${hm(t)} 갱신. 1분마다 다시 읽고, 원본 시트 반영은 몇 분 늦을 수 있음`;return}
+  if(has('server_not_connected')){dot.classList.add('bad');st.textContent='Google Sheets 커넥터가 없습니다. claude.ai 설정의 커넥터에서 추가하면 실시간으로 바뀝니다. 지금은 스냅샷입니다';return}
+  if(has('needs_reauth')){dot.classList.add('bad');st.textContent='Google Sheets 연결이 만료됐습니다. claude.ai 설정의 커넥터에서 다시 연결하세요. 지금은 스냅샷입니다';return}
+  if(has('approval_required')||has('not_in_manifest')){dot.classList.add('bad');allow.hidden=false;st.textContent='이 화면이 시트를 읽도록 허용해야 합니다';return}
+  if(has('selection_required')){dot.classList.add('bad');st.textContent='Google Sheets 커넥터가 여러 개라 하나를 골라야 합니다';return}
+  if(has('blocked_by_policy')){dot.classList.add('bad');st.textContent='조직 정책으로 시트를 읽을 수 없습니다. 지금은 스냅샷입니다';return}
+  if(!Object.keys(LIVE).length){st.textContent=codes.length?'시트를 읽지 못했습니다. 잠시 뒤 자동으로 다시 시도합니다':'시트 읽는 중';return}
+  if(codes.length){st.textContent=`연결이 잠시 끊겨 ${hm(t)} 데이터를 유지 중입니다`;return}
+  dot.classList.add('on');st.textContent=`실시간, ${hm(t)} 갱신, 1분마다 다시 읽음`;
+}
+function safe(f){try{f()}catch(e){console.error(e)}}
+function drawAll(){safe(drawChart);safe(drawTimeline);safe(drawMap);safe(drawProd)}
+/* 자원 생산 추이: 접속로그 F~H(계정별 시간당, 천) */
+let PU='h';
+const RESN=[['m','메탈'],['c','크리스탈'],['d','듀테륨']];
+function prodBy(){const by={};for(const r of D.rows){if(r.m==null&&r.c==null&&r.d==null)continue;(by[r.acc]??=[]).push(r)}return by}
+const atT=(arr,t,k)=>{let v=null;for(const r of arr){if(r.t>t)break;if(r[k]!=null&&r[k]>=0)v=r}return v};
+function drawProd(){
+  const by=prodBy(),ns=names().filter(n=>by[n]?.length),mul=PU==='d'?24:1,unit=PU==='d'?'천, 하루당':'천, 시간당';
+  let t1=-Infinity;for(const n of ns)for(const r of by[n])t1=Math.max(t1,r.t);
+  const t0=Math.max(Math.min(...ns.flatMap(n=>by[n].map(r=>r.t))),t1-48*HR);
+  for(const [k,label] of RESN){
+    $('p'+k+'h').textContent=`${label} (${unit})`;
+    const s=$('p'+k),W=s.clientWidth,H=s.clientHeight;if(!W||!H)continue;
+    const ser=ns.map(n=>({n,p:by[n].filter(r=>r[k]!=null&&r[k]>=0&&r.t>=t0).map(r=>[r.t,r[k]*mul])})).filter(o=>o.p.length);
+    if(!ser.length||!isFinite(t1)){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">아직 생산 기록이 없습니다</text>`;s.__sc=null;continue}
+    const tt0=t1-t0<HR?t1-HR:t0;
+    let ymax=0;for(const o of ser)for(const q of o.p)ymax=Math.max(ymax,q[1]);if(ymax<=0)ymax=1;
+    const narrow=W<420,L=narrow?40:48,Rp=narrow?80:112,T=10,B=26;
+    const step=nice(ymax/3),top=Math.ceil(ymax*1.08/step)*step;
+    const x=t=>L+(t-tt0)/(t1-tt0)*(W-L-Rp),y=v=>T+(1-v/top)*(H-T-B);
+    let g='';
+    for(let v=0;v<=top+1e-9;v+=step)g+=`<line x1="${L}" x2="${W-Rp+6}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--rule)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v>=10000?fmt(v/1000)+'k':(v%1?v.toFixed(1):fmt(v))}</text>`;
+    g+=timeTicks(tt0,t1,W,x,H-B,H-B+5);
+    const ends=[];
+    for(const o of ser){
+      const me=ME&&o.n===ME,d=o.p.map((q,j)=>(j?'L':'M')+x(q[0]).toFixed(1)+','+y(q[1]).toFixed(1)).join('');
+      g+=`<path d="${d}" style="fill:none;stroke:${colorOf(o.n)};stroke-width:${me?3:2};stroke-linejoin:round;stroke-linecap:round"/>`;
+      const e=o.p[o.p.length-1];g+=`<circle cx="${x(e[0])}" cy="${y(e[1])}" r="4" style="fill:${colorOf(o.n)};stroke:var(--bg);stroke-width:2"/>`;
+      ends.push({n:o.n,v:e[1],x:x(e[0]),y:y(e[1])});
+    }
+    ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<16)ends[i].y=ends[i-1].y+16;
+    const over=ends.length?ends[ends.length-1].y-(H-B-4):0;if(over>0)ends.forEach(e=>e.y-=over);
+    for(const e of ends)g+=`<text class="lab" x="${e.x+8}" y="${e.y+5}" style="font-size:13px">${esc(e.n)}${narrow?'':' '+(e.v>=100?fmt(e.v):e.v.toFixed(1))}</text>`;
+    g+=`<line class="xh" x1="0" x2="0" y1="${T}" y2="${H-B}" style="stroke:var(--mut);stroke-width:1;stroke-dasharray:3 3" visibility="hidden"/><rect x="${L}" y="0" width="${Math.max(0,W-L-Rp+6)}" height="${H}" style="fill:transparent"/>`;
+    s.innerHTML=g;s.__sc={tt0,t1,L,Rp,W};
+  }
+  /* 요약과 표 */
+  const last=n=>[...by[n]].reverse().find(r=>r.m!=null&&r.c!=null&&r.d!=null);
+  const rows=ns.map(n=>({n,r:last(n)})).filter(o=>o.r);
+  const sum=k=>rows.reduce((a,o)=>a+o.r[k],0);
+  $('prodsum').textContent=rows.length?`동맹 하루 메탈 ${fmt(sum('m')*24)}천, 크리스탈 ${fmt(sum('c')*24)}천, 듀테륨 ${fmt(sum('d')*24)}천 (계정별 최근 기록 기준)`:'데이터 부족';
+  const f1=v=>v==null?'':(Math.round(v*10)/10).toLocaleString('ko-KR');
+  $('ptable').innerHTML=rows.length?`<table class="hm"><thead><tr><th style="text-align:left">계정</th><th>기록 시각</th><th>메탈/시</th><th>크리스탈/시</th><th>듀테륨/시</th><th>메탈/일</th><th>크리스탈/일</th><th>듀테륨/일</th></tr></thead><tbody>${rows.map(o=>`<tr><th scope="row">${sw(o.n)}${esc(o.n)}</th><td>${md(o.r.t)} ${hm(o.r.t)}</td><td>${f1(o.r.m)}</td><td>${f1(o.r.c)}</td><td>${f1(o.r.d)}</td><td>${fmt(o.r.m*24)}</td><td>${fmt(o.r.c*24)}</td><td>${fmt(o.r.d*24)}</td></tr>`).join('')}<tr><th scope="row">동맹 합계</th><td></td><td>${f1(sum('m'))}</td><td>${f1(sum('c'))}</td><td>${f1(sum('d'))}</td><td>${fmt(sum('m')*24)}</td><td>${fmt(sum('c')*24)}</td><td>${fmt(sum('d')*24)}</td></tr></tbody></table><p class="note">단위는 천입니다. 시각은 한국시각입니다.</p>`:'<p class="empty">아직 생산 기록이 없습니다.</p>';
+}
+function prodHover(ev){
+  const s=ev.currentTarget,sc=s.__sc,tip=$('ptip');if(!sc){prodOut();return}
+  const rc=s.getBoundingClientRect(),px=ev.clientX-rc.left;
+  if(px<sc.L||px>sc.W-sc.Rp+6){prodOut();return}
+  const t=sc.tt0+(px-sc.L)/(sc.W-sc.L-sc.Rp)*(sc.t1-sc.tt0);
+  for(const k of ['m','c','d']){const o=$('p'+k),c=o.__sc,l=o.querySelector('.xh');if(!c||!l)continue;const xx=c.L+(t-c.tt0)/(c.t1-c.tt0)*(c.W-c.L-c.Rp);l.setAttribute('x1',xx);l.setAttribute('x2',xx);l.setAttribute('visibility','visible')}
+  const by=prodBy(),mul=PU==='d'?24:1,f=v=>v==null?'':(v*mul>=100?fmt(v*mul):(Math.round(v*mul*10)/10).toLocaleString('ko-KR'));
+  const rs=names().filter(n=>by[n]?.length).map(n=>({n,r:atT(by[n],t,'m')})).filter(o=>o.r);
+  tip.innerHTML=`<b>${md(t)} ${hm(t)}</b> <span class="mute">${PU==='d'?'천, 하루당':'천, 시간당'}</span><table><tr><td></td><td class="mute">메탈</td><td class="mute">크리</td><td class="mute">듀테</td></tr>${rs.map(o=>`<tr><td>${sw(o.n)}${esc(o.n)}</td><td>${f(o.r.m)}</td><td>${f(o.r.c)}</td><td>${f(o.r.d)}</td></tr>`).join('')}</table><span class="mute">각 계정의 그 시각 직전 기록</span>`;
+  tip.hidden=false;
+  const wrap=tip.parentElement.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+  let lx=ev.clientX-wrap.left+14;if(lx+tw>wrap.width)lx=ev.clientX-wrap.left-tw-14;if(lx<0)lx=Math.max(0,Math.min(wrap.width-tw,ev.clientX-wrap.left-tw/2));
+  let ly=ev.clientY-wrap.top-th-12;if(ly<0)ly=ev.clientY-wrap.top+16;
+  tip.style.left=lx+'px';tip.style.top=ly+'px';
+}
+function prodOut(){$('ptip').hidden=true;for(const k of ['m','c','d']){const l=$('p'+k).querySelector('.xh');if(l)l.setAttribute('visibility','hidden')}}
+for(const k of ['m','c','d']){const s=$('p'+k);s.addEventListener('pointermove',prodHover);s.addEventListener('pointerdown',prodHover);s.addEventListener('pointerleave',prodOut)}
+$('produnit').addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(!b)return;PU=b.dataset.u;for(const x of $('produnit').querySelectorAll('button[data-u]'))x.setAttribute('aria-pressed',String(x===b));prodOut();safe(drawProd)});
+
+function render(){
+  try{D=derive()}catch(e){console.error(e)}
+  try{renderNav();renderAccts();renderRoster()}catch(e){console.error(e)}
+  let ti={per:{},line:''};try{ti=tradeInfo()}catch(e){console.error(e)}
+  safe(renderBanner);safe(renderHead);safe(renderMine);safe(renderGrowth);safe(()=>renderCards(ti));safe(renderDet);safe(renderMines);safe(renderWork);safe(renderFields);safe(renderExp);safe(renderOps);safe(renderFeed);safe(renderTiles);drawAll();safe(tick);setStatus();
+}
+
+/* 데이터 경로 1: claude.ai 아티팩트에서 보는 사람 본인의 Google Sheets 연결 */
+const DENY=['needs_reauth','server_not_connected','blocked_by_policy','approval_required','not_in_manifest','selection_required'];
+function onEv(k,ev){
+  if(ev.type==='data'){
+    const p=ev.result?.payload,v=Array.isArray(p?.values)?p.values:Array.isArray(p?.content?.values)?p.content.values:[];
+    try{M[k]=PARSE[k](v);LIVE[k]=true;STAMP[k]=ev.result?.cache?.storedAt||Date.now();delete ERR[k]}catch(e){ERR[k]={code:'tool_error',message:String(e)}}
+  }else{
+    ERR[k]=ev.error||{code:'upstream_error'};
+    if(DENY.includes(ERR[k].code)){M[k]=clone(SNAP[k]);delete LIVE[k];delete STAMP[k]}
+  }
+  render();
+}
+function watchAll(){
+  unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];
+  for(const [k,range] of Object.entries(RANGES))unsubs.push(mcp.watchTool(SRV,TOOL,{spreadsheetId:MAIN,range},ev=>onEv(k,ev),{refetchInterval:60000,cache:{staleTime:30000,gcTime:600000}}));
+}
+
+/* 데이터 경로 2: 공개 페이지에서 읽기 전용 공개 시트(gviz) */
+let gvN=0;
+function gviz(range){return new Promise((res,rej)=>{
+  const cb='__gv'+(++gvN)+'_'+Date.now(),s=document.createElement('script');
+  const done=()=>{clearTimeout(to);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove()};
+  const to=setTimeout(()=>{done();rej(new Error('timeout'))},20000);
+  window[cb]=r=>{done();if(!r||r.status==='error'){rej(new Error('gviz'));return}
+    res(((r.table&&r.table.rows)||[]).map(x=>(x.c||[]).map(c=>c==null?'':c.f!=null?String(c.f):c.v==null?'':String(c.v))))};
+  s.onerror=()=>{done();rej(new Error('load'))};
+  s.src=`https://docs.google.com/spreadsheets/d/${PUB}/gviz/tq?tqx=out:json;responseHandler:${cb}&sheet=${encodeURIComponent('공개')}&range=${range}&headers=0&_=${Date.now()}`;
+  document.head.appendChild(s);
+})}
+async function pullPub(){
+  await Promise.all(Object.entries(PUBR).map(async([k,[range,head]])=>{
+    try{let v=await gviz(range);if(head)v=v.slice(1);v=v.filter(r=>r.some(x=>x!==''));M[k]=PARSE[k](v);LIVE[k]=true;STAMP[k]=Date.now();delete ERR[k]}
+    catch(e){ERR[k]={code:'pub_error'}}
+  }));
+  render();
+}
+function startPub(){mode='pub';setStatus();pullPub();clearInterval(pubTimer);pubTimer=setInterval(pullPub,60000)}
+
+/* 라이트, 다크 */
+function setMode(m){document.documentElement.dataset.mode=m;$('mode').textContent=m==='light'?'다크 모드':'라이트 모드';$('mode').setAttribute('aria-label',m==='light'?'다크 모드로 바꾸기':'라이트 모드로 바꾸기');try{localStorage.setItem('jdh-mode',m)}catch(e){}drawAll()}
+let saved=null;try{saved=localStorage.getItem('jdh-mode')}catch(e){}
+setMode(saved==='light'||saved==='dark'?saved:'dark');
+$('mode').addEventListener('click',()=>setMode(document.documentElement.dataset.mode==='light'?'dark':'light'));
+/* 접고 펼친 상태 기억 */
+for(const d of document.querySelectorAll('details.fold')){
+  try{const v=localStorage.getItem('jdh-'+d.id);if(v==='0')d.open=false;if(v==='1')d.open=true}catch(e){}
+  d.addEventListener('toggle',()=>{try{localStorage.setItem('jdh-'+d.id,d.open?'1':'0')}catch(e){}});
+}
+
+$('refresh').addEventListener('click',()=>{$('status').textContent='다시 읽는 중';if(mode==='pub'){pullPub();return}if(!mcp){render();return}mcp.invalidate(SRV,TOOL).catch(()=>watchAll())});
+$('allow').addEventListener('click',async()=>{
+  if(!mcp)return;$('allow').disabled=true;
+  try{const r=await mcp.callTool(SRV,TOOL,{spreadsheetId:MAIN,range:RANGES.dash});for(const k in ERR)delete ERR[k];onEv('dash',{type:'data',result:r});watchAll()}
+  catch(e){ERR.dash=e;render()}
+  finally{$('allow').disabled=false}
+});
+
+/* 메뉴와 화면 전환 (주소 #개요 등) */
+const VIEWS=[['개요','개요'],['함장','함장'],['점수','점수 추이'],['자원','자원'],['함대','함대와 기지'],['은하','은하'],['원정','원정'],['협의','협의'],['경보','경보와 우편함'],['접속','접속 기록'],['활동','최근 활동']];
+let VIEW='개요';
+function navHtml(){const n=D.alerts?.length||0,t=+(M.dash?.open?.trade||0);return VIEWS.map(([k,l])=>`<a href="#${k}" data-v="${k}"${k===VIEW?' aria-current="page"':''}>${esc(l)}${k==='경보'&&n?`<span class="n" aria-label="경보 ${n}건">${n}</span>`:''}${k==='협의'&&t?`<span class="n o" aria-label="진행 중 거래 ${t}건">${t}</span>`:''}</a>`).join('')}
+function renderNav(){const h=navHtml();$('side').innerHTML=h;$('tabs').innerHTML=h;const cur=$('tabs').querySelector('[aria-current]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'nearest'})}
+function route(scroll){
+  let k='개요';try{k=decodeURIComponent(location.hash.slice(1))||'개요'}catch(e){}
+  if(!VIEWS.some(v=>v[0]===k))k='개요';VIEW=k;
+  for(const [v] of VIEWS){const el=$('v-'+v);if(el)el.hidden=v!==k}
+  renderNav();if(scroll){if(k!=='개요'&&matchMedia('(max-width:760px)').matches){const el=$('v-'+k);window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-$('sticky').offsetHeight-8))}else window.scrollTo(0,0)}
+  requestAnimationFrame(()=>drawAll());
+}
+window.addEventListener('hashchange',()=>route(true));
+helpify();
+/* 오른쪽 계정 목록 (오게임 행성 목록 자리) */
+function renderAccts(){
+  const acc=M.dash.accounts;
+  $('accts').innerHTML=`<button type="button" class="acct" data-n="" aria-pressed="${String(!ME)}"><span class="orb" style="--c:var(--mut)"><i></i></span><b>전체 동맹</b><span class="r">${fmt(M.dash.total.score)||0}점</span></button>`+acc.map((a,i)=>{const nt=kst(a.next),late=isLate(a);return `<button type="button" class="acct${late?' late':''}" data-n="${esc(a.name)}" aria-pressed="${String(ME===a.name)}"><span class="orb" style="--c:${COLORS[i]??'var(--mut)'}"><i></i></span><b>${esc(a.name)}</b><span class="r">${fmt(a.score)||0}점${a.rank?', '+fmt(a.rank)+'위':''}</span><span class="r${late?' warn':''}">${nt!=null?(late?'예정 '+hm(nt)+' 지남':'다음 '+hm(nt)):'예정 없음'}</span></button>`}).join('');
+}
+/* 개요 함장 목록: 행성 둘레 고리는 마지막 접속부터 다음 접속까지 지난 비율, 늦으면 빨간 고리 */
+function renderRoster(){
+  const acc=M.dash.accounts;if(!acc.length){$('roster').innerHTML='<p class="empty pb">대시보드에서 계정 정보를 읽지 못했습니다.</p>';return}
+  const order=acc.map((a,i)=>[a,i]).sort((x,y)=>(y[0].score??0)-(x[0].score??0));if(meOn())order.sort((x,y)=>(y[0].name===ME)-(x[0].name===ME));
+  $('roster').innerHTML=order.map(([a,i])=>{
+    const d=D.A[a.name]||{},rk=riskOf(a,d),c=COLORS[i]??'var(--mut)',ak=a.alert?alertKind(a.alert):null;
+    const risk=!rk?'<span class="risk">털릴 각 기록 부족</span>':rk.hold?`<span class="risk" title="${esc(rk.why)}">털릴 각 판단 보류</span>`:`<span class="risk${rk.v>=0.65?' hi':''}" title="${esc('군사 점수 비중 '+pct(rk.fs)+(rk.pile!=null?', 예상 누적 자원 약 '+fmt(rk.pile)+'천':''))}">털릴 각 <span class="g"><i style="width:${Math.max(4,100*rk.v).toFixed(0)}%;background:${rk.v>=0.65?'var(--warn)':rk.v>=0.35?'var(--c2)':'var(--acc)'}"></i></span>${rk.lab}</span>`;
+    return `<div class="cmd${meOn()&&a.name===ME?' me':''}" data-n="${esc(a.name)}">
+<span class="orb" style="--c:${c}"><i></i></span>
+<div class="who"><b>${esc(a.name)}${ak?kindTag(ak):''}</b><span>${esc(CLSNAME[a.cls]||a.cls||'')}${M.gal[a.name]?', '+esc(M.gal[a.name])+'은하':''}${a.rank!=null?', '+fmt(a.rank)+'위':''}</span></div>
+<div class="sc"><b>${fmt(a.score)||'0'}</b><span>${d.delta!=null?esc(sign(d.delta))+' / 24시간':'24시간 기록 부족'}</span></div>
+<div class="mil">${ogMil(a.name)!=null?`<b>${fmt(ogMil(a.name))}</b><span>함대 점수, ${esc(hm(D.A[a.name]?.fleetT))} 기록</span>`:`<b class="none">기록 없음</b><span>접속로그 함대 점수</span>`}</div>
+<div class="nx"><b></b><span></span></div>
+<div class="rk">${risk}</div></div>`}).join('');
+  tickRoster();
+}
+function tickRoster(){
+  const now=Date.now();
+  for(const el of document.querySelectorAll('#roster .cmd, #tiles .mrow')){
+    const a=M.dash.accounts.find(x=>x.name===el.dataset.n);if(!a)continue;
+    const lt=kst(a.last),nt=kst(a.next),late=isLate(a),b=el.querySelector('.nx b'),sp=el.querySelector('.nx span'),orb=el.querySelector('.orb');
+    el.classList.toggle('late',late);
+    if(nt==null){b.textContent='예정 없음';sp.textContent=lt!=null?'마지막 '+hm(lt):'';orb.style.setProperty('--p',0);continue}
+    if(now<nt){b.textContent=hm(nt);sp.textContent='다음 접속, '+until(nt);orb.style.setProperty('--p',lt!=null&&nt>lt?Math.min(1,Math.max(0,(now-lt)/(nt-lt))).toFixed(3):0)}
+    else{const mini=el.classList.contains('mrow'),dm=Math.round((now-nt)/MIN);b.textContent='+'+(mini?(dm>=60?Math.floor(dm/60)+'시간':dm+'분'):span(now-nt));sp.textContent=(late?'지연, 예정 ':'곧 접속, 예정 ')+hm(nt);orb.style.setProperty('--p',1)}
+  }
+}
+/* 개요 타일: 한 화면에 요약만, 누르면 해당 화면으로 */
+function miniScore(){
+  const t1=Date.now(),t0=t1-48*HR,ser=names().map(n=>({n,p:(D.A[n]?.series||[]).filter(q=>q[0]>=t0)})).filter(x=>x.p.length>1);
+  if(!ser.length)return '';
+  const vs=ser.flatMap(x=>x.p.map(q=>q[1])),lo=Math.min(...vs),hi=Math.max(...vs),X=t=>(100*(t-t0)/(t1-t0)).toFixed(2),Y=v=>(28-26*(v-lo)/((hi-lo)||1)).toFixed(2);
+  return `<svg class="mc" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">${ser.map(x=>`<polyline fill="none" stroke="${colorOf(x.n)}" stroke-width="2" vector-effect="non-scaling-stroke" points="${x.p.map(q=>X(q[0])+','+Y(q[1])).join(' ')}"/>`).join('')}</svg>`;
+}
+function renderTiles(){
+  const acc=M.dash.accounts,now=Date.now(),tot=M.dash.total;
+  const order=acc.map((a,i)=>[a,i]).sort((x,y)=>(y[0].score??0)-(x[0].score??0));if(meOn())order.sort((x,y)=>(y[0].name===ME)-(x[0].name===ME));
+  const rows=order.map(([a,i])=>`<div class="mrow${meOn()&&a.name===ME?' me':''}" data-n="${esc(a.name)}"><span class="orb" style="--c:${COLORS[i]??'var(--mut)'}"><i></i></span><b class="nm">${esc(a.name)}</b><span class="ms">${fmt(a.score)||0}</span><span class="nx"><b></b><span></span></span></div>`).join('');
+  const al=D.alerts,last=al[0],mail=acc.filter(a=>M.sum[a.name]).length;
+  const alSub=(last?`${last.acc} ${last.al?alertKind(last.al).l:'요청'} ${hm(last.t)}`:'최근 12시간 없음')+(mail?`, 우편함 ${mail}`:'');
+  const tt=tradeTimes().filter(t=>!t.cancel),open=tt.filter(t=>!t.fin),urgent=open.filter(t=>t.e!=null&&t.e-now<6*HR).length;
+  const sum24=Object.values(D.A).reduce((s,v)=>s+(v.delta||0),0);
+  const tots=acc.map(a=>{const p=D.A[a.name]?.prod;return p?p[0]+p[1]+p[2]:(a.prod||0)}),pmax=Math.max(1,...tots);
+  const bars=`<span class="mbars" aria-hidden="true">${acc.map((a,i)=>`<i style="width:${(100*tots[i]/pmax).toFixed(1)}%;background:${COLORS[i]??'var(--mut)'}"></i>`).join('')}</span>`;
+  const fl=acc.map(a=>D.A[a.name]?.fleet??null).filter(v=>v!=null),flSum=fl.reduce((s,v)=>s+v,0);
+  const col=M.col||[],kept=col.filter(c=>keepOf(c.keep)!=='drop').length,pl=acc.reduce((s,a)=>s+(D.A[a.name]?.planets||0),0);
+  const vsum=Object.values(D.A).reduce((s,v)=>s+(v.vsum||0),0),vk=Object.values(D.A).reduce((s,v)=>s+(v.vk||0),0),bh=(M.dash.exp.find(r=>r[0]==='전체')||[])[2];
+  const f=feedItems()[0];let ftxt='';if(f){const tmp=document.createElement('div');tmp.innerHTML=f.html;ftxt=f.accs.join(', ')+' '+tmp.textContent.trim()}
+  const T=(k,title,v,sub,cls='',viz='')=>`<a class="tile${cls?' '+cls:''}" href="#${k}"><span class="tt">${esc(title)}</span><b class="tv">${esc(v)}</b><span class="ts">${esc(sub)}</span>${viz}</a>`;
+  $('tiles').innerHTML=`<a class="tile wide" href="#함장"><span class="tt">함장</span><div class="mrows">${rows||'<span class="ts">계정 정보 없음</span>'}</div></a>`+
+    T('경보','경보와 우편함',al.length+'건',alSub,al.length?'bad':'')+
+    T('협의','협의','거래 '+open.length+'건',`표적 ${M.dash.open.tgt||0}, ACS ${fmt(M.dash.open.acs??0)||0}${urgent?', 기한 임박 '+urgent:''}`,urgent?'bad':'')+
+    T('점수','점수 추이',sign(sum24)||'+0','24시간 동맹 점수','',miniScore())+
+    T('자원','자원',(fmt(tot.prod)||'0')+'천',(()=>{const n=meOn()?ME:null,mm=mineModel(),a=n?mm.find(x=>x.acc===n):mm.filter(x=>x.all[0]).sort((x,y)=>x.all[0].h-y.all[0].h)[0],o=a&&a.all[0];return o?`다음 ${n?'':a.acc+' '}${o.sh} ${o.to}, ${payTxt(o.h)} 회수`:'하루 생산, 메탈 환산'})(),'',bars)+
+    T('함대','함대와 기지',fl.length?fmt(flSum):'기록 없음',fl.length?'함대 점수 합계, 접속로그 최근 24시간':'접속로그 함대 점수 기록 전')+
+    T('은하','은하','식민지 '+col.length+'곳',`유지 ${kept}곳, 행성 ${pl}개`)+
+    T('활동','최근 활동',f?agoShort(f.t):'기록 없음',ftxt,'w2');
+  tickRoster();
+}
+/* 공개 통계 자리 (pr0game은 아직 수집하지 않음) */
+let OG=null;
+const OG_URLS=[]; /* pr0game 공개 통계 수집기는 아직 없다 */
+async function pullOG(){for(const u of OG_URLS){try{const r=await fetch(u+'?t='+Math.floor(Date.now()/300000),{cache:'no-store'});if(!r.ok)continue;const j=await r.json();if(!j||!j.accounts)continue;OG=j;safe(renderServer);safe(renderMines);safe(renderTiles);safe(renderRoster);return}catch(e){}}}
+const ogAcc=n=>OG?.accounts?.find(a=>a.name===n);
+const OG_FRESH=3*HR;
+const ogStamp=()=>{const t=Date.parse(OG?.stamps?.military||'');return isFinite(t)?t:null};
+const ogFresh=()=>{const t=ogStamp();return t!=null&&Date.now()-t<=OG_FRESH};
+const ogMil=n=>D.A?.[n]?.fleet??null; /* pr0game: 접속로그 함대 점수(최근 24시간) */
+const OGSTAT={i:'비활성',I:'장기 비활성',v:'휴가',b:'정지',a:'관리자',o:'무법자'};
+const ogStat=s=>String(s||'').split('').map(c=>OGSTAT[c]?`<span class="cat${c==='v'||c==='i'||c==='I'?'':' al'}">${OGSTAT[c]}</span>`:'').join('');
+const ogCell=h=>h?`${fmt(h.score)}<span class="sm">${fmt(h.rank)}위</span>`:'<span class="mute">없음</span>';
+const ogCellC=(h,c,key)=>h?`${fmt(h.score)}<span class="sm">${fmt(h.rank)}위${chgTxt(c,key)}</span>`:'<span class="mute">없음</span>';
+function nearLine(){
+  const L=(OG?.near||[]).filter(n=>!/[iIvb]/.test(n.status||''));if(!L.length)return '';
+  const w=L.filter(n=>n.chg&&n.chg.h>=1);if(!w.length)return '<p class="srvline">하루 동향은 수집기가 기록을 쌓는 중입니다. 다음 갱신부터 시간별 변화가 나타납니다.</p>';
+  const g=w.filter(n=>n.chg.t>0).length,z=w.filter(n=>n.chg.t===0).length,mu=w.filter(n=>(n.chg.m||0)>0).length,h=Math.max(...w.map(n=>n.chg.h)),hot=nearHot().length;
+  return `<p class="srvline">활동 중인 근처 플레이어 ${L.length}명, 최근 ${chgLab({h})} 동안 성장 <b>${g}</b>명, 멈춤 <b>${z}</b>명, 군사 증가 <b>${mu}</b>명${hot?`, <span class="warn">5태양계 안 군사 증가 ${hot}명</span>`:''}</p>`;
+}
+/* 다음 광산 추천: 게임 공식(공개 소스 OGameX와 같은 식)으로 다음 레벨의 비용, 늘어나는 생산, 회수 시간을 계산한다 */
+const MINES=[{k:'m',en:'Metal Mine',ko:'메탈 광산',sh:'메탈',b:[60,15,0],f:1.5,e:10},{k:'c',en:'Crystal Mine',ko:'크리스탈 광산',sh:'크리스탈',b:[48,24,0],f:1.6,e:10},{k:'d',en:'Deuterium Synthesizer',ko:'듀테륨 합성기',sh:'듀테륨',b:[225,75,0],f:1.5,e:20}];
+const SLOTB={1:[1,1.15],2:[1,1.09],3:[1,1.04],13:[1,1.03],14:[1,1.02]}; /* Universum 8: 크리스탈 보너스만 */
+const TMAXP=[50,240,190,140,90,80,70,60,50,40,30,20,10,-30,-70,-110];
+const fL=L=>L*Math.pow(1.1,L);
+const bcost=(b,f,L)=>b.map(x=>Math.floor(x*Math.pow(f,L-1)));
+const mse=r=>r[0]+1.5*r[1]+3*r[2];
+const man=n=>{if(n==null||!isFinite(n))return '';const a=Math.abs(n);return a>=1e8?(n/1e8).toFixed(a>=1e9?0:1)+'억':a>=1e4?(n/1e4).toFixed(a>=1e5?0:1)+'만':fmt(n)};
+const payTxt=h=>!isFinite(h)||h<=0?'계산 불가':h<48?Math.max(1,Math.round(h))+'시간':(h/24<10?(h/24).toFixed(1):Math.round(h/24))+'일';
+function lvParse(body){const o={};for(const part of String(body??'').split(',')){const m=part.trim().match(/^(.+?)\s+(\d+)\s*(?:\((\d+)\s*(?:건설\s*중|building|upgrading)[^)]*\))?/i);if(m)o[nk(m[1])]={lv:+m[2],to:m[3]?+m[3]:null}}return o}
+function geoOn(memo){const s=String(memo??'');const m=s.match(/(?:geolog\w*|지질학자)\s*~?\s*(\d{1,2})[-/.](\d{1,2})/i);if(m){const n=new Date(Date.now()+H9),end=Date.UTC(n.getUTCFullYear(),+m[1]-1,+m[2],23,59)-H9;return Date.now()<=end+(end<Date.now()-180*DAY?365*DAY:0)}return /geolog|지질학자/i.test(s)&&!/(geolog\w*|지질학자)\s*(없음|만료|끝|x)/i.test(s)}
+function mineModel(){
+  const SPD=2,out=[]; /* Universum 8 자원 2배 */
+  for(const r of M.det||[]){
+    const a=M.dash.accounts.find(x=>x.name===r.acc),col=false,geo=geoOn(r.memo); /* pr0game에는 클래스가 없다 */
+    let plasma=0;for(const [k,v] of Object.entries(items(r.r)))if(nk(k)===nk('Plasma Technology'))plasma=v;
+    const add=(col?.25:0)+(geo?.1:0),B=[1+plasma*.01+add,1+plasma*.0066+add,1+plasma*.0033+add];
+    const pls=[],base=[0,0,0],cur=[0,0,0];
+    for(const p of planets(r.b)){
+      const lv=lvParse(p.body),g=en=>{const x=lv[nk(en)];return x?{now:x.lv,to:x.to??x.lv,bld:x.to!=null}:{now:0,to:0,bld:false}};
+      const pos=+String(p.coord).split(':')[2]||8,slot=SLOTB[pos]||[1,1];
+      const cr=(M.col||[]).find(c=>String(c.coord).replace(/[\[\]\s]/g,'')===p.coord),ct=cr?num(cr.temp):null,est=ct==null,tmax=est?(TMAXP[pos]??50):ct,tf=1.44-.004*(tmax-20);
+      const S=g('Solar Plant').to,ef=col?1.1:1,eP=mse(bcost([75,30,0],1.5,S+1))/(20*(fL(S+1)-fL(S))*ef);
+      const raw=(k,L)=>k==='m'?[30*fL(L)*SPD*slot[0],0,0]:k==='c'?[0,20*fL(L)*SPD*slot[1],0]:[0,0,10*fL(L)*tf*SPD];
+      const rate=(k,L)=>raw(k,L).map((v,i)=>v*B[i]);
+      const opts=[],pc=[30*SPD,15*SPD,0];
+      for(const m of MINES){
+        const x=g(m.en),L=x.to;
+        rate(m.k,x.now).forEach((v,i)=>pc[i]+=v);raw(m.k,x.to).forEach((v,i)=>base[i]+=v);
+        const gain=rate(m.k,L+1).map((v,i)=>v-rate(m.k,L)[i]),cost=bcost(m.b,m.f,L+1),dE=m.e*(fL(L+1)-fL(L)),eC=dE*eP;
+        opts.push({k:m.k,ko:m.ko,sh:m.sh,coord:p.coord,from:L,to:L+1,bld:x.bld,cost,gain,dE,eC,h:(mse(cost)+eC)/mse(gain)});
+      }
+      pc.forEach((v,i)=>cur[i]+=v);
+      pls.push({coord:p.coord,pos,tmax,est,opts,pc});
+    }
+    let plas=null;
+    if(plasma>0&&pls.length){const gain=[base[0]*.01,base[1]*.0066,base[2]*.0033],cost=[2000,4000,1000].map(x=>x*Math.pow(2,plasma));plas={k:'p',ko:'플라즈마 연구',sh:'플라즈마',coord:'계정 전체',from:plasma,to:plasma+1,cost,gain,dE:0,eC:0,h:mse(cost)/mse(gain)}}
+    const all=pls.flatMap(p=>p.opts).concat(plas?[plas]:[]).filter(o=>isFinite(o.h)&&o.h>0).sort((x,y)=>x.h-y.h);
+    const next=pls.map(p=>p.opts.filter(o=>isFinite(o.h)&&o.h>0).sort((x,y)=>x.h-y.h)[0]).filter(Boolean).concat(plas&&isFinite(plas.h)?[plas]:[]).sort((x,y)=>x.h-y.h);
+    out.push({acc:r.acc,t:r.t,col,geo,plasma,pls,all,next,cur,SPD});
+  }
+  const ord=names();out.sort((x,y)=>(meOn()?(y.acc===ME)-(x.acc===ME):0)||ord.indexOf(x.acc)-ord.indexOf(y.acc));
+  return out;
+}
+const costTxt=c=>['메탈','크리스탈','듀테륨'].map((n,i)=>c[i]?n+' '+man(c[i]):'').filter(Boolean).join(', ');
+function renderMines(){
+  const el=$('mines');if(!el)return;
+  const mm=mineModel();
+  if(!mm.length){el.innerHTML='<p class="empty">계정 현황 탭에 건물 레벨이 적히면 여기서 다음 광산을 추천합니다.</p>';$('minesum').textContent='';return}
+  const best=mm.map(a=>a.all[0]&&{acc:a.acc,o:a.all[0]}).filter(Boolean);
+  $('minesum').textContent=best.length?`가장 빠른 회수: ${best.sort((x,y)=>x.o.h-y.o.h)[0].acc} ${best[0].o.sh} ${best[0].o.to}, ${payTxt(best[0].o.h)}`:'';
+  el.innerHTML=mm.map(a=>{
+    const rec=D.A[a.acc]?.raw,rt=(i,lab)=>`${lab} ${man(a.cur[i])}${rec&&rec[i]!=null?`<span class="rc">기록 ${man(rec[i]*1000)}</span>`:''}`;
+    const age=srv(a.t);
+    const pick=a.next.map(o=>`<li><span class="n">${esc(o.ko)} ${o.to}</span><b class="h">${payTxt(o.h)}</b><span class="w">${esc(o.coord.replace(/^\d+:/,''))}${o.bld?`, ${o.from} 건설 중 다음`:''}</span><span class="sm">비용 ${esc(costTxt(o.cost))}${o.dE?`, 에너지 +${fmt(o.dE)}`:''}. 시간당 +${esc(man(mse(o.gain)))}(메탈 환산)</span></li>`).join('');
+    const rows=a.pls.map(p=>{const hb=Math.min(...p.opts.map(o=>o.h));return `<tr><th scope="row">${esc(p.coord.replace(/^\d+:/,''))}<span class="sm">최고 ${p.tmax}도${p.est?' 어림':''}</span></th>${p.opts.map(o=>`<td${o.h===hb?' class="best"':''}>${o.from}→${o.to}<span class="sm">${payTxt(o.h)}</span></td>`).join('')}</tr>`}).join('');
+    const tags=[a.col?'콜렉터 +25%':'',a.plasma?'플라즈마 '+a.plasma:'',a.geo?'지질학자':''].filter(Boolean).join(', ');
+    return `<div class="mcard"><h3>${sw(a.acc)}${esc(a.acc)}<span class="sm">${esc(tags||'보너스 없음')}${age!=null?', '+esc(agoShort(age))+' 기록':''}</span></h3>
+<p class="mline">계산 생산 시간당: ${rt(0,'메탈')}, ${rt(1,'크리스탈')}, ${rt(2,'듀테륨')}</p>
+${pick?`<ol class="mpick">${pick}</ol>`:'<p class="empty">계산할 광산이 없습니다.</p>'}
+<details class="tv"><summary>행성별 전체</summary><div class="scroll"><table class="hm mt"><thead><tr><th></th><th>메탈</th><th>크리스탈</th><th>듀테륨</th></tr></thead><tbody>${rows}</tbody></table></div></details></div>`}).join('');
+}
+const minePick=n=>{try{const a=mineModel().find(x=>x.acc===n);return a&&a.all[0]}catch(e){return null}};
+/* 근처 플레이어 동향: 수집기가 붙인 chg(최근 기록과 24시간 전 기록의 차이, h는 실제 비교 시간) */
+const chgLab=c=>c&&c.h!=null?(c.h>=23?'하루':Math.max(1,Math.round(c.h))+'시간'):'';
+const chgTxt=(c,key)=>c&&c[key]!=null?`, ${chgLab(c)} <span class="${c[key]>0?'up':c[key]<0?'dn':''}">${c[key]===0?'변화 없음':sign(c[key])}</span>`:'';
+function ogTrend(n,hotDist){
+  const s=n.status||'';if(/v/.test(s))return '';if(/[iI]/.test(s))return '';
+  const c=n.chg;if(!c||!(c.h>=1))return '<span class="cat">기록 쌓는 중</span>';
+  const t=[c.t>0?'<span class="cat up">성장</span>':c.t<0?'<span class="cat">감소</span>':'<span class="cat">멈춤</span>'];
+  if((c.m||0)>0)t.push(`<span class="cat${hotDist?' al':''}">군사 증가</span>`);
+  return t.join('');
+}
+const nearHot=()=>(OG?.near||[]).filter(n=>!/[iIvb]/.test(n.status||'')&&n.dist<=5&&(n.chg?.m||0)>0);
+function renderServer(){
+  if(!OG)return;
+  const st=Date.parse(OG.stamps?.total||OG.fetched),sv=OG.server||{},al=OG.ally;
+  const ourMax=Math.max(0,...(OG.accounts||[]).map(a=>a.hs?.military?.score||0));
+  const accRows=(OG.accounts||[]).map(a=>`<tr><th scope="row">${sw(a.name)}${esc(a.name)} ${ogStat(a.status)}</th><td>${ogCellC(a.hs?.total,a.chg,'t')}</td><td>${ogCell(a.hs?.economy)}</td><td>${ogCell(a.hs?.research)}</td><td>${ogCellC(a.hs?.military,a.chg,'m')}</td><td>${a.hs?.ships!=null?fmt(a.hs.ships):'<span class="mute">없음</span>'}</td><td>${ogCell(a.hs?.milDestroyed)}</td><td>${ogCell(a.hs?.milLost)}</td></tr>`).join('');
+  const nearRows=(OG.near||[]).map(n=>{const m=n.hs?.military?.score||0,act=!/[iIvb]/.test(n.status||''),hot=act&&n.dist<=5&&m>ourMax;return `<tr${act?'':' class="idle"'}><th scope="row">${esc(n.name)}${n.ally?` <span class="mute">[${esc(n.ally)}]</span>`:''} ${ogStat(n.status)}${ogTrend(n,act&&n.dist<=5)}</th><td>${ogCellC(n.hs?.total,n.chg,'t')}</td><td class="${hot?'warn':''}">${ogCellC(n.hs?.military,n.chg,'m')}</td><td>${esc(n.at)}<span class="sm">${n.dist?`${esc(n.to)}에서 ${n.dist}태양계`:`${esc(n.to)}와 같은 태양계`}</span></td></tr>`}).join('');
+  const top=(OG.top||[]).map(t=>`<li><span class="t">${fmt(t.hs?.total?.rank)}위</span><b>${esc(t.name)}</b>${t.ally?` <span class="mute">[${esc(t.ally)}]</span>`:''}<span class="sm">${fmt(t.hs?.total?.score)}점, 군사 ${fmt(t.hs?.military?.score)||0}</span></li>`).join('');
+  const atop=(OG.allyTop||[]).map(t=>`<li${al&&t.tag===al.tag?' class="mine"':''}><span class="t">${fmt(t.rank)}위</span><b>[${esc(t.tag)}]</b> ${esc(t.name)}<span class="sm">${fmt(t.score)}점</span></li>`).join('');
+  $('srv').innerHTML=`${ogFresh()?'':'<p class="srvline warn">군사 점수의 원본 시각이 없거나 3시간보다 오래돼 털릴 각에 쓰지 않습니다.</p>'}<p class="srvline">${esc(sv.name||'')} 서버, 플레이어 ${fmt(OG.players)}명, 동맹 ${fmt(OG.alliances)}개${al?`. 우리 동맹 [${esc(al.tag)}] <b>${fmt(al.rank)}위</b>, ${fmt(al.score)}점, ${al.members}명`:''}. 순위 기준 ${isFinite(st)?esc(md(st)+' '+hm(st)):'시각 모름'} (한국시각)</p>
+<h3>우리 계정 공식 순위</h3><div class="scroll"><table class="hm og"><thead><tr><th></th><th>총점</th><th>경제</th><th>연구</th><th>군사</th><th>함선 수</th><th>군사 파괴</th><th>군사 손실</th></tr></thead><tbody>${accRows||'<tr><td colspan="8">동맹 명단을 찾지 못했습니다</td></tr>'}</tbody></table></div>
+<h3>근처 플레이어</h3>${nearLine()}${nearRows?`<div class="scroll"><table class="hm og"><thead><tr><th></th><th>총점</th><th>군사</th><th>위치</th></tr></thead><tbody>${nearRows}</tbody></table></div><p class="sm" style="margin-top:6px">가까운 순서입니다. 성장, 멈춤, 감소는 총점 변화이고, 군사 증가는 함선이나 방어시설을 늘렸다는 뜻입니다(5태양계 안이면 빨간 표시). 처음 하루는 기록이 쌓이는 만큼의 시간으로 비교합니다. 빨간 군사 점수는 5태양계 안에 있는 활동 중인 플레이어 가운데 우리 계정 최고 군사 점수보다 큰 경우입니다. 흐린 줄은 비활성이나 휴가 중인 플레이어입니다.</p>`:'<p class="empty">근처에 다른 플레이어 행성이 없습니다.</p>'}
+<div class="srvcols"><div><h3>서버 상위 10</h3><ul class="list">${top}</ul></div><div><h3>동맹 상위 10</h3><ul class="list">${atop}</ul></div></div>`;
+}
+/* 고정 설명 문단은 제목 옆 물음표 버튼으로 옮긴다(화면 글 줄이기) */
+function helpify(){
+  for(const p of document.querySelectorAll('.view p.lede, .view p.note')){
+    if(p.id||p.querySelector('[id]'))continue;
+    const txt=p.textContent.trim();if(!txt)continue;
+    let h=null,el=p;
+    while(el&&!h){
+      for(let q=el.previousElementSibling;q;q=q.previousElementSibling){if(/^H[23]$/.test(q.tagName)){h=q;break}if(q.classList.contains('ph')){h=q.querySelector('h3,h2');break}}
+      if(h)break;el=el.parentElement;if(!el||el.classList.contains('view'))break;
+      if(el.tagName==='DETAILS'){h=el.querySelector(':scope>summary');break}
+    }
+    if(!h){const v=p.closest('.view');h=v&&v.querySelector('h2')}
+    if(!h)continue;
+    let b=h.querySelector(':scope>.qi');
+    if(!b){b=document.createElement('button');b.type='button';b.className='qi';b.textContent='?';b.dataset.t='';b.dataset.h=(h.childNodes[0]?.textContent||h.textContent).trim();b.setAttribute('aria-label',b.dataset.h+' 설명 보기');h.appendChild(b)}
+    b.dataset.t+=(b.dataset.t?'\n\n':'')+txt;p.hidden=true;
+  }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button.qi');if(!b)return;e.preventDefault();e.stopPropagation();const dl=$('info');$('info-h').textContent=b.dataset.h;$('info-sub').textContent='';$('info-t').textContent=b.dataset.t;dl.showModal()});
+$('chip').addEventListener('click',()=>{const c=$('chip');c.setAttribute('aria-expanded',String(c.getAttribute('aria-expanded')!=='true'))});
+document.addEventListener('click',e=>{const d=$('set');if(d.open&&!d.contains(e.target))d.open=false});
+$('accts').addEventListener('click',e=>{const b=e.target.closest('button.acct');if(!b)return;ME=b.dataset.n;try{localStorage.setItem('jdh-me',ME)}catch(err){}$('me').value=ME;render()});
+/* 위에 붙는 경보 막대와 휴대폰 메뉴 높이를 기억해 왼쪽 메뉴 위치를 맞춘다 */
+if(window.ResizeObserver){new ResizeObserver(()=>document.documentElement.style.setProperty('--sth',$('sticky').offsetHeight+'px')).observe($('sticky'))}
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>drawAll());for(const id of ['chart','timeline','map','pm','pc','pd'])ro.observe($(id))}
+setInterval(()=>safe(tick),1000);
+setInterval(render,30000);
+render();
+pullOG();setInterval(pullOG,10*60000);
+(async()=>{
+  if(window.claude&&window.claude.use&&MAIN){
+    try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
+    if(mcp){mode='live';setStatus();watchAll();return}
+  }
+  if(PUB&&!(window.claude&&window.claude.use))startPub();else{mode='snap';setStatus()}
+})();
+}
+</script>
+</body>
+</html>
