@@ -6,7 +6,7 @@
 <title>JDH 동맹 현황판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: 동맹 4계정 실시간 작전판, 조밀하고 정확하게
    IDEA 함대 사령부 작전판: 점수 궤적, 함장 카드, 24시간 교신 기록, 은하 지도
@@ -177,7 +177,7 @@ details.tv{margin-top:10px}details.tv>summary{cursor:pointer;color:var(--acc);fo
 /* 오게임식 배치: 위 자원 막대, 왼쪽 메뉴, 가운데 내용, 오른쪽 계정 목록 */
 .sticky{position:sticky;top:0;z-index:6}
 .alertbar{position:static}
-.top{background:var(--bg2);border-bottom:1px solid var(--rule);padding:14px max(2vw,16px) 12px}
+header.top{background:var(--bg2);border-bottom:1px solid var(--rule);padding:14px max(2vw,16px) 12px}
 .topin{max-width:1480px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:start}
 .top h1{font-size:clamp(24px,2.6vw,34px)}
 .top .sub{font-size:15px;margin-top:4px}
@@ -223,45 +223,173 @@ details.tv{margin-top:10px}details.tv>summary{cursor:pointer;color:var(--acc);fo
  .ovtop{grid-template-columns:minmax(0,1fr)}.ovtop .next{padding-top:0}
  .view.two{grid-template-columns:minmax(0,1fr)}
 }
+
+/* 오게임풍 재디자인
+   바탕은 깊은 우주 남색, 칸은 제목 띠가 있는 상자, 선택 표시는 금색 막대.
+   단 하나의 볼거리는 함장 행성: 둘레 고리가 다음 접속까지 지난 비율을 보여 준다. */
+:root{--bg:#07101d;--bg2:#0e1a2c;--panel:#0e1a2c;--ph:#16294a;--edge:#24405f;--ink:#dce7f4;--mut:#8ea3bd;--rule:rgba(140,175,215,.15);--track:rgba(140,175,215,.13);--acc:#79c3ff;--onacc:#07101d;--gold:#f2a93b;--num:"Chakra Petch","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+:root[data-mode=light]{--bg:#e6ecf3;--bg2:#ffffff;--panel:#ffffff;--ph:#dbe5f1;--edge:#c2cfde;--ink:#1b2635;--mut:#566578;--rule:rgba(20,40,70,.12);--track:rgba(20,40,70,.08);--acc:#1f6fc0;--onacc:#ffffff;--gold:#a85f00}
+html,body{background:var(--bg)}
+body{font:15px/1.55 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(1100px 520px at 85% -8%,rgba(64,118,196,.20),transparent 62%),
+ radial-gradient(800px 480px at -8% 38%,rgba(46,88,150,.14),transparent 60%),
+ radial-gradient(1px 1px at 12% 22%,rgba(255,255,255,.55),transparent 2px),radial-gradient(1px 1px at 36% 74%,rgba(255,255,255,.4),transparent 2px),
+ radial-gradient(1px 1px at 58% 14%,rgba(255,255,255,.5),transparent 2px),radial-gradient(1px 1px at 77% 52%,rgba(255,255,255,.35),transparent 2px),
+ radial-gradient(1px 1px at 91% 83%,rgba(255,255,255,.45),transparent 2px),radial-gradient(1px 1px at 24% 91%,rgba(255,255,255,.3),transparent 2px),
+ radial-gradient(1.5px 1.5px at 67% 33%,rgba(190,220,255,.6),transparent 2px),radial-gradient(1px 1px at 5% 60%,rgba(255,255,255,.35),transparent 2px)}
+:root[data-mode=light] body::before{display:none}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button{font-size:14px;border-radius:3px;min-height:40px}
+button.ghost{background:linear-gradient(#16294a,#0e1c33);color:var(--ink);border:1px solid var(--edge)}
+:root[data-mode=light] button.ghost{background:linear-gradient(#fff,#eef3f9)}
+button.ghost:hover{border-color:var(--acc)}
+/* 위 띠: 이름, 상태, 설정, 자원 막대 */
+header.top{background:linear-gradient(#0f2038,#0a1628);border-bottom:1px solid var(--edge);padding:10px max(2vw,14px)}
+:root[data-mode=light] header.top{background:linear-gradient(#ffffff,#edf2f8)}
+.topin{max-width:1480px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand tools" "kpis kpis";gap:8px 20px;align-items:center}
+.brand{grid-area:brand}.tools{grid-area:tools}.top .kpis{grid-area:kpis}
+.top h1{font:700 22px/1.1 var(--num);letter-spacing:.03em;margin:0;white-space:nowrap}
+.top .sub{font-size:12.5px;margin:3px 0 0;color:var(--mut);white-space:nowrap}
+.tools{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.chip{display:flex;align-items:center;gap:7px;max-width:230px;min-height:36px;padding:4px 10px;background:transparent;color:var(--mut);border:1px solid var(--edge);border-radius:3px;font:400 12.5px/1.35 inherit;text-align:left}
+.chip #status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip[aria-expanded=true]{max-width:340px}.chip[aria-expanded=true] #status{white-space:normal}
+details.set{position:relative}
+details.set>summary{list-style:none;cursor:pointer;min-height:36px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--edge);border-radius:3px;font-weight:600;font-size:14px;background:linear-gradient(#16294a,#0e1c33)}
+:root[data-mode=light] details.set>summary{background:linear-gradient(#fff,#eef3f9)}
+details.set>summary::-webkit-details-marker{display:none}
+details.set[open]>summary{border-color:var(--gold);color:var(--gold)}
+details.set .pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--panel);border:1px solid var(--edge);border-radius:4px;padding:12px;display:grid;gap:8px;min-width:230px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+label.mepick select{font:600 14px inherit;border-radius:3px;border-color:var(--edge);min-height:40px;background:var(--bg)}
+.top .kpis{display:flex;gap:4px;margin:0;padding:0;border:0;overflow-x:auto;scrollbar-width:none}
+.top .kpis::-webkit-scrollbar{display:none}
+.top .kpis .kpi{flex:1 1 0;min-width:96px;display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:7px;align-items:center;padding:5px 10px;background:rgba(2,8,18,.35);border:1px solid var(--edge);border-radius:3px}
+:root[data-mode=light] .top .kpis .kpi{background:#f6f9fc}
+.kpi .ic{grid-row:1/3;width:22px;height:22px}
+.top .kpis .kpi b{font:600 17px/1.15 var(--num);letter-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.top .kpis .kpi span{font-size:11.5px;line-height:1.3;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .kpis .kpi.bad{border-color:color-mix(in srgb,var(--warn) 60%,var(--edge))}.top .kpis .kpi.bad b{color:var(--warn)}
+/* 왼쪽 메뉴와 휴대폰 탭: 금색 막대가 지금 화면 */
+.shell{gap:0 18px}
+.side a{min-height:40px;margin-bottom:3px;border-radius:3px;border:1px solid var(--edge);border-left:3px solid var(--edge);background:linear-gradient(#152846,#0c1a2e);font-size:14.5px;padding:0 12px}
+:root[data-mode=light] .side a{background:linear-gradient(#fff,#eef3f9)}
+.side a:hover{border-color:var(--acc)}
+.side a[aria-current=page]{background:linear-gradient(#1d3557,#132744);color:var(--gold);border-color:var(--edge);border-left-color:var(--gold)}
+:root[data-mode=light] .side a[aria-current=page]{background:#fff6e8}
+.tabs a{border-radius:3px;border:1px solid var(--edge);background:var(--panel);min-height:36px;font-size:14px}
+.tabs a[aria-current=page]{background:var(--ph);color:var(--gold);border-color:var(--gold)}
+.tabs{background:color-mix(in srgb,var(--bg) 92%,transparent)}
+/* 화면은 제목 띠가 있는 상자 */
+.main{padding:16px 0 30px}
+.view{background:var(--panel);border:1px solid var(--edge);border-radius:4px;padding:0 14px 16px}
+.view>h2{margin:0 -14px 12px;padding:8px 14px;background:linear-gradient(90deg,var(--ph),transparent 85%);border-bottom:1px solid var(--edge);font-size:17px;font-weight:700}
+.view.two>h2{margin-bottom:12px}
+.view h3{font-size:15px;font-weight:700;margin:18px 0 8px}
+.view.ov{background:none;border:0;padding:0}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:4px;margin:0 0 14px;overflow:hidden}
+.panel>.ph{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,var(--ph),transparent 85%);border-bottom:1px solid var(--edge);padding:7px 12px}
+.panel>.ph h3{margin:0;font-size:15px;font-weight:700}
+.pb{padding:12px}
+.pb>h3:first-child,#alerts h3:first-child{margin-top:0}
+#alerts h3{font-size:13.5px;color:var(--mut);font-weight:600;margin:14px 0 4px}
+.ovgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 14px}
+#ovdeals p{margin:0 0 8px;line-height:1.6}#ovdeals a{color:var(--acc);font-weight:600}
+svg text{font-family:var(--num);stroke:var(--panel)}
+.mid svg text{stroke:var(--panel)}
+/* 물음표 설명 버튼 */
+button.qi{display:inline-grid;place-items:center;width:22px;height:22px;min-height:0;padding:0;margin-left:8px;border-radius:50%;border:1px solid var(--edge);background:transparent;color:var(--mut);font:600 12px/1 var(--num);vertical-align:2px}
+button.qi:hover{color:var(--gold);border-color:var(--gold)}
+dialog#info{border:1px solid var(--edge);border-radius:4px;background:var(--panel)}
+dialog#info p{white-space:pre-line}
+/* 함장 목록 */
+.orb{--p:0;--rc:var(--c);flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--rc) calc(var(--p) * 360deg),var(--track) 0)}
+.orb i{display:block;width:34px;height:34px;border-radius:50%;border:3px solid var(--panel);background:radial-gradient(circle at 32% 30%,color-mix(in srgb,var(--c) 40%,#fff) 0,var(--c) 42%,color-mix(in srgb,var(--c) 45%,#000) 100%);box-shadow:inset -3px -4px 7px rgba(0,0,0,.35)}
+.cmd{display:grid;grid-template-columns:48px minmax(8.5em,1.3fr) minmax(7em,1fr) minmax(5em,.7fr) minmax(8.5em,1fr) minmax(7.5em,.9fr);grid-template-areas:"orb who sc mil nx rk";align-items:center;gap:4px 14px;padding:10px 12px;border-bottom:1px solid var(--rule)}
+.cmd:last-child{border-bottom:0}
+.cmd.me{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 13%,transparent),transparent 65%)}
+.cmd .orb{grid-area:orb;display:grid}.cmd .who{grid-area:who}.cmd .sc{grid-area:sc}.cmd .mil{grid-area:mil}.cmd .nx{grid-area:nx}.cmd .rk{grid-area:rk}
+.cmd b{display:block;font:600 17px/1.2 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmd .who b{font-size:16px;overflow:hidden;text-overflow:ellipsis}
+.cmd .who .kind{display:inline-block;width:auto;margin:0 0 0 8px;vertical-align:2px;font-family:inherit}
+.cmd span{display:block;font-size:12.5px;line-height:1.35;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmd .rk .risk{display:flex}
+.cmd b.none{font:400 13px/1.2 inherit;color:var(--mut)}
+.cmd.late .orb{--rc:var(--warn)}.cmd.late .nx b{color:var(--warn)}
+/* 오른쪽 계정 목록도 행성으로 */
+.ah{font:600 13px/1.2 inherit;color:var(--mut)}
+.acct{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px;align-items:center;background:linear-gradient(#152846,#0c1a2e);border:1px solid var(--edge);border-radius:3px;padding:8px 10px;margin-bottom:6px}
+:root[data-mode=light] .acct{background:linear-gradient(#fff,#eef3f9)}
+.acct .orb{width:30px;height:30px;grid-row:1/4;background:none}.acct .orb i{width:26px;height:26px;border-width:0}
+.acct b{font:600 15px/1.2 var(--num)}
+.acct .r{font-size:12px}
+.acct[aria-pressed=true]{border:1px solid var(--gold);padding:8px 10px;box-shadow:inset 3px 0 0 var(--gold)}
+/* 기존 카드와 표 정리 */
+.cards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.card{background:rgba(2,8,18,.22);border:1px solid var(--edge);border-radius:4px}
+:root[data-mode=light] .card{background:#f6f9fc}
+.card .score b,.mine .mg b{font-family:var(--num);font-weight:500}
+.mine{border:1px solid var(--gold);border-radius:4px;background:var(--panel);margin:0 0 14px}
+.hm td,.hb .v,.t{font-family:var(--num)}
+.hint{background:transparent;border-color:var(--edge);border-radius:3px}
+.foot{font-size:13px}
+@media(max-width:1100px){.cmd{grid-template-columns:48px minmax(8em,1.2fr) minmax(7em,1fr) minmax(8em,1fr) minmax(7em,.9fr);grid-template-areas:"orb who sc nx rk"}.cmd .mil{display:none}}
+@media(max-width:900px){.ovgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ header.top{padding:8px 12px}
+ .top .sub{display:none}
+ .top h1{font-size:19px}
+ .chip{max-width:44vw;min-height:34px}
+ details.set>summary{min-height:34px}
+ .top .kpis .kpi{min-width:92px;flex:0 0 auto;padding:4px 9px}
+ .top .kpis .kpi b{font-size:15.5px}
+ .main{padding-top:12px}
+ .view{padding:0 12px 14px}.view>h2{margin:0 -12px 10px;padding:8px 12px}
+ .cmd{grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"orb who sc" "orb nx rk";gap:2px 10px;padding:10px}
+ .cmd .sc,.cmd .rk{text-align:right}.cmd .rk .risk{justify-content:flex-end}
+ .cmd .sc b{font-size:16px}
+}
 </style>
 </head>
 <body>
 <div class="sticky" id="sticky"><div class="alertbar" id="alertbar" role="status" hidden></div><nav class="tabs" id="tabs" aria-label="메뉴"></nav></div>
 <header class="top"><div class="topin">
-  <div class="tl"><h1 id="title">JDH 동맹 현황</h1><p class="sub" id="sub">시트 데이터를 불러오는 중입니다.</p></div>
-  <div class="live">
-    <div class="ctl">
+  <div class="brand"><h1 id="title">JDH 동맹</h1><p class="sub" id="sub">시트 데이터를 불러오는 중입니다.</p></div>
+  <div class="tools">
+    <button type="button" class="chip" id="chip" aria-expanded="false" aria-label="연결 상태, 눌러서 전체 보기"><span class="dot" id="dot"></span><span id="status">연결 확인 중</span></button>
+    <button id="allow" type="button" hidden>Google Sheets 읽기 허용</button>
+    <details class="set" id="set"><summary>설정</summary><div class="pop">
       <label class="mepick"><span>내 계정</span><select id="me" aria-label="내 계정 고정"><option value="">전체 동맹</option></select></label>
       <button class="ghost" id="mode" type="button">라이트 모드</button>
       <button class="ghost" id="refresh" type="button">지금 갱신</button>
-      <button id="allow" type="button" hidden>Google Sheets 읽기 허용</button>
-    </div>
-    <div class="chip"><span class="dot" id="dot"></span><span id="status">연결 확인 중</span></div>
+    </div></details>
   </div>
-  <div class="kpis" id="kpis"></div>
+  <div class="kpis" id="kpis" aria-label="동맹 자원 막대"></div>
 </div></header>
 <div class="shell">
   <nav class="side" id="side" aria-label="메뉴"></nav>
   <main class="main" id="main">
-    <section class="view" id="v-개요" aria-labelledby="h-개요">
-      <h2 id="h-개요">개요</h2>
+    <section class="view ov" id="v-개요" aria-labelledby="h-개요">
+      <h2 id="h-개요" class="sr">개요</h2>
       <div id="mine" hidden></div>
-      <div class="ovtop">
-        <div><div class="next" id="next"></div><div class="ovd" id="ovdeals"></div></div>
-        <div><h3>경보와 우편함</h3><div id="alerts"></div></div>
+      <div class="panel"><div class="ph"><h3>함장</h3></div><div class="roster" id="roster"></div></div>
+      <div class="ovgrid">
+        <div class="panel"><div class="ph"><h3>경보와 우편함</h3></div><div class="pb" id="alerts"></div></div>
+        <div class="panel"><div class="ph"><h3>협의</h3></div><div class="pb" id="ovdeals"></div><div id="next" hidden></div></div>
       </div>
-      <h3>함장 카드</h3>
-      <p class="lede">막대는 하루 생산을 메탈 환산으로 나눈 것입니다. 진한 순서로 메탈, 크리스탈(x1.5), 듀테륨(x3). 오른쪽 위 털릴 각 게이지는 마지막 접속 뒤 쌓였을 자원(12시간치면 만점)과 함대 점수 비중(50%면 만점)을 6:4로 섞은 참고 값입니다. 접속로그에 함대 점수가 비어 있으면 판단을 보류하고 예상 누적 자원만 보여 줍니다. 0으로 적힌 경우는 0으로 계산합니다.</p>
-      <div class="cards" id="cards"></div>
-      <p class="hint" id="trade"></p>
-      <h3>점수 추이</h3>
-      <div class="legend" id="legend"></div>
-      <div class="badges" id="badges"></div>
-      <div class="fig" aria-label="계정별 점수 추이"><svg id="chart" role="img"></svg></div>
-      <p class="note">접속로그의 한국시각 기준 점수 궤적입니다. 같은 시각 중복 기록은 뺐습니다. 추월 예상은 최근 24시간 점수 증가 속도가 그대로 간다고 가정한 값입니다.</p>
+      <div class="panel"><div class="ph"><h3>점수 추이</h3></div><div class="pb">
+        <div class="legend" id="legend"></div>
+        <div class="badges" id="badges"></div>
+        <div class="fig" aria-label="계정별 점수 추이"><svg id="chart" role="img"></svg></div>
+        <p class="note">접속로그의 한국시각 기준 점수 궤적입니다. 같은 시각 중복 기록은 뺐습니다. 추월 예상은 최근 24시간 점수 증가 속도가 그대로 간다고 가정한 값입니다.</p>
+      </div></div>
     </section>
     <section class="view" id="v-자원" aria-labelledby="h-자원" hidden>
       <h2 id="h-자원">자원</h2>
+      <h3>계정별 생산</h3>
+      <p class="lede">막대는 하루 생산을 메탈 환산으로 나눈 것입니다. 진한 순서로 메탈, 크리스탈(x1.5), 듀테륨(x3). 오른쪽 위 털릴 각 게이지는 마지막 접속 뒤 쌓였을 자원(12시간치면 만점)과 함대 점수 비중(50%면 만점)을 6:4로 섞은 참고 값입니다. 접속로그에 함대 점수가 비어 있으면 판단을 보류하고 예상 누적 자원만 보여 줍니다. 0으로 적힌 경우는 0으로 계산합니다.</p>
+      <div class="cards" id="cards"></div>
+      <p class="hint" id="trade"></p>
       <details class="fold" id="f-prod" open><summary>자원 생산 추이 <span class="sm" id="prodsum"></span></summary><div>
     <p class="lede">접속로그에 적힌 계정별 시간당 생산(천 단위)을 최근 48시간 동안 그렸습니다. 하루당은 시간당 값에 24를 곱한 값입니다. 좁은 화면에서는 선 끝에 이름만 쓰고, 값은 표나 그래프를 눌러서 봅니다. 행성별 생산은 시트에 없어 계정 합계만 보여 줍니다. 그래프를 가리키거나 누르면 그 시각의 값이 나옵니다.</p>
     <div class="filters" id="produnit" role="group" aria-label="생산 단위"><span class="lb">단위</span><button type="button" data-u="h" aria-pressed="true">시간당</button><button type="button" data-u="d" aria-pressed="false">하루당</button></div>
@@ -464,6 +592,14 @@ function overtakes(){
 function cleanAl(s){const NONE_AL=/^(없음|해당\s*없음|이상\s*없음|none|no|nil|n\/a|-+|x)\.?$/i;const parts=String(s??'').split(/\s+\/\s+/).map(x=>x.trim()).filter(x=>x&&!NONE_AL.test(x));return [...new Set(parts)].join(' / ')}
 function alertHit(n,al){const ps=al.split(' / ');return D.rows.filter(r=>r.acc===n&&r.al&&(r.al===al||ps.includes(r.al))).pop()}
 function alertKind(s){s=String(s??'');if(/공격|attack|침공|습격|hostile|적대/i.test(s))return {k:'atk',l:'공격'};if(/정찰|espionage|spy|probe|scan|탐지/i.test(s))return {k:'spy',l:'정찰'};return {k:'etc',l:'경보'}}
+const ICON={
+score:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><polygon points="10,1.5 12.6,7.2 18.8,7.6 14,11.6 15.6,17.8 10,14.4 4.4,17.8 6,11.6 1.2,7.6 7.4,7.2" fill="var(--gold)"/></svg>',
+m:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><polygon points="2.5,8 10,4 17.5,8 10,12" fill="#d3dbe4"/><polygon points="2.5,8 10,12 10,17 2.5,13" fill="#7f8c9b"/><polygon points="10,12 17.5,8 17.5,13 10,17" fill="#a7b2bf"/></svg>',
+c:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><polygon points="10,1.5 4,7.5 10,18.5" fill="#6db6ff"/><polygon points="10,1.5 16,7.5 10,18.5" fill="#2f7fe0"/><polygon points="4,7.5 16,7.5 10,1.5" fill="#a9d6ff"/></svg>',
+d:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8C10 1.8 4.3 9.2 4.3 12.6a5.7 5.7 0 0 0 11.4 0C15.7 9.2 10 1.8 10 1.8Z" fill="#2fc3a0"/><ellipse cx="7.8" cy="12.2" rx="1.3" ry="2.2" fill="#b8f3e4"/></svg>',
+exp:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5L15 13l-5-2.2L5 13Z" fill="var(--acc)"/><path d="M7.5 14.2h5L10 18.5Z" fill="var(--gold)"/></svg>',
+al:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.2L18.6 17H1.4Z" fill="none" stroke="var(--warn)" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 7.5v4.6M10 14.2v.4" stroke="var(--warn)" stroke-width="1.9" stroke-linecap="round"/></svg>',
+late:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" fill="none" stroke="var(--mut)" stroke-width="1.8"/><path d="M10 5.5V10l3.2 2" fill="none" stroke="var(--mut)" stroke-width="1.8" stroke-linecap="round"/></svg>'};
 const kindTag=a=>`<span class="kind k-${a.k}">${a.l}</span>`;
 function eventTime(s){
   const m=String(s??'').match(/((?:\d{4}-)?\d{1,2}-\d{1,2}\s+\d{1,2}:\d{2})\s*(UTC|서버|KST|한국)/i);
@@ -498,11 +634,14 @@ function renderBanner(){
 function renderHead(){
   const a=[...M.dash.accounts].sort((x,y)=>(y.score??0)-(x.score??0)),lead=a[0],tot=M.dash.total;
   const sum24=Object.values(D.A).reduce((s,v)=>s+(v.delta||0),0);
-  $('title').textContent=`JDH 동맹 ${fmt(tot.score)||0}점`;
-  $('sub').textContent=lead?`선두는 ${lead.name}(${fmt(lead.score)}점), 최근 24시간 동맹 점수 ${sign(sum24)||'+0'}점`:'아직 기록이 없습니다';
+  $('title').textContent='JDH 동맹';
+  $('sub').textContent=lead?`선두 ${lead.name} ${fmt(lead.score)}점, 24시간 동맹 ${sign(sum24)||'+0'}점`:'아직 기록이 없습니다';
   const bh=(M.dash.exp.find(r=>r[0]==='전체')||[])[2];
-  const k=[[fmt(tot.score)||'0','동맹 점수'],[fmt(tot.prod)||'0','하루 생산(메탈 환산, 천)'],[fmt(tot.exp)||'0',`원정 누적, 블랙홀 ${fmt(bh??0)||0}`],[fmt(M.dash.open.trade??0)||'0','진행 중 거래'],[String(D.alerts.length),'최근 12시간 경보와 요청'],[String(M.dash.accounts.filter(isLate).length),'예정보다 늦은 접속']];
-  $('kpis').innerHTML=k.map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const raw=names().map(n=>D.A[n]?.raw).filter(Boolean),hs=[0,1,2].map(j=>raw.reduce((s,r)=>s+(r[j]||0),0));
+  const k1=v=>(Math.round(v*10)/10).toLocaleString('ko-KR')+'k';
+  const late=M.dash.accounts.filter(isLate).length,al=D.alerts.length;
+  const k=[['score',fmt(tot.score)||'0','동맹 점수'],['m',k1(hs[0]),'메탈 시간당'],['c',k1(hs[1]),'크리스탈 시간당'],['d',k1(hs[2]),'듀테륨 시간당'],['exp',fmt(tot.exp)||'0','원정, 블랙홀 '+(fmt(bh??0)||0)],['al',String(al),'경보, 요청 12시간',al>0],['late',String(late),'늦은 접속',late>0]];
+  $('kpis').innerHTML=k.map(([ic,b,t,bad])=>`<div class="kpi${bad?' bad':''}">${ICON[ic]}<b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
   $('legend').innerHTML=names().map(n=>`<span>${sw(n)}${esc(n)}</span>`).join('');
   const ov=overtakes();
   const allEarly=Object.values(D.A).some(d=>d.early);
@@ -528,6 +667,7 @@ function renderMine(){
 }
 
 function tick(){
+  safe(tickRoster);
   const now=Date.now(),list=M.dash.accounts.map(a=>({n:a.name,t:kst(a.next)})).filter(x=>x.t!=null);
   if(!list.length){$('next').innerHTML='<span>다음 접속 예정 정보가 없습니다</span>';return}
   const late=list.filter(x=>x.t<=now).sort((a,b)=>a.t-b.t),up=list.filter(x=>x.t>now).sort((a,b)=>a.t-b.t);
@@ -625,7 +765,7 @@ function renderCards(ti){
     const pp=d.planets>0&&day!=null?day/d.planets:null;
     return `<article class="card${meOn()&&a.name===ME?' me':''}">
 <div class="top"><span class="nm"><span class="sw" style="background:${c};width:16px;height:4px"></span>${esc(a.name)}</span>${riskEl}</div>
-<div class="tag">${meOn()&&a.name===ME?'내 계정, ':''}${esc(a.cls)}${M.gal[a.name]?', '+esc(M.gal[a.name])+'은하':''}</div>
+<div class="tag">${meOn()&&a.name===ME?'내 계정, ':''}${esc(CLSNAME[a.cls]||a.cls)}${M.gal[a.name]?', '+esc(M.gal[a.name])+'은하':''}</div>
 <div class="score"><b>${fmt(a.score)||'0'}</b>${d.delta!=null?`<span class="up">${esc(sign(d.delta))} / 24시간</span>`:''}</div>
 ${spark(d.series,c)}
 <div class="row"><span>순위</span><b>${a.rank!=null?fmt(a.rank)+'위':'없음'}</b></div>
@@ -858,7 +998,7 @@ function renderOps(){
   $('alerts').innerHTML=`<h3>최근 12시간</h3>${al?`<ul class="list">${al}</ul>`:'<p class="empty">경보와 요청이 없습니다.</p>'}<h3 style="margin-top:18px">우편함</h3>${mail?`<ul class="list">${mail}</ul>`:'<p class="empty">모든 우편함이 비어 있습니다.</p>'}`;
   const tt=tradeTimes().filter(t=>!t.cancel),open=tt.filter(t=>!t.fin),recent=tt.filter(t=>t.fin&&t.e!=null&&t.e>now),older=tt.length-open.length-recent.length;
   const urgent=open.filter(t=>t.e!=null&&t.e-now<24*HR).length;
-  $('ovdeals').innerHTML=`<h3>협의 요약</h3><p>진행 중 거래 ${open.length}건${urgent?`, <span class="warn">기한 24시간 안 ${urgent}건</span>`:''}<br>유효 표적 예약 ${esc(M.dash.open.tgt||'0')}건, 진행 중 ACS ${fmt(M.dash.open.acs??0)||0}건</p><a href="#협의">협의 화면에서 보기</a>`;
+  $('ovdeals').innerHTML=`<p>진행 중 거래 ${open.length}건${urgent?`, <span class="warn">기한 24시간 안 ${urgent}건</span>`:''}<br>유효 표적 예약 ${esc(M.dash.open.tgt||'0')}건, 진행 중 ACS ${fmt(M.dash.open.acs??0)||0}건</p><a href="#협의">협의 화면에서 보기</a>`;
   const bar=t=>{
     if(t.e==null)return `<li><b>${esc(t.who)}</b> <span class="t">${esc(t.qty)}</span><span class="sm">합의 시각이 없어 72시간 계산 불가, ${esc(t.state||'상태 없음')}</span></li>`;
     const left=t.e-now,f=Math.max(0,Math.min(1,left/T72)),red=!t.fin&&left<24*HR;
@@ -977,8 +1117,8 @@ for(const k of ['m','c','d']){const s=$('p'+k);s.addEventListener('pointermove',
 $('produnit').addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(!b)return;PU=b.dataset.u;for(const x of $('produnit').querySelectorAll('button[data-u]'))x.setAttribute('aria-pressed',String(x===b));prodOut();safe(drawProd)});
 
 function render(){
-  try{renderNav();renderAccts()}catch(e){console.error(e)}
   try{D=derive()}catch(e){console.error(e)}
+  try{renderNav();renderAccts();renderRoster()}catch(e){console.error(e)}
   let ti={per:{},line:''};try{ti=tradeInfo()}catch(e){console.error(e)}
   safe(renderBanner);safe(renderHead);safe(renderMine);safe(renderGrowth);safe(()=>renderCards(ti));safe(renderDet);safe(renderWork);safe(renderFields);safe(renderExp);safe(renderOps);safe(renderFeed);drawAll();safe(tick);setStatus();
 }
@@ -1053,11 +1193,60 @@ function route(scroll){
   requestAnimationFrame(()=>drawAll());
 }
 window.addEventListener('hashchange',()=>route(true));
+helpify();
 /* 오른쪽 계정 목록 (오게임 행성 목록 자리) */
 function renderAccts(){
-  const now=Date.now(),acc=M.dash.accounts;
-  $('accts').innerHTML=`<button type="button" class="acct" data-n="" aria-pressed="${String(!ME)}"><b>전체 동맹</b><span class="r">점수 ${fmt(M.dash.total.score)||0}</span></button>`+acc.map(a=>{const lt=kst(a.last),nt=kst(a.next),late=isLate(a);return `<button type="button" class="acct" data-n="${esc(a.name)}" aria-pressed="${String(ME===a.name)}">${sw(a.name)}<b>${esc(a.name)}</b><span class="r">${esc(CLSNAME[a.cls]||a.cls||'')} ${fmt(a.score)||0}점 ${a.rank?fmt(a.rank)+'위':''}</span><span class="r">${lt!=null?'마지막 '+hm(lt):''}${nt!=null?(late?` <span class="warn">예정 ${hm(nt)} 지남</span>`:` 다음 ${hm(nt)}`):''}</span></button>`}).join('');
+  const acc=M.dash.accounts;
+  $('accts').innerHTML=`<button type="button" class="acct" data-n="" aria-pressed="${String(!ME)}"><span class="orb" style="--c:var(--mut)"><i></i></span><b>전체 동맹</b><span class="r">${fmt(M.dash.total.score)||0}점</span></button>`+acc.map((a,i)=>{const nt=kst(a.next),late=isLate(a);return `<button type="button" class="acct${late?' late':''}" data-n="${esc(a.name)}" aria-pressed="${String(ME===a.name)}"><span class="orb" style="--c:${COLORS[i]??'var(--mut)'}"><i></i></span><b>${esc(a.name)}</b><span class="r">${fmt(a.score)||0}점${a.rank?', '+fmt(a.rank)+'위':''}</span><span class="r${late?' warn':''}">${nt!=null?(late?'예정 '+hm(nt)+' 지남':'다음 '+hm(nt)):'예정 없음'}</span></button>`}).join('');
 }
+/* 개요 함장 목록: 행성 둘레 고리는 마지막 접속부터 다음 접속까지 지난 비율, 늦으면 빨간 고리 */
+function renderRoster(){
+  const acc=M.dash.accounts;if(!acc.length){$('roster').innerHTML='<p class="empty pb">대시보드에서 계정 정보를 읽지 못했습니다.</p>';return}
+  const order=acc.map((a,i)=>[a,i]).sort((x,y)=>(y[0].score??0)-(x[0].score??0));if(meOn())order.sort((x,y)=>(y[0].name===ME)-(x[0].name===ME));
+  $('roster').innerHTML=order.map(([a,i])=>{
+    const d=D.A[a.name]||{},rk=riskOf(a,d),c=COLORS[i]??'var(--mut)',ak=a.alert?alertKind(a.alert):null;
+    const risk=!rk?'<span class="risk">털릴 각 기록 부족</span>':rk.hold?`<span class="risk" title="${esc(rk.why)}">털릴 각 판단 보류</span>`:`<span class="risk${rk.v>=0.65?' hi':''}" title="${esc('함대 비중 '+pct(rk.fs)+(rk.pile!=null?', 예상 누적 자원 약 '+fmt(rk.pile)+'천':''))}">털릴 각 <span class="g"><i style="width:${Math.max(4,100*rk.v).toFixed(0)}%;background:${rk.v>=0.65?'var(--warn)':rk.v>=0.35?'var(--c2)':'var(--acc)'}"></i></span>${rk.lab}</span>`;
+    return `<div class="cmd${meOn()&&a.name===ME?' me':''}" data-n="${esc(a.name)}">
+<span class="orb" style="--c:${c}"><i></i></span>
+<div class="who"><b>${esc(a.name)}${ak?kindTag(ak):''}</b><span>${esc(CLSNAME[a.cls]||a.cls||'')}${M.gal[a.name]?', '+esc(M.gal[a.name])+'은하':''}${a.rank!=null?', '+fmt(a.rank)+'위':''}</span></div>
+<div class="sc"><b>${fmt(a.score)||'0'}</b><span>${d.delta!=null?esc(sign(d.delta))+' / 24시간':'24시간 기록 부족'}</span></div>
+<div class="mil">${d.fleet!=null?`<b>${fmt(d.fleet)}</b>`:'<b class="none">기록 없음</b>'}<span>군사 점수</span></div>
+<div class="nx"><b></b><span></span></div>
+<div class="rk">${risk}</div></div>`}).join('');
+  tickRoster();
+}
+function tickRoster(){
+  const now=Date.now();
+  for(const el of document.querySelectorAll('#roster .cmd')){
+    const a=M.dash.accounts.find(x=>x.name===el.dataset.n);if(!a)continue;
+    const lt=kst(a.last),nt=kst(a.next),late=isLate(a),b=el.querySelector('.nx b'),sp=el.querySelector('.nx span'),orb=el.querySelector('.orb');
+    el.classList.toggle('late',late);
+    if(nt==null){b.textContent='예정 없음';sp.textContent=lt!=null?'마지막 '+hm(lt):'';orb.style.setProperty('--p',0);continue}
+    if(now<nt){b.textContent=hm(nt);sp.textContent='다음 접속, '+until(nt);orb.style.setProperty('--p',lt!=null&&nt>lt?Math.min(1,Math.max(0,(now-lt)/(nt-lt))).toFixed(3):0)}
+    else{b.textContent='+'+span(now-nt);sp.textContent=(late?'지연, 예정 ':'곧 접속, 예정 ')+hm(nt);orb.style.setProperty('--p',1)}
+  }
+}
+/* 고정 설명 문단은 제목 옆 물음표 버튼으로 옮긴다(화면 글 줄이기) */
+function helpify(){
+  for(const p of document.querySelectorAll('.view p.lede, .view p.note')){
+    if(p.id||p.querySelector('[id]'))continue;
+    const txt=p.textContent.trim();if(!txt)continue;
+    let h=null,el=p;
+    while(el&&!h){
+      for(let q=el.previousElementSibling;q;q=q.previousElementSibling){if(/^H[23]$/.test(q.tagName)){h=q;break}if(q.classList.contains('ph')){h=q.querySelector('h3,h2');break}}
+      if(h)break;el=el.parentElement;if(!el||el.classList.contains('view'))break;
+      if(el.tagName==='DETAILS'){h=el.querySelector(':scope>summary');break}
+    }
+    if(!h){const v=p.closest('.view');h=v&&v.querySelector('h2')}
+    if(!h)continue;
+    let b=h.querySelector(':scope>.qi');
+    if(!b){b=document.createElement('button');b.type='button';b.className='qi';b.textContent='?';b.dataset.t='';b.dataset.h=(h.childNodes[0]?.textContent||h.textContent).trim();b.setAttribute('aria-label',b.dataset.h+' 설명 보기');h.appendChild(b)}
+    b.dataset.t+=(b.dataset.t?'\n\n':'')+txt;p.hidden=true;
+  }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button.qi');if(!b)return;e.preventDefault();e.stopPropagation();const dl=$('info');$('info-h').textContent=b.dataset.h;$('info-sub').textContent='';$('info-t').textContent=b.dataset.t;dl.showModal()});
+$('chip').addEventListener('click',()=>{const c=$('chip');c.setAttribute('aria-expanded',String(c.getAttribute('aria-expanded')!=='true'))});
+document.addEventListener('click',e=>{const d=$('set');if(d.open&&!d.contains(e.target))d.open=false});
 $('accts').addEventListener('click',e=>{const b=e.target.closest('button.acct');if(!b)return;ME=b.dataset.n;try{localStorage.setItem('jdh-me',ME)}catch(err){}$('me').value=ME;render()});
 /* 위에 붙는 경보 막대와 휴대폰 메뉴 높이를 기억해 왼쪽 메뉴 위치를 맞춘다 */
 if(window.ResizeObserver){new ResizeObserver(()=>document.documentElement.style.setProperty('--sth',$('sticky').offsetHeight+'px')).observe($('sticky'))}
