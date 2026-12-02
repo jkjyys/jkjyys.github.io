@@ -9,7 +9,7 @@ BASE = "https://s279-en.ogame.gameforge.com/api"
 ALLY_TAG = "JDH"
 OURS = ["Lord Beid", "lulth", "sh3039", "Genesis"]   # 동맹 명단이 비어 있을 때의 예비 목록
 NEAR_SYSTEMS = 15                                     # 우리 행성 기준 같은 은하 앞뒤 몇 태양계까지 근처로 볼지
-NEAR_LIMIT = 25
+NEAR_LIMIT = 15
 HIST_DAYS = 30
 # 전체 행성 목록(universe.xml)은 1주에 한 번 갱신돼 새 행성이 늦게 나온다. 그 사이에는 동맹 공유 시트의 읽기 전용 공개 사본에서 우리 행성 좌표를 읽는다.
 PUB_SHEET = "1JPWkjzaSXBssGbWADG87Q3c0KtlvGj07IjwVODIFpE0"
