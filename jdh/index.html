@@ -430,7 +430,7 @@ table.og .cat{font-family:inherit;font-weight:400}
     </section>
     <section class="view" id="v-서버" aria-labelledby="h-서버" hidden>
       <h2 id="h-서버">서버 순위</h2>
-      <p class="lede">OGame 공개 통계(로그인 없이 읽는 서버 API)를 GitHub가 1시간마다 받아 저장한 값입니다. 순위는 게임에서 1시간마다, 플레이어와 동맹 목록은 하루마다 갱신됩니다. 게임은 지난 기록을 주지 않아서 추이는 수집을 시작한 때부터 쌓입니다. 근처 플레이어는 우리 행성과 같은 은하에서 앞뒤 15태양계 안에 행성이 있는 플레이어를 가까운 순서로 보여 줍니다. 전체 행성 목록은 게임에서 1주에 한 번만 갱신돼 최근에 생긴 행성은 늦게 나타납니다.</p>
+      <p class="lede">OGame 공개 통계(로그인 없이 읽는 서버 API)를 GitHub가 1시간마다 받아 저장한 값입니다. 군사 점수는 Highscore의 Military 점수이고 함선만 센 값이 아닐 수 있어 참고 지표로 씁니다. 원본 시각이 3시간보다 오래되면 털릴 각에 쓰지 않고 판단 보류로 둡니다. 순위는 게임에서 1시간마다, 플레이어와 동맹 목록은 하루마다 갱신됩니다. 게임은 지난 기록을 주지 않아서 추이는 수집을 시작한 때부터 쌓입니다. 근처 플레이어는 우리 행성과 같은 은하에서 앞뒤 15태양계 안에 행성이 있는 플레이어를 가까운 순서로 보여 줍니다. 전체 행성 목록은 게임에서 1주에 한 번만 갱신돼 최근에 생긴 행성은 늦게 나타납니다.</p>
       <div id="srv"><p class="empty">공개 통계를 아직 받지 못했습니다. 첫 수집 뒤 몇 분 안에 나타납니다.</p></div>
     </section>
     <section class="view" id="v-자원" aria-labelledby="h-자원" hidden>
@@ -790,8 +790,8 @@ function goalLine(a,d){
 function riskOf(a,d){
   const lt=kst(a.last)??d.lastT;if(lt==null)return null;
   const h=Math.max(0,(Date.now()-lt)/HR),acc=Math.min(1,h/12),pile=d.rawH!=null?d.rawH*h:null;
-  const fleet=ogMil(a.name)??d.fleet;
-  if(fleet==null||!(a.score>0))return {hold:true,h,pile,why:fleet==null?'함대 점수 미기록':'점수 없음'};
+  const fleet=ogMil(a.name);
+  if(fleet==null||!(a.score>0))return {hold:true,h,pile,why:fleet==null?(OG?'공개 통계 군사 점수가 없거나 3시간 넘게 지남':'공개 통계 수집 전'):'점수 없음'};
   const fs=fleet/a.score,v=0.6*acc+0.4*Math.min(1,fs/0.5);
   return {hold:false,v,h,pile,fs,lab:v>=0.65?'높음':v>=0.35?'보통':'낮음'};
 }
@@ -806,8 +806,8 @@ function renderCards(ti){
     const bal=tr?[tr.sur>=0?`남는 자원 ${RES[tr.sur]}`:'',tr.def>=0?`부족 ${RES[tr.def]}`:''].filter(Boolean).join(', ')||'생산 비율이 동맹 평균과 비슷':'생산 기록 부족';
     const rk=riskOf(a,d);
     const pileTxt=rk&&rk.pile!=null?`예상 누적 자원 약 ${fmt(rk.pile)}천`:'누적 자원 계산 불가';
-    const riskEl=!rk?`<span class="risk">털릴 각 데이터 부족</span>`:rk.hold?`<span class="risk" title="${esc(rk.why+', '+pileTxt)}">털릴 각 판단 보류</span>`:`<span class="risk${rk.v>=0.65?' hi':''}" title="${esc(`마지막 접속 ${span(rk.h*HR)} 전, ${pileTxt}, 함대 비중 ${pct(rk.fs)}`)}">털릴 각 <span class="g"><i style="width:${Math.max(4,100*rk.v).toFixed(0)}%;background:${rk.v>=0.65?'var(--warn)':rk.v>=0.35?'var(--c2)':'var(--acc)'}"></i></span>${rk.lab}</span>`;
-    const riskRow=!rk?'':rk.hold?`<div class="row"><span>털릴 각</span><b>판단 보류, ${esc(rk.why)}</b></div><div class="row"><span></span><span>${esc(pileTxt)}</span></div>`:`<div class="row"><span>털릴 각 근거</span><b>함대 비중 ${pct(rk.fs)}, ${esc(pileTxt)}</b></div>`;
+    const riskEl=!rk?`<span class="risk">털릴 각 데이터 부족</span>`:rk.hold?`<span class="risk" title="${esc(rk.why+', '+pileTxt)}">털릴 각 판단 보류</span>`:`<span class="risk${rk.v>=0.65?' hi':''}" title="${esc(`마지막 접속 ${span(rk.h*HR)} 전, ${pileTxt}, 군사 점수 비중 ${pct(rk.fs)}`)}">털릴 각 <span class="g"><i style="width:${Math.max(4,100*rk.v).toFixed(0)}%;background:${rk.v>=0.65?'var(--warn)':rk.v>=0.35?'var(--c2)':'var(--acc)'}"></i></span>${rk.lab}</span>`;
+    const riskRow=!rk?'':rk.hold?`<div class="row"><span>털릴 각</span><b>판단 보류, ${esc(rk.why)}</b></div><div class="row"><span></span><span>${esc(pileTxt)}</span></div>`:`<div class="row"><span>털릴 각 근거</span><b>군사 점수 비중 ${pct(rk.fs)}, ${esc(pileTxt)}</b></div>`;
     const ak=a.alert?alertKind(a.alert):null,aRow=a.alert?(()=>{const hit=alertHit(a.name,a.alert);return `<div class="row"><span>${kindTag(ak)}${hit?esc(agoShort(hit.t))+' 기록':'기록 시각 모름'}</span></div><div class="sm" style="margin-top:-6px">원문 ${esc(a.alert)}</div>`})():'';
     const pp=d.planets>0&&day!=null?day/d.planets:null;
     return `<article class="card${meOn()&&a.name===ME?' me':''}">
@@ -1250,12 +1250,12 @@ function renderRoster(){
   const order=acc.map((a,i)=>[a,i]).sort((x,y)=>(y[0].score??0)-(x[0].score??0));if(meOn())order.sort((x,y)=>(y[0].name===ME)-(x[0].name===ME));
   $('roster').innerHTML=order.map(([a,i])=>{
     const d=D.A[a.name]||{},rk=riskOf(a,d),c=COLORS[i]??'var(--mut)',ak=a.alert?alertKind(a.alert):null;
-    const risk=!rk?'<span class="risk">털릴 각 기록 부족</span>':rk.hold?`<span class="risk" title="${esc(rk.why)}">털릴 각 판단 보류</span>`:`<span class="risk${rk.v>=0.65?' hi':''}" title="${esc('함대 비중 '+pct(rk.fs)+(rk.pile!=null?', 예상 누적 자원 약 '+fmt(rk.pile)+'천':''))}">털릴 각 <span class="g"><i style="width:${Math.max(4,100*rk.v).toFixed(0)}%;background:${rk.v>=0.65?'var(--warn)':rk.v>=0.35?'var(--c2)':'var(--acc)'}"></i></span>${rk.lab}</span>`;
+    const risk=!rk?'<span class="risk">털릴 각 기록 부족</span>':rk.hold?`<span class="risk" title="${esc(rk.why)}">털릴 각 판단 보류</span>`:`<span class="risk${rk.v>=0.65?' hi':''}" title="${esc('군사 점수 비중 '+pct(rk.fs)+(rk.pile!=null?', 예상 누적 자원 약 '+fmt(rk.pile)+'천':''))}">털릴 각 <span class="g"><i style="width:${Math.max(4,100*rk.v).toFixed(0)}%;background:${rk.v>=0.65?'var(--warn)':rk.v>=0.35?'var(--c2)':'var(--acc)'}"></i></span>${rk.lab}</span>`;
     return `<div class="cmd${meOn()&&a.name===ME?' me':''}" data-n="${esc(a.name)}">
 <span class="orb" style="--c:${c}"><i></i></span>
 <div class="who"><b>${esc(a.name)}${ak?kindTag(ak):''}</b><span>${esc(CLSNAME[a.cls]||a.cls||'')}${M.gal[a.name]?', '+esc(M.gal[a.name])+'은하':''}${a.rank!=null?', '+fmt(a.rank)+'위':''}</span></div>
 <div class="sc"><b>${fmt(a.score)||'0'}</b><span>${d.delta!=null?esc(sign(d.delta))+' / 24시간':'24시간 기록 부족'}</span></div>
-<div class="mil">${(ogMil(a.name)??d.fleet)!=null?`<b>${fmt(ogMil(a.name)??d.fleet)}</b>`:'<b class="none">기록 없음</b>'}<span>군사 점수${ogMil(a.name)!=null&&ogAcc(a.name)?.hs?.military?.rank?', '+fmt(ogAcc(a.name).hs.military.rank)+'위':''}</span></div>
+<div class="mil">${ogMil(a.name)!=null?`<b>${fmt(ogMil(a.name))}</b><span>군사 점수, ${esc(hm(ogStamp()))} 기준</span>`:`<b class="none">${OG?'오래됨':'수집 전'}</b><span>군사 점수</span>`}</div>
 <div class="nx"><b></b><span></span></div>
 <div class="rk">${risk}</div></div>`}).join('');
   tickRoster();
@@ -1288,7 +1288,7 @@ function renderTiles(){
   const sum24=Object.values(D.A).reduce((s,v)=>s+(v.delta||0),0);
   const tots=acc.map(a=>{const p=D.A[a.name]?.prod;return p?p[0]+p[1]+p[2]:(a.prod||0)}),pmax=Math.max(1,...tots);
   const bars=`<span class="mbars" aria-hidden="true">${acc.map((a,i)=>`<i style="width:${(100*tots[i]/pmax).toFixed(1)}%;background:${COLORS[i]??'var(--mut)'}"></i>`).join('')}</span>`;
-  const fl=acc.map(a=>ogMil(a.name)??D.A[a.name]?.fleet).filter(v=>v!=null),flSum=fl.reduce((s,v)=>s+v,0);
+  const fl=acc.map(a=>ogMil(a.name)).filter(v=>v!=null),flSum=fl.reduce((s,v)=>s+v,0);
   const col=M.col||[],kept=col.filter(c=>keepOf(c.keep)!=='drop').length,pl=acc.reduce((s,a)=>s+(D.A[a.name]?.planets||0),0);
   const vsum=Object.values(D.A).reduce((s,v)=>s+(v.vsum||0),0),vk=Object.values(D.A).reduce((s,v)=>s+(v.vk||0),0),bh=(M.dash.exp.find(r=>r[0]==='전체')||[])[2];
   const f=feedItems()[0];let ftxt='';if(f){const tmp=document.createElement('div');tmp.innerHTML=f.html;ftxt=f.accs.join(', ')+' '+tmp.textContent.trim()}
@@ -1298,7 +1298,7 @@ function renderTiles(){
     T('협의','협의','거래 '+open.length+'건',`표적 ${M.dash.open.tgt||0}, ACS ${fmt(M.dash.open.acs??0)||0}${urgent?', 기한 임박 '+urgent:''}`,urgent?'bad':'')+
     T('점수','점수 추이',sign(sum24)||'+0','24시간 동맹 점수','',miniScore())+
     T('자원','자원',(fmt(tot.prod)||'0')+'천','하루 생산, 메탈 환산','',bars)+
-    T('함대','함대와 기지',fl.length?fmt(flSum):'기록 없음',fl.length?`군사 점수 합계, ${fl.length}계정`:'군사 점수 기록 대기')+
+    T('함대','함대와 기지',fl.length?fmt(flSum):'기록 없음',fl.length?`군사 점수 합계, ${hm(ogStamp())} 기준`:(OG?'공개 통계가 3시간 넘게 지남':'공개 통계 수집 전'))+
     T('은하','은하','식민지 '+col.length+'곳',`유지 ${kept}곳, 행성 ${pl}개`)+
     T('서버','서버 순위',OG?.ally?.rank?`동맹 ${fmt(OG.ally.rank)}위`:'수집 대기',OG?(()=>{const b=(OG?.accounts||[]).filter(a=>a.hs?.total?.rank).sort((x,y)=>x.hs.total.rank-y.hs.total.rank)[0];return b?`${b.name} ${fmt(b.hs.total.rank)}위, 1시간마다 갱신`:'공개 통계 1시간마다 갱신'})():'공개 통계 첫 수집 전')+
     T('활동','최근 활동',f?agoShort(f.t):'기록 없음',ftxt);
@@ -1309,7 +1309,10 @@ let OG=null;
 const OG_URLS=['https://raw.githubusercontent.com/jkjyys/jkjyys.github.io/main/jdh/data/ogame.json','data/ogame.json'];
 async function pullOG(){for(const u of OG_URLS){try{const r=await fetch(u+'?t='+Math.floor(Date.now()/300000),{cache:'no-store'});if(!r.ok)continue;const j=await r.json();if(!j||!j.accounts)continue;OG=j;safe(renderServer);safe(renderTiles);safe(renderRoster);return}catch(e){}}}
 const ogAcc=n=>OG?.accounts?.find(a=>a.name===n);
-const ogMil=n=>ogAcc(n)?.hs?.military?.score??null;
+const OG_FRESH=3*HR;
+const ogStamp=()=>{const t=Date.parse(OG?.stamps?.military||OG?.stamps?.total||'');return isFinite(t)?t:null};
+const ogFresh=()=>{const t=ogStamp();return t!=null&&Date.now()-t<=OG_FRESH};
+const ogMil=n=>ogFresh()?(ogAcc(n)?.hs?.military?.score??null):null;
 const OGSTAT={i:'비활성',I:'장기 비활성',v:'휴가',b:'정지',a:'관리자',o:'무법자'};
 const ogStat=s=>String(s||'').split('').map(c=>OGSTAT[c]?`<span class="cat${c==='v'||c==='i'||c==='I'?'':' al'}">${OGSTAT[c]}</span>`:'').join('');
 const ogCell=h=>h?`${fmt(h.score)}<span class="sm">${fmt(h.rank)}위</span>`:'<span class="mute">없음</span>';
@@ -1321,7 +1324,7 @@ function renderServer(){
   const nearRows=(OG.near||[]).map(n=>{const m=n.hs?.military?.score||0,act=!/[iIvb]/.test(n.status||''),hot=act&&n.dist<=5&&m>ourMax;return `<tr${act?'':' class="idle"'}><th scope="row">${esc(n.name)}${n.ally?` <span class="mute">[${esc(n.ally)}]</span>`:''} ${ogStat(n.status)}</th><td>${ogCell(n.hs?.total)}</td><td class="${hot?'warn':''}">${ogCell(n.hs?.military)}</td><td>${esc(n.at)}<span class="sm">${n.dist?`${esc(n.to)}에서 ${n.dist}태양계`:`${esc(n.to)}와 같은 태양계`}</span></td></tr>`}).join('');
   const top=(OG.top||[]).map(t=>`<li><span class="t">${fmt(t.hs?.total?.rank)}위</span><b>${esc(t.name)}</b>${t.ally?` <span class="mute">[${esc(t.ally)}]</span>`:''}<span class="sm">${fmt(t.hs?.total?.score)}점, 군사 ${fmt(t.hs?.military?.score)||0}</span></li>`).join('');
   const atop=(OG.allyTop||[]).map(t=>`<li${al&&t.tag===al.tag?' class="mine"':''}><span class="t">${fmt(t.rank)}위</span><b>[${esc(t.tag)}]</b> ${esc(t.name)}<span class="sm">${fmt(t.score)}점</span></li>`).join('');
-  $('srv').innerHTML=`<p class="srvline">${esc(sv.name||'')} 서버, 플레이어 ${fmt(OG.players)}명, 동맹 ${fmt(OG.alliances)}개${al?`. 우리 동맹 [${esc(al.tag)}] <b>${fmt(al.rank)}위</b>, ${fmt(al.score)}점, ${al.members}명`:''}. 순위 기준 ${isFinite(st)?esc(md(st)+' '+hm(st)):'시각 모름'} (한국시각)</p>
+  $('srv').innerHTML=`${ogFresh()?'':'<p class="srvline warn">공개 통계가 3시간 넘게 갱신되지 않아 군사 점수를 털릴 각에 쓰지 않습니다.</p>'}<p class="srvline">${esc(sv.name||'')} 서버, 플레이어 ${fmt(OG.players)}명, 동맹 ${fmt(OG.alliances)}개${al?`. 우리 동맹 [${esc(al.tag)}] <b>${fmt(al.rank)}위</b>, ${fmt(al.score)}점, ${al.members}명`:''}. 순위 기준 ${isFinite(st)?esc(md(st)+' '+hm(st)):'시각 모름'} (한국시각)</p>
 <h3>우리 계정 공식 순위</h3><div class="scroll"><table class="hm og"><thead><tr><th></th><th>총점</th><th>경제</th><th>연구</th><th>군사</th><th>함선 수</th><th>군사 파괴</th><th>군사 손실</th></tr></thead><tbody>${accRows||'<tr><td colspan="8">동맹 명단을 찾지 못했습니다</td></tr>'}</tbody></table></div>
 <h3>근처 플레이어</h3>${nearRows?`<div class="scroll"><table class="hm og"><thead><tr><th></th><th>총점</th><th>군사</th><th>위치</th></tr></thead><tbody>${nearRows}</tbody></table></div><p class="sm" style="margin-top:6px">가까운 순서입니다. 빨간 군사 점수는 5태양계 안에 있는 활동 중인 플레이어 가운데 우리 계정 최고 군사 점수보다 큰 경우입니다. 흐린 줄은 비활성이나 휴가 중인 플레이어입니다.</p>`:'<p class="empty">근처에 다른 플레이어 행성이 없습니다.</p>'}
 <div class="srvcols"><div><h3>서버 상위 10</h3><ul class="list">${top}</ul></div><div><h3>동맹 상위 10</h3><ul class="list">${atop}</ul></div></div>`;
