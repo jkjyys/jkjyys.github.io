@@ -482,7 +482,7 @@ table.og th[scope=row] .cat{margin:0 0 0 6px}
     </section>
     <section class="view two" id="v-은하" aria-labelledby="h-은하" hidden>
       <h2 id="h-은하" class="full">은하</h2>
-      <div><h3>은하 지도</h3><p class="lede">점 하나가 개척한 식민지이고, 크기는 화면 최대 필드입니다. 띠 왼쪽 이름이 그 은하 담당입니다. 테두리만 있는 점은 포기한 곳입니다.</p>
+      <div><h3>식민지 지도</h3><p class="lede">Universum 8은 1은하 400태양계(영문 위키)라서 띠 하나가 계정 하나입니다. 점 하나가 개척한 식민지이고, 가로 위치는 태양계 번호, 크기는 화면 최대 필드입니다. 테두리만 있는 점은 포기한 곳입니다.</p>
     <div class="fig map" aria-label="은하별 식민지 위치"><svg id="map" role="img"></svg></div></div>
   <div><h3>식민지 필드</h3><p class="lede">세로 눈금이 역할별 하한(공유 시트 설정 B6, B7, 처음 값 160)입니다.</p><div id="fields"></div><p class="note" id="colstat"></p><div id="colinfo" style="margin-top:16px"></div></div>
     </section>
@@ -984,19 +984,19 @@ function renderWork(){
 
 function drawMap(){
   const s=$('map'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
-  const L=W<520?74:96,R=14,T=6,B=24,rh=(H-T-B)/6,x=v=>L+(v-1)/498*(W-L-R);
-  const by={};for(const [n,gx] of Object.entries(M.gal||{}))if(gx)(by[gx]??=[]).push(n);
+  const SYS=400,N=names(),rows=Math.max(1,N.length);
+  const L=W<520?98:108,R=14,T=6,B=24,rh=(H-T-B)/rows,x=v=>L+(v-1)/(SYS-1)*(W-L-R);
   let g='';
-  for(const v of [1,100,200,300,400,499])g+=`<text x="${x(v)}" y="${H-6}" text-anchor="middle">${v}</text>`;
-  for(let gx=1;gx<=6;gx++){
-    const cy=T+rh*(gx-1)+rh/2,own=by[gx]||[];
-    g+=`<rect x="${L}" y="${cy-rh/2+3}" width="${W-L-R}" height="${rh-6}" rx="6" style="fill:${own.length?colorOf(own[0]):'var(--ink)'};fill-opacity:${own.length?.1:.03}"/>`;
-    g+=`<text x="${L-10}" y="${cy-2}" text-anchor="end" class="lab">${gx}은하</text><text x="${L-10}" y="${cy+13}" text-anchor="end">${esc(own.join(', ').slice(0,12)||'담당 없음')}</text>`;
-  }
+  for(const v of [1,100,200,300,400])g+=`<text x="${x(v)}" y="${H-6}" text-anchor="middle">${v}</text>`;
+  N.forEach((n,i)=>{
+    const cy=T+rh*i+rh/2,k=(M.col||[]).filter(c=>c.acc===n&&keepOf(c.keep)!=='drop').length,gs=(M.gal||{})[n];
+    g+=`<rect x="${L}" y="${cy-rh/2+3}" width="${W-L-R}" height="${rh-6}" rx="6" style="fill:${colorOf(n)};fill-opacity:.1"/>`;
+    g+=`<text x="${L-10}" y="${cy-2}" text-anchor="end" class="lab">${esc(/[^\x00-\x7f]/.test(n)?n.slice(0,6):n.slice(0,10))}</text><text x="${L-10}" y="${cy+13}" text-anchor="end">${esc('식민지 '+k+'곳')}</text>`;
+  });
   for(const c of M.col||[]){
     const m=String(c.coord).match(/(\d+):(\d+):(\d+)/);if(!m)continue;
-    const gx=+m[1],sy=+m[2];if(gx<1||gx>6||sy<1||sy>499)continue;
-    const cy=T+rh*(gx-1)+rh/2,r=Math.max(3,Math.min(9,((c.f||200)-180)/14)),drop=keepOf(c.keep)==='drop';
+    const sy=+m[2],i=N.indexOf(c.acc);if(i<0||sy<1||sy>SYS)continue;
+    const cy=T+rh*i+rh/2,r=Math.max(3,Math.min(9,((c.f||200)-150)/14)),drop=keepOf(c.keep)==='drop';
     g+=`<circle cx="${x(sy).toFixed(1)}" cy="${cy}" r="${r.toFixed(1)}" style="fill:${drop?'none':colorOf(c.acc)};stroke:${drop?colorOf(c.acc):'var(--bg)'};stroke-width:${drop?2:1.5}"><title>${esc(c.coord+' '+c.acc+' '+fmt(c.f)+'칸'+(drop?' 포기':''))}</title></circle>`;
   }
   s.innerHTML=g;
