@@ -11,6 +11,8 @@ OURS = ["Lord Beid", "lulth", "sh3039", "Genesis"]   # 동맹 명단이 비어 �
 NEAR_SYSTEMS = 15                                     # 우리 행성 기준 같은 은하 앞뒤 몇 태양계까지 근처로 볼지
 NEAR_LIMIT = 15
 HIST_DAYS = 30
+NEAR_KEEP_DAYS = 8                                    # 근처 플레이어 점수 기록은 8일치만 남긴다(파일 크기)
+CHG_HOURS = 24                                        # 변화량을 잴 기준 시간
 # 전체 행성 목록(universe.xml)은 1주에 한 번 갱신돼 새 행성이 늦게 나온다. 그 사이에는 동맹 공유 시트의 읽기 전용 공개 사본에서 우리 행성 좌표를 읽는다.
 PUB_SHEET = "1JPWkjzaSXBssGbWADG87Q3c0KtlvGj07IjwVODIFpE0"
 TYPES = {0: "total", 1: "economy", 2: "research", 3: "military", 4: "milLost", 5: "milBuilt", 6: "milDestroyed", 7: "honor"}
@@ -148,27 +150,63 @@ def main():
     ally_out = None
     if ally:
         ally_out = {"id": ally["id"], "tag": ally["tag"], "name": ally["name"], "members": len(ally["members"]), **ally_rank.get(ally["id"], {})}
-    data = {"fetched": now.isoformat(), "source": BASE, "server": {k: sd.get(k) for k in ("name", "number", "language", "speed", "speedFleetPeaceful", "speedFleetWar", "galaxies", "systems", "debrisFactor", "version") if k in sd},
-            "stamps": stamps, "universe": uni_stamp, "players": len(players), "alliances": len(allys), "ally": ally_out, "accounts": accounts, "near": near, "top": top,
-            "allyTop": [{"tag": allys.get(i, {}).get("tag", "?"), "name": allys.get(i, {}).get("name", "?"), **r} for i, r in sorted(ally_rank.items(), key=lambda kv: kv[1]["rank"])[:10]]}
-    with open(os.path.join(OUT, "ogame.json"), "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-    # 시간별 기록: 순위 갱신 시각이 바뀐 때만 한 줄 추가
+    # 시간별 기록: 순위 갱신 시각이 바뀐 때만 한 줄 추가. 우리 계정(a)과 근처 플레이어(n, id 기준)의 [총점, 군사 점수]
     hp = os.path.join(OUT, "ogame_history.json")
     try:
         hist = json.load(open(hp, encoding="utf-8"))
     except Exception:  # noqa: BLE001
         hist = []
     st = stamps.get("total")
+    tot = lambda c: c["hs"].get("total", {}).get("score")
+    mil = lambda c: c["hs"].get("military", {}).get("score")
     if st and (not hist or hist[-1].get("t") != st):
-        row = {"t": st, "a": {c["name"]: [c["hs"].get("total", {}).get("score"), c["hs"].get("total", {}).get("rank"), c["hs"].get("military", {}).get("score"), c["hs"].get("military", {}).get("rank")] for c in accounts}}
+        row = {"t": st, "a": {c["name"]: [tot(c), c["hs"].get("total", {}).get("rank"), mil(c), c["hs"].get("military", {}).get("rank")] for c in accounts},
+               "n": {c["id"]: [tot(c), mil(c)] for c in near}}
         if ally_out:
             row["ally"] = [ally_out.get("score"), ally_out.get("rank")]
         hist.append(row)
         cut = now.timestamp() - HIST_DAYS * 86400
+        ncut = now.timestamp() - NEAR_KEEP_DAYS * 86400
         hist = [h for h in hist if datetime.fromisoformat(h["t"]).timestamp() >= cut]
+        for h in hist:
+            if "n" in h and datetime.fromisoformat(h["t"]).timestamp() < ncut:
+                h.pop("n")
         with open(hp, "w", encoding="utf-8") as f:
             json.dump(hist, f, ensure_ascii=False, separators=(",", ":"))
+
+    # 변화량: 최근 기록과, 24시간 전(없으면 가장 오래된 기록) 사이의 차이. h는 실제로 비교한 시간 길이
+    def change(pick, cur_t, cur_m):
+        if not hist or not st or cur_t is None:
+            return None
+        t_now = datetime.fromisoformat(st).timestamp()
+        base = None
+        for h in hist:
+            ht = datetime.fromisoformat(h["t"]).timestamp()
+            if ht < t_now - (CHG_HOURS + 0.5) * 3600 or ht >= t_now:
+                continue
+            v = pick(h)
+            if v and v[0] is not None:
+                base = (ht, v)
+                break
+        if not base:
+            return None
+        out = {"h": round((t_now - base[0]) / 3600, 1), "t": cur_t - base[1][0]}
+        if cur_m is not None and base[1][1] is not None:
+            out["m"] = cur_m - base[1][1]
+        return out
+    for c in near:
+        ch = change(lambda h, i=c["id"]: h.get("n", {}).get(i), tot(c), mil(c))
+        if ch:
+            c["chg"] = ch
+    for c in accounts:
+        ch = change(lambda h, n=c["name"]: (lambda v: [v[0], v[2]] if v else None)(h.get("a", {}).get(n)), tot(c), mil(c))
+        if ch:
+            c["chg"] = ch
+    data = {"fetched": now.isoformat(), "source": BASE, "server": {k: sd.get(k) for k in ("name", "number", "language", "speed", "speedFleetPeaceful", "speedFleetWar", "galaxies", "systems", "debrisFactor", "version") if k in sd},
+            "stamps": stamps, "universe": uni_stamp, "players": len(players), "alliances": len(allys), "ally": ally_out, "accounts": accounts, "near": near, "top": top,
+            "allyTop": [{"tag": allys.get(i, {}).get("tag", "?"), "name": allys.get(i, {}).get("name", "?"), **r} for i, r in sorted(ally_rank.items(), key=lambda kv: kv[1]["rank"])[:10]]}
+    with open(os.path.join(OUT, "ogame.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     print(f"ok accounts={len(accounts)} near={len(near)} hist={len(hist)} stamp={st}")
 
 if __name__ == "__main__":
