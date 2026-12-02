@@ -138,7 +138,7 @@ def main():
             c.pop("planets")
             c.update({"dist": best[0], "at": best[1], "to": best[2]})
             near.append(c)
-    near.sort(key=lambda c: (-(c["hs"].get("military", {}).get("score", 0)), c["dist"]))
+    near.sort(key=lambda c: (c["dist"], -(c["hs"].get("military", {}).get("score", 0))))
     near = near[:NEAR_LIMIT]
     top = []
     for pid, d in sorted(hs.items(), key=lambda kv: kv[1].get("total", {}).get("rank", 10**9))[:10]:
