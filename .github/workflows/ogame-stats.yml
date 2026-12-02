@@ -1,0 +1,30 @@
+name: ogame-stats
+# OGame 공개 통계를 1시간마다 받아 jdh/data에 저장한다(로그인 없음, 공개 API만).
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["jdh/tools/ogame_collect.py", ".github/workflows/ogame-stats.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: ogame-stats
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect public stats
+        run: python3 jdh/tools/ogame_collect.py
+      - name: Save
+        run: |
+          git config user.name "jdh-stats-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add jdh/data
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "jdh: ogame public stats"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
