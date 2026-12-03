@@ -142,11 +142,13 @@ table.hm{border-collapse:collapse;width:100%}
 .hm td.no{color:var(--mut)}
 button.nm{background:none;color:inherit;font:inherit;font-weight:400;min-height:0;padding:4px 0;border:0;border-bottom:1px dotted var(--mut);border-radius:0;cursor:pointer;text-align:left;line-height:1.3}
 button.nm:hover{color:var(--acc);border-bottom-color:var(--acc)}
-dialog#info{max-width:min(92vw,420px);border:1px solid var(--rule);border-radius:12px;background:var(--bg2);color:var(--ink);padding:18px 20px}
+dialog#info{max-width:min(94vw,560px);border:1px solid var(--rule);border-radius:12px;background:var(--bg2);color:var(--ink);padding:18px 20px}
 dialog#info::backdrop{background:rgba(0,0,0,.55)}
 dialog#info h3{margin:0 0 2px}
 dialog#info p{margin:10px 0 0;line-height:1.6}
 dialog#info form{margin-top:16px;text-align:right}
+#info-lv h4{margin:16px 0 6px;font-size:14px}#info-lv .sm{display:block;margin-top:8px;line-height:1.5}
+.lvt{border-collapse:collapse;width:100%;font-size:13px}@media (max-width:600px){.lvt{font-size:12px}.lvt th,.lvt td{padding:4px 4px}}.lvt th,.lvt td{padding:4px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.lvt thead th{font-weight:600;color:var(--mut)}.lvt th[scope=row]{text-align:left}.lvt tr.at td,.lvt tr.at th{background:color-mix(in srgb,var(--acc) 14%,transparent)}.lvt .lvd{margin-left:6px}.lvt .lvd .sw{margin-right:2px}.lvwho{line-height:1.8}
 .pl{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:6px 10px;align-items:center;font-size:14px;margin-bottom:14px}
 .pl .tr{height:10px;background:var(--track);border-radius:5px;position:relative}
 .pl .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
@@ -482,7 +484,7 @@ table.og th[scope=row] .cat{margin:0 0 0 6px}
       <h2 id="h-함대">함대와 기지</h2>
       <p class="lede">계정 현황 탭에서 읽은 건물, 연구, 함선, 방어입니다. 건물 표의 열 제목은 계정 이름이고, 그 아래가 행성 좌표(1은하라서 태양계:자리만)와 사용 필드입니다. 칸이 진할수록 그 줄에서 높은 값이고, 아직 짓지 않은 항목은 0입니다. 이름을 누르면 설명이 나옵니다.</p>
   <div class="det" id="det"></div>
-  <dialog id="info" aria-labelledby="info-h"><h3 id="info-h"></h3><span class="sm" id="info-sub"></span><p id="info-t"></p><form method="dialog"><button type="submit">닫기</button></form></dialog>
+  <dialog id="info" aria-labelledby="info-h"><h3 id="info-h"></h3><span class="sm" id="info-sub"></span><p id="info-t"></p><div id="info-lv"></div><form method="dialog"><button type="submit">닫기</button></form></dialog>
     </section>
     <section class="view two" id="v-은하" aria-labelledby="h-은하" hidden>
       <h2 id="h-은하" class="full">은하</h2>
@@ -919,7 +921,59 @@ d:['가장 싸고 빨리 만드는 방어시설. 많이 깔아서 적의 공격�
 '다른 행성의 방어시설을 부수는 미사일. 미사일 격납고에 보관한다.']};
 const CATN={b:'건물',r:'연구',s:'함선',d:'방어시설'};
 const DESC={};for(const c in DICT)DICT[c].forEach(([en,ko],i)=>{if(DESC_T[c][i])DESC[c+':'+nk(en)]={en,ko,c,t:DESC_T[c][i]}});
-function showInfo(c,key){const v=DESC[c+':'+key],dl=$('info');if(!v||!dl)return;$('info-h').textContent=v.ko;$('info-sub').textContent=v.en+', '+CATN[v.c];$('info-t').textContent=v.t;if(dl.showModal)dl.showModal();else dl.setAttribute('open','')}
+
+/* 레벨별 수치. 비용은 할인 전 기본값(게임 화면은 계정별 비용 할인만큼 싸다), 생산은 Universum 8 자원 2배, 에너지 100% 기준 */
+const LV=(()=>{const o={},A=(c,en,v)=>{o[c+':'+nk(en)]=v};
+  const B=(en,base,f,eff)=>A('b',en,{base,f,eff}),R=(en,base,f,eff)=>A('r',en,{base,f:f||2,eff});
+  B('Metal Mine',[60,15,0],1.5,'m');B('Crystal Mine',[48,24,0],1.6,'c');B('Deuterium Refinery',[225,75,0],1.5,'d');B('Solar Power plant',[75,30,0],1.5,'s');
+  B('Fusion Power Plant',[900,360,180],1.8);B('Robot Factory',[400,120,200],2);B('Nanite Factory',[1e6,5e5,1e5],2);B('Shipyard',[400,200,100],2);B('Research Lab',[200,400,200],2);
+  B('Metal Storage',[1000,0,0],2,'st');B('Crystal Storage',[1000,500,0],2,'st');B('Deuterium Storage',[1000,1000,0],2,'st');B('Terraformer',[0,5e4,1e5],2);B('Missile Silo',[2e4,2e4,1000],2);
+  R('Spy Technology',[200,1000,200]);R('Computer Technology',[0,400,600]);R('Weapons Technology',[800,200,0]);R('Shield Technology',[200,600,0]);R('Armour Technology',[1000,0,0]);
+  R('Energy Technology',[0,800,400]);R('Hyperspace Technology',[0,4000,2000]);R('Combustion Engine',[400,0,600]);R('Impulse Engine',[2000,4000,600]);R('Hyperspace Engine',[1e4,2e4,6000]);
+  R('Laser Technology',[200,100,0]);R('Ion Technology',[1000,300,100]);R('Plasma Technology',[2000,4000,1000]);R('Intergalactic Research Network',[24e4,4e5,16e4]);R('Astrophysics Research',[4000,8000,4000],1.75);
+  R('Graviton Research',[0,0,0],3,'g');
+  const U=(c,en,v)=>A(c,en,{unit:v});
+  [['Light Cargo',[2000,2000,0]],['Heavy Cargo',[6000,6000,0]],['Light Fighter',[3000,1000,0]],['Heavy Fighter',[6500,3500,0]],['Cruiser',[2e4,7000,2000]],['Battleship',[45000,15000,0]],['Colony Ship',[1e4,2e4,1e4]],['Recycler',[1e4,6000,2000]],['Spy Probe',[0,1000,0]],['Bomber',[5e4,25000,15000]],['Solar Satellite',[0,2000,500]],['Destroyer',[6e4,5e4,15000]],['Death Star',[5e6,4e6,1e6]],['Battle Cruiser',[3e4,4e4,15000]],['Heavy Cruiser',[3e4,12000,5000]],['Storm Transporter',[7500,2500,0]],['Behemoth',[5e5,4e5,1e5]],['Void Titan',[0,9e6,0]]].forEach(([n,v])=>U('s',n,v));
+  [['Missile Launcher',[2000,0,0]],['Light Laser Turret',[1500,500,0]],['Heavy Laser Turret',[6000,2000,0]],['Gauss Cannon',[2e4,15000,2000]],['Ion Cannon',[3000,5000,0]],['Plasma Cannon',[5e4,5e4,3e4]],['Small Shield Dome',[1e4,1e4,0]],['Large Shield Dome',[5e4,5e4,0]],['Bunker',[9000,1000,0]],['Interceptor',[8000,0,2000]],['Interplanetary missiles',[12500,2500,1e4]]].forEach(([n,v])=>U('d',n,v));
+  return o})();
+const LV_EFF={
+  m:[['메탈/시',L=>Math.round(30*L*1.1**L*2)],['에너지 사용',L=>Math.round(10*L*1.1**L)]],
+  c:[['크리스탈/시',L=>Math.round(20*L*1.1**L*2)],['에너지 사용',L=>Math.round(10*L*1.1**L)]],
+  d:[['듀테륨/시',L=>Math.round(10*L*1.1**L*2*(1.44-0.004*50))],['에너지 사용',L=>Math.round(20*L*1.1**L)]],
+  s:[['에너지 생산',L=>Math.round(20*L*1.1**L)]],
+  st:[['저장 한도',L=>5000*Math.floor(2.5*Math.exp(20*L/33))]],
+  g:[['필요 에너지',L=>300000*3**(L-1)]]};
+const LV_NOTE={
+  m:'메탈/시는 행성 하나, 에너지 100%, 연구 보너스 없이 계산한 값입니다(Universum 8 자원 2배, 기본 생산 제외).',
+  c:'크리스탈/시는 행성 하나, 에너지 100%, 자리 보너스 없이 계산한 값입니다. 자리 1, 2, 3, 13, 14번이면 15, 9, 4, 3, 2%가 더해집니다.',
+  d:'듀테륨/시는 본성 온도 50도 기준 어림입니다. 식민지는 온도에 따라 달라집니다.',
+  s:'에너지 생산은 행성 하나 기준입니다.',st:'저장 한도는 그 자원을 쌓아 둘 수 있는 양입니다(0레벨 10,000).',g:'중력자 연구는 자원 대신 행성 에너지를 씁니다.'};
+function lvHolders(c,key){
+  const dm=detModel(),out=[];
+  for(const n of names()){const d=dm[n];if(!d)continue;
+    if(c==='b'){for(const p of d.bld)for(const [k,v] of Object.entries(p.it))if(nk(k)===key)out.push({n,lv:v,where:p.coord.replace(/^\d+:/,'')})}
+    else{const src=c==='r'?d.res:c==='s'?d.ship:d.def;if(src)for(const [k,v] of Object.entries(src))if(nk(k)===key)out.push({n,lv:v})}}
+  return out.filter(x=>x.lv>0);
+}
+function lvTable(c,key){
+  const v=LV[c+':'+key],hold=lvHolders(c,key),kfmt=x=>x>=1e6?(Math.round(x/1e5)/10).toLocaleString('ko-KR')+'백만':fmt(x);
+  const nxt=h=>{if(!v||v.unit||!v.base)return '';const L=h.lv+1,cs=v.base.map(b=>Math.floor(b*v.f**(L-1)));return `, 다음 ${L}레벨 ${RES.map((r,i)=>cs[i]?r+' '+kfmt(cs[i]):'').filter(Boolean).join(', ')}`};
+  const who=hold.length?`<p class="sm lvwho">${hold.map(h=>`${sw(h.n)}${esc(h.n)}${h.where?' ['+esc(h.where)+']':''} ${c==='s'||c==='d'?fmt(h.lv)+'대':h.lv+'레벨'+nxt(h)}`).join('<br>')}</p>`:'<p class="sm lvwho">아직 가진 계정이 없습니다.</p>';
+  if(!v)return `<h4>레벨별 수치</h4><p class="sm">이 항목은 레벨별 공식이 확인되지 않아 게임 화면 값을 따릅니다.</p>${who}`;
+  if(v.unit){const [m,cr,d]=v.unit;return `<h4>1대 비용</h4><div class="scroll"><table class="lvt"><thead><tr><th>메탈</th><th>크리스탈</th><th>듀테륨</th><th>합계</th></tr></thead><tbody><tr><td>${kfmt(m)}</td><td>${kfmt(cr)}</td><td>${kfmt(d)}</td><td>${kfmt(m+cr+d)}</td></tr></tbody></table></div><p class="sm">게임 화면에 나온 1대 비용입니다. 함선과 방어에는 비용 할인이 붙지 않았습니다.</p>${who}`}
+  const lvs=hold.map(h=>h.lv),top=lvs.length?Math.max(...lvs):0,low=lvs.length?Math.min(...lvs):1;
+  let from=Math.max(1,low),to=Math.max(top+5,from+5);if(to-from>11)from=to-11;
+  const eff=LV_EFF[v.eff]||[];
+  const cost=L=>v.base.map(b=>Math.floor(b*v.f**(L-1)));
+  const use=[0,1,2].filter(i=>v.base[i]>0); /* 늘 0인 자원 열은 뺀다 */
+  const rows=[];for(let L=from;L<=to;L++){const cs=cost(L);
+    const at=hold.filter(h=>h.lv===L),nx=hold.filter(h=>h.lv+1===L);
+    rows.push(`<tr${at.length?' class="at"':''}><th scope="row">${L}<span class="lvd">${at.map(h=>sw(h.n)).join('')}</span></th>${use.map(i=>`<td>${kfmt(cs[i])}</td>`).join('')}${eff.map(([,fn])=>`<td>${kfmt(fn(L))}</td>`).join('')}</tr>`)}
+  const head=`<tr><th>레벨</th>${use.map(i=>`<th>${RES[i]}</th>`).join('')}${eff.map(([l])=>`<th>${esc(l)}</th>`).join('')}</tr>`;
+  return `<h4>레벨별 수치</h4><div class="scroll"><table class="lvt"><thead>${head}</thead><tbody>${rows.join('')}</tbody></table></div>
+<p class="sm">비용은 그 레벨로 올릴 때 드는 할인 전 기본값입니다. 게임 화면의 건물과 연구 비용은 계정마다 다른 비용 할인(지금 약 50%)만큼 싸게 나옵니다. 색 점과 진한 줄은 지금 그 레벨인 계정입니다.${LV_NOTE[v.eff]?' '+LV_NOTE[v.eff]:''}</p>${who}`;
+}
+function showInfo(c,key){const v=DESC[c+':'+key],dl=$('info');if(!v||!dl)return;$('info-h').textContent=v.ko;$('info-sub').textContent=v.en+', '+CATN[v.c];$('info-t').textContent=v.t;try{$('info-lv').innerHTML=lvTable(c,key)}catch(e){$('info-lv').innerHTML='';console.error(e)}if(dl.showModal)dl.showModal();else dl.setAttribute('open','')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.nm');if(b){showInfo(b.dataset.c,b.dataset.k);return}const dl=$('info');if(dl&&e.target===dl)dl.close()});
 const SPLIT_ITEMS=/,(?![^()]*\))|\n/; /* 괄호 안 쉼표는 나누지 않는다: Metal Mine 5(6, 7 건설중) */
 function items(str){const o={};for(const part of String(str??'').split(SPLIT_ITEMS)){const m=part.trim().match(/^(.+?)[\s:=]+(\d[\d,]*)\s*(?:\([^)]*\))?$/);if(m){const k=m[1].trim(),n=+m[2].replace(/,/g,'');if(isFinite(n))o[k]=(o[k]||0)+n}}return o}
@@ -1450,7 +1504,7 @@ function helpify(){
     b.dataset.t+=(b.dataset.t?'\n\n':'')+txt;p.hidden=true;
   }
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button.qi');if(!b)return;e.preventDefault();e.stopPropagation();const dl=$('info');$('info-h').textContent=b.dataset.h;$('info-sub').textContent='';$('info-t').textContent=b.dataset.t;dl.showModal()});
+document.addEventListener('click',e=>{const b=e.target.closest('button.qi');if(!b)return;e.preventDefault();e.stopPropagation();const dl=$('info');$('info-h').textContent=b.dataset.h;$('info-sub').textContent='';$('info-t').textContent=b.dataset.t;$('info-lv').innerHTML='';dl.showModal()});
 $('chip').addEventListener('click',()=>{const c=$('chip');c.setAttribute('aria-expanded',String(c.getAttribute('aria-expanded')!=='true'))});
 document.addEventListener('click',e=>{const d=$('set');if(d.open&&!d.contains(e.target))d.open=false});
 $('accts').addEventListener('click',e=>{const b=e.target.closest('button.acct');if(!b)return;ME=b.dataset.n;try{localStorage.setItem('jdh-me',ME)}catch(err){}$('me').value=ME;render();if(ME&&VIEW==='개요')location.hash='함장'});
