@@ -1459,6 +1459,7 @@ if(window.ResizeObserver){new ResizeObserver(()=>document.documentElement.style.
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>drawAll());for(const id of ['chart','timeline','map','pm','pc','pd'])ro.observe($(id))}
 setInterval(()=>safe(tick),1000);
 setInterval(render,30000);
+route(false);
 render();
 pullOG();setInterval(pullOG,10*60000);
 (async()=>{
