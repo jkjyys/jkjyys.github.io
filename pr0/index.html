@@ -139,6 +139,7 @@ table.hm{border-collapse:collapse;width:100%}
 .hm thead th{font-weight:600;text-align:right;vertical-align:bottom;white-space:nowrap}
 .hm th[scope=row]{text-align:left;font-weight:400;white-space:nowrap}
 .hm td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:44px}
+.hm td.ok{font-weight:600}.hm td .sm{display:block}.hm td.warn{color:var(--warn)}.tb{margin:10px 0 14px}.tb h4{margin:0 0 6px;font-size:14px}
 .hm td.no{color:var(--mut)}
 button.nm{background:none;color:inherit;font:inherit;font-weight:400;min-height:0;padding:4px 0;border:0;border-bottom:1px dotted var(--mut);border-radius:0;cursor:pointer;text-align:left;line-height:1.3}
 button.nm:hover{color:var(--acc);border-bottom-color:var(--acc)}
@@ -455,15 +456,19 @@ table.og th[scope=row] .cat{margin:0 0 0 6px}
     <div id="growth"></div></div></details>
     </section>
     <section class="view" id="v-서버" aria-labelledby="h-서버" hidden>
-      <h2 id="h-서버">서버 순위</h2>
-      <p class="lede">OGame 공개 통계(로그인 없이 읽는 서버 API)를 GitHub가 1시간마다 받아 저장한 값입니다. 군사 점수는 Highscore의 Military 점수이고 함선만 센 값이 아닐 수 있어 참고 지표로 씁니다. 원본 시각이 3시간보다 오래되면 털릴 각에 쓰지 않고 판단 보류로 둡니다. 순위는 게임에서 1시간마다, 플레이어와 동맹 목록은 하루마다 갱신됩니다. 게임은 지난 기록을 주지 않아서 추이는 수집을 시작한 때부터 쌓입니다. 근처 플레이어는 우리 행성과 같은 은하에서 앞뒤 15태양계 안에 행성이 있는 플레이어를 가까운 순서로 보여 줍니다. 전체 행성 목록은 게임에서 1주에 한 번만 갱신돼 최근에 생긴 행성은 늦게 나타납니다.</p>
-      <div id="srv"><p class="empty">공개 통계를 아직 받지 못했습니다. 첫 수집 뒤 몇 분 안에 나타납니다.</p></div>
+      <h2 id="h-서버">순위와 표적</h2>
+      <p class="lede">순위는 피클이 접속로그 D열에 적은 서버 순위이고, 화살표는 24시간 전 기록과 비교한 변화입니다. 표적 보드는 정찰 및 위협 탭과 표적 예약 탭의 좌표를 은하 분담 구간별로 모은 것입니다. 상대 자원과 함대가 적힌 정찰 내용은 상대도 볼 수 있는 공개판에는 싣지 않습니다.</p>
+      <div id="srv"></div>
     </section>
     <section class="view" id="v-자원" aria-labelledby="h-자원" hidden>
       <h2 id="h-자원">자원</h2>
       <details class="fold" id="f-mine" open><summary>다음 광산 추천 <span class="sm" id="minesum"></span></summary><div>
     <p class="lede">계정 현황 탭의 행성별 레벨로 다음 레벨 비용과 늘어나는 시간당 생산을 게임 공식으로 계산했습니다. 회수 시간은 비용을 늘어나는 생산으로 나눈 값이고, 짧을수록 먼저 짓는 게 이득입니다. 건설은 행성마다 한 번에 하나라서, 목록은 행성마다 회수가 가장 빠른 광산 하나씩을 빠른 순서로 보여 줍니다. 플라즈마 연구가 있는 계정은 다음 플라즈마 레벨도 함께 비교합니다. 비용과 생산은 메탈 기준으로 바꿔 더합니다(크리스탈 1.5, 듀테륨 3). 광산이 더 쓰는 에너지는 같은 행성의 다음 태양광 발전소 값으로 바꿔 비용에 더했습니다. 반영한 것: Universum 8 자원 2배, 행성 자리 보너스(크리스탈만, 1번 +15%, 2번 +9%, 3번 +4%, 13번 +3%, 14번 +2%), 플라즈마 연구, 지질학자 +10%(메모에 적혀 있을 때). 넣지 않은 것: 에너지 부족으로 줄어드는 생산. 기본 생산과 플라즈마 효과는 오게임 공식으로 어림했으니 화면 값과 다르면 화면을 따릅니다. 본성 온도는 기록이 없어 자리별 평균으로 어림하며, 듀테륨 값에만 영향이 있습니다. 계산 생산과 시트 기록이 크게 다르면 피클이 한 행성 값만 적었거나 에너지가 모자란 경우일 수 있습니다.</p>
     <div class="mines" id="mines"></div>
+  </div></details>
+      <details class="fold" id="f-store" open><summary>저장고 방치 한도 <span class="sm" id="storesum"></span></summary><div>
+    <p class="lede">저장고가 비어 있을 때부터 꽉 찰 때까지 걸리는 시간입니다. 계정 현황의 저장고 레벨로 한도를, 광산 레벨로 시간당 생산을 계산했습니다(Universum 8 자원 2배, 에너지가 모자라면 실제 생산은 더 적음). 0레벨 한도 10,000은 게임 화면에서 확인했고 1레벨부터는 오게임 공식 값입니다. 지금 쌓인 양은 시트에 없어서, 마지막 접속부터 다음 접속 예정까지의 간격이 이 시간보다 길면 넘칠 수 있다고 표시합니다.</p>
+    <div class="scroll" id="store"></div>
   </div></details>
       <details class="fold" id="f-prod" open><summary>자원 생산 추이 <span class="sm" id="prodsum"></span></summary><div>
     <p class="lede">접속로그에 적힌 계정별 시간당 생산(천 단위)을 최근 48시간 동안 그렸습니다. 하루당은 시간당 값에 24를 곱한 값입니다. 좁은 화면에서는 선 끝에 이름만 쓰고, 값은 표나 그래프를 눌러서 봅니다. 행성별 생산은 시트에 없어 계정 합계만 보여 줍니다. 그래프를 가리키거나 누르면 그 시각의 값이 나옵니다.</p>
@@ -483,6 +488,7 @@ table.og th[scope=row] .cat{margin:0 0 0 6px}
     <section class="view" id="v-함대" aria-labelledby="h-함대" hidden>
       <h2 id="h-함대">함대와 기지</h2>
       <p class="lede">계정 현황 탭에서 읽은 건물, 연구, 함선, 방어입니다. 건물 표의 열 제목은 계정 이름이고, 그 아래가 행성 좌표(1은하라서 태양계:자리만)와 사용 필드입니다. 칸이 진할수록 그 줄에서 높은 값이고, 아직 짓지 않은 항목은 0입니다. 이름을 누르면 설명이 나옵니다.</p>
+  <h3>식민지와 원정 해금</h3><p class="lede">식민선 조건인 조선소 4와 임펄스 엔진 3은 2026-12-03 서피스 계정 게임 화면에서 확인했습니다(조선소는 계정에서 가장 높은 행성 기준). 원정은 천체물리가 0이면 열리지 않는다고 lulth 피클이 적었습니다. 천체물리의 선행 연구와 식민지 수 한도와의 관계는 게임 화면에서 아직 확인하지 않아, 오게임 기준(연구소 3, 정찰 4)을 회색 참고 칸에만 적습니다.</p><div id="unlock" style="margin-bottom:26px"></div>
   <div class="det" id="det"></div>
   <dialog id="info" aria-labelledby="info-h"><h3 id="info-h"></h3><span class="sm" id="info-sub"></span><p id="info-t"></p><div id="info-lv"></div><form method="dialog"><button type="submit">닫기</button></form></dialog>
     </section>
@@ -503,9 +509,10 @@ table.og th[scope=row] .cat{margin:0 0 0 6px}
     </section>
     <section class="view" id="v-접속" aria-labelledby="h-접속" hidden>
       <h2 id="h-접속">접속 기록</h2>
-      <p class="lede">눈금 하나가 피클의 접속 기록 한 줄입니다. 빈 원은 다음 접속 예정, 색이 찬 원은 예정을 15분 넘긴 접속, 붉은 음영은 네 계정 모두 2시간 넘게 접속하지 않은 동맹 공백입니다.</p>
+      <p class="lede">눈금 하나가 피클의 접속 기록 한 줄입니다. 빈 원은 다음 접속 예정, 색이 찬 원은 예정을 15분 넘긴 접속, 붉은 음영은 모든 계정이 2시간 넘게 접속하지 않은 동맹 공백입니다. 오른쪽은 가장 늦은 다음 접속 예정까지(최대 12시간 뒤) 보여 줍니다.</p>
   <div class="fig tl" aria-label="최근 24시간 접속 타임라인"><svg id="timeline" role="img"></svg></div>
   <p class="note" id="gapnote"></p>
+  <div id="plan" style="margin:14px 0 22px"></div>
   <details class="fold" id="f-work" open><summary>피클 근무 태도 리포트 <span class="sm" id="worksum"></span></summary><div>
     <p class="lede">정시율은 직전 기록에 적힌 다음 접속 예정보다 15분 넘게 늦지 않은 접속의 비율(최근 7일)입니다. 세션당 점수는 최근 24시간 점수 증가를 그 사이 접속 횟수로 나눈 값입니다.</p>
     <div class="scroll" id="work"></div></div></details>
@@ -524,9 +531,9 @@ table.og th[scope=row] .cat{margin:0 0 0 6px}
 {
 const MAIN='',PUB='1npDbh8gqKEb57gSQ7H07DQJ8arqsDbELJ5hF3NxBR7Y';
 const SRV='Google Sheets',TOOL='get_values';
-const RANGES={dash:"'대시보드'!A1:Q27",sum:"'요약'!A3:C9",log:"'접속로그'!A2:Z",trade:"'정상 거래'!A2:I",col:"'개척기록'!A2:G",gal:"'은하 분담'!A2:B7",tgt:"'표적 예약'!A2:F",det:"'계정 현황'!A2:H7",cfg:"'설정'!B3",mem:"'동맹원 현황'!A2:F7"};
+const RANGES={dash:"'대시보드'!A1:Q27",sum:"'요약'!A3:C9",log:"'접속로그'!A2:Z",trade:"'정상 거래'!A2:I",col:"'개척기록'!A2:G",gal:"'은하 분담'!A2:C7",tgt:"'표적 예약'!A2:F",scout:"'정찰 및 위협'!A2:G",det:"'계정 현황'!A2:H7",cfg:"'설정'!B3",mem:"'동맹원 현황'!A2:G7"};
 /* 공개용 복사본 시트의 공개 탭 위치. 두 번째 값이 1이면 첫 줄은 원본 머리글이라 건너뛴다 */
-const PUBR={dash:['A1:Q27'],sum:['S1:U6'],cfg:['W1:W1'],gal:['Y1:Z6'],mem:['AB1:AG6'],det:['AI1:AP6'],trade:['AR1:AZ3000',1],col:['BB1:BH3000',1],tgt:['BJ1:BO3000',1],log:['BQ1:CP3000',1]};
+const PUBR={dash:['A1:Q27'],sum:['S1:U6'],cfg:['W1:W1'],gal:['Y1:AA6'],mem:['AB1:AH6'],det:['AI1:AP6'],trade:['AR1:AZ3000',1],col:['BB1:BH3000',1],tgt:['BJ1:BO3000',1],log:['BQ1:CP3000',1]};
 const COLORS=['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)'];
 const RES=['메탈','크리스탈','듀테륨'],RATE=[3,2,1];
 const H9=9*3600e3,HR=3600e3,DAY=864e5,MIN=6e4,LATE=15*MIN,T24=24*HR;
@@ -548,7 +555,8 @@ function until(ms){const m=Math.round((ms-Date.now())/MIN);if(m>=0)return m<60?m
 function dur(days){if(!isFinite(days)||days<0)return null;if(days<1)return Math.max(1,Math.round(days*24))+'시간';return (days<10?days.toFixed(1):Math.round(days))+'일'}
 
 /* 빌드할 때 읽은 스냅샷. 실시간 연결이 안 될 때만 쓴다 */
-const SNAP={"asOf": "2026-12-02 17:30", "dash": {"accounts": [{"name": "Lord Beid", "cls": "광산", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}, {"name": "lulth", "cls": "탐험", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}, {"name": "sh3039", "cls": "광산", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}, {"name": "Genesis", "cls": "탐험", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}, {"name": "Stadtholder Ranger", "cls": "광산", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}, {"name": "Raffle", "cls": "광산", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}], "total": {"score": 0, "prod": 0, "exp": 0}, "exp": [["광산", 0, 0, "", null], ["탐험", 0, 0, "", null], ["전체", 0, 0, "", null]], "colStat": [["광산", 0, null, null, null, 160, ""], ["탐험", 0, null, null, null, 160, ""]], "open": {"trade": 0, "acs": 0, "tgt": "미확인", "dup": 0}}, "sum": {"Lord Beid": "", "lulth": "", "sh3039": "", "Genesis": "", "Stadtholder Ranger": "", "Raffle": ""}, "log": [], "trade": [], "col": [], "gal": {"Lord Beid": "", "lulth": "", "sh3039": "", "Genesis": "", "Stadtholder Ranger": "", "Raffle": ""}, "tgt": [], "det": [], "cfg": {"off": null}, "mem": {}};
+const SNAP={"asOf": "2026-12-02 17:30", "dash": {"accounts": [{"name": "Lord Beid", "cls": "광산", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}, {"name": "lulth", "cls": "탐험", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}, {"name": "sh3039", "cls": "광산", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}, {"name": "Genesis", "cls": "탐험", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}, {"name": "Stadtholder Ranger", "cls": "광산", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}, {"name": "Raffle", "cls": "광산", "mode": "실행", "last": "", "next": "", "score": null, "rank": null, "prod": null, "exp": 0, "alert": "", "obs": ""}], "total": {"score": 0, "prod": 0, "exp": 0}, "exp": [["광산", 0, 0, "", null], ["탐험", 0, 0, "", null], ["전체", 0, 0, "", null]], "colStat": [["광산", 0, null, null, null, 160, ""], ["탐험", 0, null, null, null, 160, ""]], "open": {"trade": 0, "acs": 0, "tgt": "미확인", "dup": 0}}, "sum": {"Lord Beid": "", "lulth": "", "sh3039": "", "Genesis": "", "Stadtholder Ranger": "", "Raffle": ""}, "log": [], "trade": [], "col": [], "gal": {"Lord Beid": "", "lulth": "", "sh3039": "", "Genesis": "", "Stadtholder Ranger": "", "Raffle": ""}, "tgt": [], "det": [], "cfg": {"off": null}, "mem": {}, "scout": [], "own": {"Lord Beid": "1", "lulth": "2", "sh3039": "2", "Genesis": "1", "Stadtholder Ranger": "1", "Raffle": "2"}, "galr": {"Lord Beid": "", "lulth": "", "sh3039": "121-160", "Genesis": "254-293", "Stadtholder Ranger": "81-120", "Raffle": "332-371"}};
+let OWN=SNAP.own||{},GALR=SNAP.galr||{};
 
 function pDash(v){
   const acc=[];
@@ -565,14 +573,15 @@ const PARSE={
   dash:pDash,
   sum:v=>Object.fromEntries(v.filter(r=>r&&r[0]&&!/^정찰 줄 수/.test(r[0])).map(r=>[r[0],r[2]||''])),
   /* [한국시각, 계정, 점수, 메탈/시, 크리스탈/시, 듀테륨/시, 원정 귀환, 획득 자원, 경보, 요청, 메모, 블랙홀, 행성 수, 함대 점수, 다음 접속(한국)] */
-  log:v=>v.filter(r=>r&&r[1]&&r[25]!=='TRUE').map(r=>[r[16]||'',r[1],r[20]||r[2]||'',r[5]||'',r[6]||'',r[7]||'',r[22]||'',num(r[12])!=null?r[12]:(r[24]||''),r[13]||'',r[14]||'',r[15]||'',r[23]||'',r[4]||'',r[8]||'',r[17]||'']),
+  log:v=>v.filter(r=>r&&r[1]&&r[25]!=='TRUE').map(r=>[r[16]||'',r[1],r[20]||r[2]||'',r[5]||'',r[6]||'',r[7]||'',r[22]||'',num(r[12])!=null?r[12]:(r[24]||''),r[13]||'',r[14]||'',r[15]||'',r[23]||'',r[4]||'',r[8]||'',r[17]||'',r[3]||'']),
   trade:v=>v.filter(r=>r&&r[0]).map(r=>({id:r[0],who:r[1]||'',qty:r[2]||'',agreed:r[4]||'',due:r[5]||'',done:r[6]||'',state:r[8]||''})),
   col:v=>v.filter(r=>r&&r[2]).map(r=>({t:r[0]||'',acc:r[1]||'',coord:r[2],f:num(r[3]),temp:num(r[4]),keep:r[5]||'',cls:r[6]||''})),
-  gal:v=>Object.fromEntries(v.filter(r=>r&&r[0]).map(r=>[r[0],r[1]||''])),
+  gal:v=>{const ok=v.filter(r=>r&&r[0]);GALR=Object.fromEntries(ok.map(r=>[r[0],r[2]||'']));return Object.fromEntries(ok.map(r=>[r[0],r[1]||'']))},
   tgt:v=>v.filter(r=>r&&r[0]).map(r=>({coord:r[0],by:r[1]||'',reg:r[2]||'',eta:r[3]||'',exp:r[4]||'',state:r[5]||''})),
   det:v=>v.filter(r=>r&&r[0]&&r.slice(1).some(x=>x)).map(r=>({acc:r[0],t:r[1]||'',pl:r[2]||'',b:r[3]||'',r:r[4]||'',s:r[5]||'',d:r[6]||'',memo:r[7]||''})),
   cfg:v=>({off:num((v[0]||[])[0])}),
-  mem:v=>Object.fromEntries(v.filter(r=>r&&r[0]).map(r=>[r[0],num(r[5])]))
+  mem:v=>{const ok=v.filter(r=>r&&r[0]),o=Object.fromEntries(ok.map(r=>[r[0],String(r[6]??'').trim()]).filter(x=>x[1]));if(Object.keys(o).length)OWN=o;return Object.fromEntries(ok.map(r=>[r[0],num(r[5])]))},
+  scout:v=>v.filter(r=>r&&r[2]).map(r=>({by:r[0]||'',t:r[1]||'',coord:r[2],player:r[3]||'',act:r[4]||'',what:r[5]||'',note:r[6]||''}))
 };
 const clone=o=>JSON.parse(JSON.stringify(o));
 const M={};for(const k in PARSE)M[k]=clone(SNAP[k]);
@@ -585,7 +594,7 @@ const keepOf=s=>/포기|abandon|drop/i.test(String(s))?'drop':/유지|keep|kept/
 function slopeDay(pts){const n=pts.length;if(n<2)return null;const mt=pts.reduce((s,p)=>s+p[0],0)/n,mv=pts.reduce((s,p)=>s+p[1],0)/n;let a=0,b=0;for(const [t,v] of pts){a+=(t-mt)*(v-mv);b+=(t-mt)*(t-mt)}return b>0?a/b*DAY:null}
 function derive(){
   const now=Date.now();
-  const rows=M.log.map(r=>({t:kst(r[0]),acc:r[1],s:num(r[2]),m:num(r[3]),c:num(r[4]),d:num(r[5]),k:num(r[6]),v:num(r[7]),al:cleanAl(r[8]),rq:cleanAl(r[9]),memo:r[10]||'',bh:num(r[11]),pl:num(r[12]),fl:num(r[13]),nx:kst(r[14])})).filter(r=>r.t!=null&&r.acc);
+  const rows=M.log.map(r=>({t:kst(r[0]),acc:r[1],s:num(r[2]),m:num(r[3]),c:num(r[4]),d:num(r[5]),k:num(r[6]),v:num(r[7]),al:cleanAl(r[8]),rq:cleanAl(r[9]),memo:r[10]||'',bh:num(r[11]),pl:num(r[12]),fl:num(r[13]),nx:kst(r[14]),rk:num(r[15])})).filter(r=>r.t!=null&&r.acc);
   rows.sort((a,b)=>a.t-b.t);
   const by={};for(const r of rows)(by[r.acc]??=[]).push(r);
   const full=r=>r.m!=null&&r.c!=null&&r.d!=null&&r.m>=0&&r.c>=0&&r.d>=0&&(r.m+r.c+r.d)>0;
@@ -810,6 +819,7 @@ function riskOf(a,d){
   return {hold:false,v,h,pile,fs,lab:v>=0.65?'높음':v>=0.35?'보통':'낮음'};
 }
 function renderCards(ti){
+  let EM={};try{EM=plantModel()}catch(e){console.error(e)}
   if(!M.dash.accounts.length){$('cards').innerHTML='<p class="empty">대시보드에서 계정 정보를 읽지 못했습니다.</p>';$('trade').innerHTML=ti.line;return}
   const tots=M.dash.accounts.map(a=>{const p=D.A[a.name]?.prod;return p?p[0]+p[1]+p[2]:(a.prod||0)}),pmax=Math.max(1,...tots);
   const order=M.dash.accounts.map((a,i)=>[a,i]);if(meOn())order.sort((x,y)=>(y[0].name===ME)-(x[0].name===ME));
@@ -833,7 +843,7 @@ ${spark(d.series,c)}
 <div class="row"><span>하루 생산(천)</span><b>${fmt(day)||'0'}</b></div>
 <div class="stackbar">${seg}</div>
 <div class="row"><span>행성당 하루 생산</span><b>${pp!=null?fmt(pp)+'천 ('+fmt(d.planets)+'개)':'데이터 부족'}</b></div>
-<div class="row"><span>자원 균형</span><b>${esc(bal)}</b></div>
+${(()=>{const e=EM[a.name];if(!e)return `<div class="row"><span>에너지 여유</span><b class="mute">계정 현황 없음</b></div>`;const fr=e.pls.reduce((s,p)=>s+p.free,0);return `<div class="row"><span title="건물 레벨로 계산한 추정치${e.sat?', 태양광 위성 제외':''}">에너지 여유(추정)</span><b${fr<0?' class="warn"':''}>${fr>=0?'+'+fmt(fr):fmt(fr)+' 부족'}${e.pls.length>1?' (행성 합)':''}</b></div><div class="row"><span>수송선</span><b>${e.shipRec?`소형 ${fmt(e.lc)||0}, 대형 ${fmt(e.hc)||0}`:'함선 미기록'}</b></div>`})()}<div class="row"><span>자원 균형</span><b>${esc(bal)}</b></div>
 <div class="row"><span>원정</span><b>${fmt(a.exp)||'0'}회${d.avg!=null?', 회당 '+fmt(d.avg)+'천':''}</b></div>
 <div class="row"><span>마지막 기록</span><b${stale?' class="warn"':''}>${lt!=null?esc(ago(lt)):'없음'}</b></div>
 <div class="row"><span>다음 접속</span><b${late?' class="warn"':''}>${nt!=null?esc(hm(nt)+', '+until(nt)):'없음'}</b></div>
@@ -1014,7 +1024,7 @@ ${f.used}/${f.max}`:''),vals:p.it})}}
   $('det').innerHTML=`<div>${plRows?`<h3>행성 필드 사용</h3><div class="pl">${plRows}</div>`:''}${heat('건물 (행성별 레벨)','b',bcols)}${memo?`<div style="margin-top:12px">${memo}</div>`:''}</div><div>${heat('연구 레벨','r',acols('res'))}</div><div>${heat('함선 (계정 전체 수량)','s',acols('ship'))}</div><div>${heat('방어 (모든 행성 합계)','d',acols('def'))}</div>`;
 }
 
-/* 동맹 공백: 네 계정 모두 기록이 없는 2시간 이상 구간 */
+/* 동맹 공백: 모든 계정이 기록이 없는 2시간 이상 구간 */
 function gaps(t0,now){
   const all=D.all.filter(t=>t<=now).sort((a,b)=>a-b),before=all.filter(t=>t<t0).pop();
   const ts=(before!=null?[before]:[]).concat(all.filter(t=>t>=t0)),out=[];
@@ -1024,7 +1034,7 @@ function gaps(t0,now){
 }
 function drawTimeline(){
   const s=$('timeline'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
-  const ns=names(),narrow=W<520,L=narrow?74:100,R=16,T=8,B=26,now=Date.now(),t0=now-24*HR,t1=now+2*HR;
+  const ns=names(),narrow=W<520,L=narrow?74:100,R=16,T=8,B=26,now=Date.now(),t0=now-24*HR,t1=Math.max(now+2*HR,Math.min(now+12*HR,Math.max(0,...M.dash.accounts.map(a=>kst(a.next)||0))+30*MIN));
   const x=t=>L+(t-t0)/(t1-t0)*(W-L-R),rh=(H-T-B)/Math.max(1,ns.length);
   const gp=gaps(t0,now);
   let g=gp.map(([a,b])=>`<rect x="${x(a).toFixed(1)}" y="${T}" width="${Math.max(1,x(b)-x(a)).toFixed(1)}" height="${H-T-B}" style="fill:var(--gap)"/>`).join('');
@@ -1038,7 +1048,7 @@ function drawTimeline(){
   });
   s.innerHTML=g;
   const real=gp.filter(v=>v[1]-v[0]>=2*HR),longest=real.reduce((m,v)=>!m||v[1]-v[0]>m[1]-m[0]?v:m,null);
-  $('gapnote').textContent=!D.all.length?'아직 접속 기록이 없어 동맹 공백을 계산할 수 없습니다.':longest?`최근 24시간 동맹 공백 ${real.length}구간, 최장 ${hm(longest[0])}부터 ${hm(longest[1])}까지 ${span(longest[1]-longest[0])}.`:'최근 24시간 동안 네 계정 모두 2시간 넘게 비운 구간은 없습니다.';
+  $('gapnote').textContent=!D.all.length?'아직 접속 기록이 없어 동맹 공백을 계산할 수 없습니다.':longest?`최근 24시간 동맹 공백 ${real.length}구간, 최장 ${hm(longest[0])}부터 ${hm(longest[1])}까지 ${span(longest[1]-longest[0])}.`:'최근 24시간 동안 모든 계정이 2시간 넘게 비운 구간은 없습니다.';
 }
 
 function renderWork(){
@@ -1125,7 +1135,7 @@ function renderOps(){
     return `<li><div class="tdue"><span><b>${esc(t.who)}</b> <span class="t">${esc(t.qty)}</span></span><span class="${red?'warn':'mute'}">${esc(lab)}</span><span class="tr"><i style="width:${(100*f).toFixed(1)}%;background:${t.fin?'var(--mut)':red?'var(--warn)':'var(--acc)'};opacity:${t.fin?.5:1}"></i></span></div>${!t.fin&&t.done?`<span class="sm">${esc(t.done.length>120?t.done.slice(0,120)+'...':t.done)}</span>`:''}</li>`;
   };
   const tg=(M.tgt||[]).filter(t=>!/완료|취소|만료/.test(t.state)).map(t=>`<li><b>${esc(t.coord)}</b> ${esc(t.by)}<span class="sm">등록 ${esc(t.reg)}, 도착 ${esc(t.eta)}, 만료 ${esc(t.exp)}</span></li>`).join('');
-  $('deals').innerHTML=`<h3>정상 거래, 24시간 기한</h3><p class="note" style="margin:0 0 6px">막대는 합의 시각부터 24시간 기한까지 남은 시간입니다. 6시간 안 남은 진행 중 거래는 빨간색입니다. JDH 거래는 서버 시세 확인 전까지 보류입니다(2026-12-02 소유자 결정).</p>${open.length?`<ul class="list">${open.map(bar).join('')}</ul>`:'<p class="empty">진행 중인 거래가 없습니다.</p>'}${recent.length?`<ul class="list">${recent.map(bar).join('')}</ul>`:''}<p class="note">기한이 지난 완료 거래 ${older}건, 비율은 메탈 3 : 크리스탈 2 : 듀테륨 1</p><h3 style="margin-top:18px">표적 예약과 ACS</h3>${tg?`<ul class="list">${tg}</ul>`:''}<p class="note">유효 예약 ${esc(M.dash.open.tgt||'0')}건, 진행 중 ACS ${fmt(M.dash.open.acs??0)||0}건, 중복 기록 ${fmt(M.dash.open.dup??0)||0}건</p>`;
+  $('deals').innerHTML=`<h3>정상 거래, 24시간 기한</h3><p class="note" style="margin:0 0 6px">막대는 합의 시각부터 24시간 기한까지 남은 시간입니다. 6시간 안 남은 진행 중 거래는 빨간색입니다. JDH 거래는 서버 시세 확인 전까지 보류입니다(2026-12-02 소유자 결정).</p>${open.length?`<ul class="list">${open.map(bar).join('')}</ul>`:'<p class="empty">진행 중인 거래가 없습니다.</p>'}${recent.length?`<ul class="list">${recent.map(bar).join('')}</ul>`:''}<p class="note">기한이 지난 완료 거래 ${older}건, 비율은 메탈 3 : 크리스탈 2 : 듀테륨 1</p><h3 style="margin-top:18px">표적 예약과 ACS</h3>${tg?`<ul class="list">${tg}</ul>`:''}<p class="note">유효 예약 ${esc(M.dash.open.tgt||'0')}건, 진행 중 ACS ${fmt(M.dash.open.acs??0)||0}건, 중복 기록 ${fmt(M.dash.open.dup??0)||0}건</p><div style="margin-top:18px">${ownerBlock()}</div>`;
 }
 
 /* 최근 활동: 계정 칩과 경보, 개척, 거래 토글 */
@@ -1239,7 +1249,7 @@ function render(){
   try{D=derive()}catch(e){console.error(e)}
   try{renderNav();renderAccts();renderRoster()}catch(e){console.error(e)}
   let ti={per:{},line:''};try{ti=tradeInfo()}catch(e){console.error(e)}
-  safe(renderBanner);safe(renderHead);safe(renderMine);safe(renderGrowth);safe(()=>renderCards(ti));safe(renderDet);safe(renderMines);safe(renderWork);safe(renderFields);safe(renderExp);safe(renderOps);safe(renderFeed);safe(renderTiles);drawAll();safe(tick);setStatus();
+  safe(renderBanner);safe(renderHead);safe(renderMine);safe(renderGrowth);safe(()=>renderCards(ti));safe(renderDet);safe(renderMines);safe(renderWork);safe(renderFields);safe(renderExp);safe(renderOps);safe(renderFeed);safe(renderStore);safe(renderUnlock);safe(renderServer);safe(renderPlan);safe(renderTiles);drawAll();safe(tick);setStatus();
 }
 
 /* 데이터 경로 1: claude.ai 아티팩트에서 보는 사람 본인의 Google Sheets 연결 */
@@ -1300,7 +1310,7 @@ $('allow').addEventListener('click',async()=>{
 });
 
 /* 메뉴와 화면 전환 (주소 #개요 등) */
-const VIEWS=[['개요','개요'],['함장','함장'],['점수','점수 추이'],['자원','자원'],['함대','함대와 기지'],['은하','은하'],['원정','원정'],['협의','협의'],['경보','경보와 우편함'],['접속','접속 기록'],['활동','최근 활동']];
+const VIEWS=[['개요','개요'],['함장','함장'],['점수','점수 추이'],['서버','순위와 표적'],['자원','자원'],['함대','함대와 기지'],['은하','은하'],['원정','원정'],['협의','협의'],['경보','경보와 우편함'],['접속','접속 기록'],['활동','최근 활동']];
 let VIEW='개요';
 function navHtml(){const n=D.alerts?.length||0,t=+(M.dash?.open?.trade||0);return VIEWS.map(([k,l])=>`<a href="#${k}" data-v="${k}"${k===VIEW?' aria-current="page"':''}>${esc(l)}${k==='경보'&&n?`<span class="n" aria-label="경보 ${n}건">${n}</span>`:''}${k==='협의'&&t?`<span class="n o" aria-label="진행 중 거래 ${t}건">${t}</span>`:''}</a>`).join('')}
 function renderNav(){const h=navHtml();$('side').innerHTML=h;$('tabs').innerHTML=h;const cur=$('tabs').querySelector('[aria-current]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'nearest'})}
@@ -1473,7 +1483,7 @@ function ogTrend(n,hotDist){
   return t.join('');
 }
 const nearHot=()=>(OG?.near||[]).filter(n=>!/[iIvb]/.test(n.status||'')&&n.dist<=5&&(n.chg?.m||0)>0);
-function renderServer(){
+function renderServerOG(){
   if(!OG)return;
   const st=Date.parse(OG.stamps?.total||OG.fetched),sv=OG.server||{},al=OG.ally;
   const ourMax=Math.max(0,...(OG.accounts||[]).map(a=>a.hs?.military?.score||0));
@@ -1485,6 +1495,88 @@ function renderServer(){
 <h3>우리 계정 공식 순위</h3><div class="scroll"><table class="hm og"><thead><tr><th></th><th>총점</th><th>경제</th><th>연구</th><th>군사</th><th>함선 수</th><th>군사 파괴</th><th>군사 손실</th></tr></thead><tbody>${accRows||'<tr><td colspan="8">동맹 명단을 찾지 못했습니다</td></tr>'}</tbody></table></div>
 <h3>근처 플레이어</h3>${nearLine()}${nearRows?`<div class="scroll"><table class="hm og"><thead><tr><th></th><th>총점</th><th>군사</th><th>위치</th></tr></thead><tbody>${nearRows}</tbody></table></div><p class="sm" style="margin-top:6px">가까운 순서입니다. 성장, 멈춤, 감소는 총점 변화이고, 군사 증가는 함선이나 방어시설을 늘렸다는 뜻입니다(5태양계 안이면 빨간 표시). 처음 하루는 기록이 쌓이는 만큼의 시간으로 비교합니다. 빨간 군사 점수는 5태양계 안에 있는 활동 중인 플레이어 가운데 우리 계정 최고 군사 점수보다 큰 경우입니다. 흐린 줄은 비활성이나 휴가 중인 플레이어입니다.</p>`:'<p class="empty">근처에 다른 플레이어 행성이 없습니다.</p>'}
 <div class="srvcols"><div><h3>서버 상위 10</h3><ul class="list">${top}</ul></div><div><h3>동맹 상위 10</h3><ul class="list">${atop}</ul></div></div>`;
+}
+/* 11) 저장고, 에너지, 수송선, 해금, 같은 소유자, 순위와 표적, 접속 예정 (2026-12-03) */
+const CAP=L=>5000*Math.floor(2.5*Math.exp(20*L/33)); /* 0레벨 10,000은 게임 화면 확인, 1레벨부터 오게임 공식 */
+const lvOf=(lv,en)=>{const x=lv[nk(en)];return x?x.lv:0};
+const hrsTxt=h=>h>=48?(h/24).toFixed(1)+'일':h>=10?Math.round(h)+'시간':h.toFixed(1)+'시간';
+function plantModel(){
+  const mm={};for(const r of mineModel())mm[r.acc]=r;
+  const dm=detModel(),out={};
+  for(const r of M.det||[]){
+    const rl=lvParse(r.r),ET=lvOf(rl,'Energy Technology'),m=mm[r.acc],sh=dm[r.acc]?.ship||{};
+    const shipN=en=>{let s=0;for(const [k,v] of Object.entries(sh))if(nk(k)===nk(en))s+=+v||0;return s};
+    const pls=planets(r.b).map(p=>{
+      const lv=lvParse(p.body),S=lvOf(lv,'Solar Power plant'),F=lvOf(lv,'Fusion Power Plant');
+      const prod=Math.floor(20*fL(S))+Math.floor(30*F*Math.pow(1.05+0.01*ET,F));
+      const use=MINES.reduce((s,mi)=>s+Math.ceil(mi.e*fL(lvOf(lv,mi.en))),0);
+      const pc=(m?.pls||[]).find(q=>q.coord===p.coord)?.pc||null;
+      const cap=['Metal Storage','Crystal Storage','Deuterium Storage'].map(en=>{const L=lvOf(lv,en);return {L,c:CAP(L)}});
+      return {coord:p.coord,prod,use,free:prod-use,pc,cap,sy:lvOf(lv,'Shipyard'),lab:lvOf(lv,'Research Lab')};
+    });
+    out[r.acc]={pls,rl,lc:shipN('Light Cargo'),hc:shipN('Heavy Cargo'),col:shipN('Colony Ship'),sat:shipN('Solar Satellite'),shipRec:dm[r.acc]?.ship!=null};
+  }
+  return out;
+}
+function renderStore(){
+  const P=plantModel(),acc=names().filter(n=>P[n]&&P[n].pls.length);
+  if(!acc.length){$('store').innerHTML='<p class="empty">계정 현황에 건물이 적힌 계정이 없습니다.</p>';$('storesum').textContent='';return}
+  let warn=0,rows='';
+  for(const n of acc){
+    const a=M.dash.accounts.find(x=>x.name===n)||{},lt=kst(a.last),nt=kst(a.next),gapH=lt!=null&&nt!=null&&nt>lt?(nt-lt)/HR:null;
+    for(const p of P[n].pls){
+      const fill=p.cap.map((c,i)=>p.pc&&p.pc[i]>0?c.c/p.pc[i]:null),fin=fill.filter(v=>v!=null),mn=fin.length?Math.min(...fin):null;
+      const over=gapH!=null&&mn!=null&&mn<gapH;if(over)warn++;
+      rows+=`<tr><th scope="row">${sw(n)}${esc(n)}<span class="sm">[${esc(p.coord)}]</span></th><td>${gapH==null?'<span class="mute">예정 없음</span>':hrsTxt(gapH)}${over?'<span class="sm warn">다음 접속 전에 찰 수 있음</span>':''}</td>${fill.map((h,i)=>`<td${over&&h!=null&&h<gapH?' class="warn"':''}>${h==null?'생산 없음':hrsTxt(h)}<span class="sm">한도 ${esc(man(p.cap[i].c))}${p.cap[i].L?', '+p.cap[i].L+'레벨':''}</span></td>`).join('')}</tr>`;
+    }
+  }
+  $('store').innerHTML=`<table class="hm"><thead><tr><th></th><th>접속 간격</th><th>메탈</th><th>크리스탈</th><th>듀테륨</th></tr></thead><tbody>${rows}</tbody></table>`;
+  $('storesum').textContent=warn?`넘칠 수 있는 곳 ${warn}`:'모두 여유';
+}
+function renderUnlock(){
+  const P=plantModel(),acc=names();
+  const c=(v,t)=>`<td${v>=t?' class="ok"':''}>${v}/${t}${v>=t?' ✓':''}</td>`;
+  const rows=acc.map(n=>{const e=P[n];
+    if(!e||!e.pls.length)return `<tr><th scope="row">${sw(n)}${esc(n)}</th><td colspan="6" class="no">계정 현황 미기록</td></tr>`;
+    const sy=Math.max(0,...e.pls.map(p=>p.sy)),lab=Math.max(0,...e.pls.map(p=>p.lab)),imp=lvOf(e.rl,'Impulse Engine'),spy=lvOf(e.rl,'Spy Technology'),ast=lvOf(e.rl,'Astrophysics Research');
+    const need=[[sy,4,'조선소'],[imp,3,'임펄스']].filter(([v,t])=>v<t).map(([v,t,l])=>`${l} +${t-v}`);
+    const st=e.col>0?`식민선 ${e.col}척 있음`:need.length?need.join(', '):'지금 건조 가능';
+    return `<tr><th scope="row">${sw(n)}${esc(n)}</th><td>${esc(st)}</td>${c(sy,4)}${c(imp,3)}<td>${e.shipRec?fmt(e.col)||0:'미기록'}</td>${c(ast,1)}<td class="mute">${lab}/3, ${spy}/4</td></tr>`}).join('');
+  $('unlock').innerHTML=`<div class="scroll"><table class="hm"><thead><tr><th></th><th>식민선까지</th><th>조선소</th><th>임펄스</th><th>식민선</th><th>천체물리</th><th>참고 연구소, 정찰</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function ownerGroups(){const ns=names(),key=n=>String(OWN[n]??'').trim(),ord=[];for(const n of ns){const k=key(n);if(k&&!ord.includes(k))ord.push(k)}return {g:n=>{const k=key(n);return k?ord.indexOf(k)+1:0},n:ord.length}}
+function ownerBlock(){
+  const ns=names(),G=ownerGroups();
+  if(!G.n)return '<h3>같은 소유자 묶음</h3><p class="empty">동맹원 현황 소유자 칸을 읽지 못했습니다.</p>';
+  const li=ns.map(n=>{const g=G.g(n),same=ns.filter(m=>m!==n&&g&&G.g(m)===g),other=ns.filter(m=>m!==n&&!same.includes(m));
+    return `<li>${sw(n)}<b>${esc(n)}</b> <span class="mute">묶음 ${g||'?'}</span><span class="sm">접촉 금지: ${same.length?same.map(esc).join(', '):'없음'}</span><span class="sm">보류가 풀리면 거래와 ACS 가능: ${other.length?other.map(esc).join(', '):'없음'}</span></li>`}).join('');
+  return `<h3>같은 소유자 묶음</h3><p class="note" style="margin:0 0 6px">동맹원 현황 G열(소유자)이 같은 계정끼리는 자원, 함대, 거래, ACS 접촉을 하지 않습니다. 지금은 거래 자체가 보류라 어느 짝도 거래하지 않습니다(2026-12-02 소유자 결정). 소유자 이름은 싣지 않고 묶음 번호로만 보여 줍니다.</p><ul class="list">${li}</ul>`;
+}
+function renderServer(){
+  const ns=names();
+  const rk=ns.map(n=>{const a=M.dash.accounts.find(x=>x.name===n)||{},rs=(D.rows||[]).filter(r=>r.acc===n&&r.rk!=null),last=rs[rs.length-1],prev=last?rs.find(r=>r.t>=last.t-24*HR):null;
+    return {n,score:a.score,rank:a.rank??last?.rk??null,d:D.A[n]?.delta??null,dr:last&&prev&&prev!==last?prev.rk-last.rk:null}}).sort((x,y)=>(x.rank??1e9)-(y.rank??1e9));
+  const rrow=r=>`<tr><th scope="row">${sw(r.n)}${esc(r.n)}</th><td>${r.rank!=null?fmt(r.rank)+'위':'<span class="mute">없음</span>'}</td><td>${r.dr==null?'<span class="mute">비교 기록 없음</span>':r.dr>0?`<span class="up">▲ ${r.dr}</span>`:r.dr<0?`<span class="warn">▼ ${-r.dr}</span>`:'변동 없음'}</td><td>${fmt(r.score)||0}</td><td>${r.d!=null?esc(sign(r.d)):'<span class="mute">비교 기록 없음</span>'}</td></tr>`;
+  const band=n=>{const m=String(GALR[n]||'').match(/(\d+)\s*[-~]\s*(\d+)/);return m?[+m[1],+m[2]]:null};
+  const sysOf=c=>{const m=String(c||'').match(/(\d+)\s*:\s*(\d+)\s*:\s*(\d+)/);return m?+m[2]:null};
+  const who=c=>{const s=sysOf(c);if(s==null)return '';return ns.find(n=>{const b=band(n);return b&&s>=b[0]&&s<=b[1]})||''};
+  const it=[...(M.scout||[]).map(s=>({k:'정찰',coord:s.coord,by:s.by,t:s.t,txt:[s.player,s.act,s.what,s.note].filter(Boolean).join(', ')})),
+    ...(M.tgt||[]).filter(t=>!/완료|취소|만료/.test(t.state)).map(t=>({k:'표적 예약',coord:t.coord,by:t.by,t:t.reg,txt:[t.eta?'도착 '+t.eta:'',t.exp?'만료 '+t.exp:'',t.state].filter(Boolean).join(', ')}))];
+  it.sort((a,b)=>(kst(b.t)||0)-(kst(a.t)||0));
+  const grp=[...ns.filter(n=>band(n)).map(n=>[n,`${n} 구역 (${GALR[n]})`]),['','배정 구역 밖이나 좌표 미상']];
+  const board=grp.map(([n,lab])=>{const xs=it.filter(x=>who(x.coord)===n);if(!xs.length&&!n)return '';
+    return `<div class="tb"><h4>${n?sw(n):''}${esc(lab)}</h4>${xs.length?`<ul class="list">${xs.slice(0,20).map(x=>`<li><span class="kind k-etc">${esc(x.k)}</span><b>[${esc(String(x.coord).replace(/[\[\]]/g,''))}]</b> ${esc(x.by)}<span class="sm">${esc(x.t)}${x.txt?', '+esc(x.txt):''}</span></li>`).join('')}</ul>`:'<p class="empty">아직 적힌 좌표가 없습니다.</p>'}</div>`}).join('');
+  const noBand=ns.filter(n=>!band(n));
+  $('srv').innerHTML=`<h3>동맹 계정 서버 순위</h3><div class="scroll"><table class="hm"><thead><tr><th></th><th>순위</th><th>24시간 변화</th><th>점수</th><th>24시간 점수</th></tr></thead><tbody>${rk.map(rrow).join('')}</tbody></table></div>`
+    +`<h3 style="margin-top:22px">은하 분담 구역별 표적 보드</h3>${PUB?'<p class="note">공개판이라 정찰 내용은 빼고 표적 예약만 보여 줍니다.</p>':''}${board}${noBand.length?`<p class="note">은하 분담 구간이 없는 계정: ${noBand.map(esc).join(', ')}</p>`:''}`;
+}
+function renderPlan(){
+  const now=Date.now(),L=M.dash.accounts.map(a=>({n:a.name,t:kst(a.next),late:isLate(a)}));
+  const up=L.filter(x=>x.t!=null).sort((a,b)=>a.t-b.t),none=L.filter(x=>x.t==null);
+  const gp=[];let prev=now;for(const x of up){const t=Math.max(x.t,now);if(t-prev>=2*HR)gp.push([prev,t]);prev=Math.max(prev,t)}
+  const lg=gp.reduce((m,g)=>!m||g[1]-g[0]>m[1]-m[0]?g:m,null);
+  const li=up.map(x=>`<li><span class="t">${esc(hm(x.t))}</span>${sw(x.n)}<b>${esc(x.n)}</b><span class="sm${x.late?' warn':''}">${x.late?'예정보다 늦음, '+esc(until(x.t)):esc(until(x.t))}</span></li>`).join('');
+  $('plan').innerHTML=`<h3>앞으로 접속 예정</h3>${li?`<ul class="list">${li}</ul>`:'<p class="empty">적힌 다음 접속 예정이 없습니다.</p>'}<p class="note">계정마다 다음 한 번만 알 수 있어 그 뒤 일정은 모릅니다. ${none.length?`예정 없음: ${none.map(x=>esc(x.n)).join(', ')}. `:''}${lg?`예정 사이 2시간 넘게 비는 구간 ${gp.length}곳, 가장 긴 곳은 ${esc(hm(lg[0]))}부터 ${esc(span(lg[1]-lg[0]))}.`:'지금부터 마지막 예정까지 2시간 넘게 비는 구간은 없습니다.'}</p>`;
 }
 /* 고정 설명 문단은 제목 옆 물음표 버튼으로 옮긴다(화면 글 줄이기) */
 function helpify(){
@@ -1515,7 +1607,7 @@ setInterval(()=>safe(tick),1000);
 setInterval(render,30000);
 route(false);
 render();
-pullOG();setInterval(pullOG,10*60000);
+
 (async()=>{
   if(window.claude&&window.claude.use&&MAIN){
     try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
