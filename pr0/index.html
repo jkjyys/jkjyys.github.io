@@ -477,7 +477,7 @@ table.og th[scope=row] .cat{margin:0 0 0 6px}
     </section>
     <section class="view" id="v-서버" aria-labelledby="h-서버" hidden>
       <h2 id="h-서버">순위와 표적</h2>
-      <p class="lede">순위는 피클이 접속로그 D열에 적은 서버 순위이고, 화살표는 24시간 전 기록과 비교한 변화입니다. 표적 보드는 정찰 및 위협 탭과 표적 예약 탭의 좌표를 은하 분담 구간별로 모은 것입니다. 상대 자원과 함대가 적힌 정찰 내용은 상대도 볼 수 있는 공개판에는 싣지 않습니다.</p>
+      <p class="lede">순위는 피클이 접속로그 D열에 적은 서버 순위이고, 화살표는 24시간 전 기록과 비교한 변화입니다. 공격 가능 점수는 Universum 8 신규 보호(점수 한도 없이 배수 5, 비활성도 보호, 운영 지침 1장과 6장)에 따라 내가 공격할 수 있고 나를 공격할 수 있는 상대 점수 범위로, 내 점수의 5분의 1부터 5배까지입니다. 무법자 표시가 있는 상대는 범위 밖이어도 공격할 수 있고, 서버 통계가 갱신되는 시점에 따라 경계는 조금 다를 수 있습니다. 표적 보드는 정찰 및 위협 탭과 표적 예약 탭의 좌표를 은하 분담 구간별로 모은 것입니다. 상대 자원과 함대가 적힌 정찰 내용은 상대도 볼 수 있는 공개판에는 싣지 않습니다.</p>
       <div id="srv"></div>
     </section>
     <section class="view" id="v-자원" aria-labelledby="h-자원" hidden>
@@ -1629,7 +1629,7 @@ function renderServer(){
   const ns=names();
   const rk=ns.map(n=>{const a=M.dash.accounts.find(x=>x.name===n)||{},rs=(D.rows||[]).filter(r=>r.acc===n&&r.rk!=null),last=rs[rs.length-1],prev=last?rs.find(r=>r.t>=last.t-24*HR):null;
     return {n,score:a.score,rank:a.rank??last?.rk??null,d:D.A[n]?.delta??null,dr:last&&prev&&prev!==last?prev.rk-last.rk:null}}).sort((x,y)=>(x.rank??1e9)-(y.rank??1e9));
-  const rrow=r=>`<tr><th scope="row">${sw(r.n)}${esc(r.n)}</th><td>${r.rank!=null?fmt(r.rank)+'위':'<span class="mute">없음</span>'}</td><td>${r.dr==null?'<span class="mute">비교 기록 없음</span>':r.dr>0?`<span class="up">▲ ${r.dr}</span>`:r.dr<0?`<span class="warn">▼ ${-r.dr}</span>`:'변동 없음'}</td><td>${fmt(r.score)||0}</td><td>${r.d!=null?esc(sign(r.d)):'<span class="mute">비교 기록 없음</span>'}</td></tr>`;
+  const rrow=r=>`<tr><th scope="row">${sw(r.n)}${esc(r.n)}</th><td>${r.rank!=null?fmt(r.rank)+'위':'<span class="mute">없음</span>'}</td><td>${r.dr==null?'<span class="mute">비교 기록 없음</span>':r.dr>0?`<span class="up">▲ ${r.dr}</span>`:r.dr<0?`<span class="warn">▼ ${-r.dr}</span>`:'변동 없음'}</td><td>${fmt(r.score)||0}</td><td>${r.score>0?`${fmt(Math.ceil(r.score/5))}~${fmt(r.score*5)}`:'<span class="mute">점수 없음</span>'}</td><td>${r.d!=null?esc(sign(r.d)):'<span class="mute">비교 기록 없음</span>'}</td></tr>`;
   const band=n=>{const m=String(GALR[n]||'').match(/(\d+)\s*[-~]\s*(\d+)/);return m?[+m[1],+m[2]]:null};
   const sysOf=c=>{const m=String(c||'').match(/(\d+)\s*:\s*(\d+)\s*:\s*(\d+)/);return m?+m[2]:null};
   const who=c=>{const s=sysOf(c);if(s==null)return '';return ns.find(n=>{const b=band(n);return b&&s>=b[0]&&s<=b[1]})||''};
@@ -1640,7 +1640,7 @@ function renderServer(){
   const board=grp.map(([n,lab])=>{const xs=it.filter(x=>who(x.coord)===n);if(!xs.length&&!n)return '';
     return `<div class="tb"><h4>${n?sw(n):''}${esc(lab)}</h4>${xs.length?`<ul class="list">${xs.slice(0,20).map(x=>`<li><span class="kind k-etc">${esc(x.k)}</span><b>[${esc(String(x.coord).replace(/[\[\]]/g,''))}]</b> ${esc(x.by)}<span class="sm">${esc(x.t)}${x.txt?', '+esc(x.txt):''}</span></li>`).join('')}</ul>`:'<p class="empty">아직 적힌 좌표가 없습니다.</p>'}</div>`}).join('');
   const noBand=ns.filter(n=>!band(n));
-  $('srv').innerHTML=`<h3>동맹 계정 서버 순위</h3><div class="scroll"><table class="hm"><thead><tr><th></th><th>순위</th><th>24시간 변화</th><th>점수</th><th>24시간 점수</th></tr></thead><tbody>${rk.map(rrow).join('')}</tbody></table></div>`
+  $('srv').innerHTML=`<h3>동맹 계정 서버 순위</h3><div class="scroll"><table class="hm"><thead><tr><th></th><th>순위</th><th>24시간 변화</th><th>점수</th><th>공격 가능 점수</th><th>24시간 점수</th></tr></thead><tbody>${rk.map(rrow).join('')}</tbody></table></div>`
     +`<h3 style="margin-top:22px">은하 분담 구역별 표적 보드</h3>${PUB?'<p class="note">공개판이라 정찰 내용은 빼고 표적 예약만 보여 줍니다.</p>':''}${board}${noBand.length?`<p class="note">은하 분담 구간이 없는 계정: ${noBand.map(esc).join(', ')}</p>`:''}`;
 }
 function renderPlan(){
