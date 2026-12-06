@@ -1666,11 +1666,11 @@ const RK={home:'본성',col:'식민지',drop:'포기한 식민지',scout:'정찰
 function ringModel(){
   const ns=names(),pts=[],now=Date.now();
   for(const n of ns){
-    const r=(M.det||[]).find(x=>x.acc===n);if(!r)continue;
-    let pl=planets(r.pl);if(!pl.length)pl=planets(r.b);
+    const r=(M.det||[]).find(x=>x.acc===n);
+    let pl=r?planets(r.pl):[],src='';if(!pl.length&&r)pl=planets(r.b);if(!pl.length&&(M.stk||{})[n]){pl=planets(M.stk[n].s);src='계정 현황 J열(보유 자원) 좌표'}if(!pl.length)continue;
     pl.forEach((p,i)=>{const q=crd(p.coord);if(!q||pts.some(x=>x.c===q.c))return;
       const body=String(p.body),f=body.match(/(\d+)\s*\/\s*(\d+)/),nm=body.replace(/\d+\s*\/\s*\d+[\s\S]*$/,'').trim();
-      pts.push({k:i===0?'home':'col',acc:n,...q,nm,f:f?f[1]+'/'+f[2]+' 필드':'',tmp:''})});
+      pts.push({k:i===0?'home':'col',acc:n,...q,nm:src?'':nm,f:src?src:f?f[1]+'/'+f[2]+' 필드':'',tmp:''})});
   }
   for(const c of M.col||[]){const q=crd(c.coord);if(!q||!ns.includes(c.acc))continue;
     const tmp=c.temp!=null?'최고 '+c.temp+'도':'',ex=pts.find(x=>x.c===q.c);
