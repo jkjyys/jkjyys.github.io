@@ -178,6 +178,10 @@ dialog#info form{margin-top:16px;text-align:right}
 #ringside .rn{font-size:12.5px;color:var(--mut);margin:0 0 14px}
 #ringtable td,#ringtable th{text-align:left}
 @media(max-width:900px){.ringwrap{grid-template-columns:minmax(0,1fr)}.fig.ring{margin:0 auto}}
+#feedq{font:400 16px inherit;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;min-height:40px;padding:0 12px;width:min(100%,380px)}
+#feed li.lg:not(.open) .fx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#feed button.more{margin-top:4px;min-height:32px;padding:0 10px;font-size:13px;font-weight:600;background:transparent;color:var(--acc);border:1px solid var(--rule);border-radius:999px}
+.card .top{flex-wrap:wrap;align-items:flex-start}.card .nm{white-space:normal;overflow:visible;overflow-wrap:anywhere}
 .filters .gapx{width:12px}
 .pwrap{position:relative}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 20px}
@@ -440,6 +444,7 @@ table.og th[scope=row] .cat{margin:0 0 0 6px}
       <label class="mepick"><span>내 계정</span><select id="me" aria-label="내 계정 고정"><option value="">전체 동맹</option></select></label>
       <button class="ghost" id="mode" type="button">라이트 모드</button>
       <button class="ghost" id="refresh" type="button">지금 갱신</button>
+      <button class="ghost" id="copysum" type="button">요약 복사</button>
     </div></details>
   </div>
   <div class="kpis" id="kpis" aria-label="동맹 자원 막대"></div>
@@ -478,7 +483,7 @@ table.og th[scope=row] .cat{margin:0 0 0 6px}
     <section class="view" id="v-자원" aria-labelledby="h-자원" hidden>
       <h2 id="h-자원">자원</h2>
       <details class="fold" id="f-mine" open><summary>다음 광산 추천 <span class="sm" id="minesum"></span></summary><div>
-    <p class="lede">계정 현황 탭의 행성별 레벨로 다음 레벨 비용과 늘어나는 시간당 생산을 게임 공식으로 계산했습니다. 회수 시간은 비용을 늘어나는 생산으로 나눈 값이고, 짧을수록 먼저 짓는 게 이득입니다. 건설은 행성마다 한 번에 하나라서, 목록은 행성마다 회수가 가장 빠른 광산 하나씩을 빠른 순서로 보여 줍니다. 플라즈마 연구가 있는 계정은 다음 플라즈마 레벨도 함께 비교합니다. 비용과 생산은 메탈 기준으로 바꿔 더합니다(크리스탈 1.5, 듀테륨 3). 광산이 더 쓰는 에너지는 같은 행성의 다음 태양광 발전소 값으로 바꿔 비용에 더했습니다. 반영한 것: Universum 8 자원 2배, 행성 자리 보너스(크리스탈만, 1번 +15%, 2번 +9%, 3번 +4%, 13번 +3%, 14번 +2%), 플라즈마 연구, 지질학자 +10%(메모에 적혀 있을 때). 넣지 않은 것: 에너지 부족으로 줄어드는 생산. 기본 생산과 플라즈마 효과는 오게임 공식으로 어림했으니 화면 값과 다르면 화면을 따릅니다. 본성 온도는 기록이 없어 자리별 평균으로 어림하며, 듀테륨 값에만 영향이 있습니다. 계산 생산과 시트 기록이 크게 다르면 피클이 한 행성 값만 적었거나 에너지가 모자란 경우일 수 있습니다.</p>
+    <p class="lede">계정 현황 탭의 행성별 레벨로 다음 레벨 비용과 늘어나는 시간당 생산을 게임 공식으로 계산했습니다. 회수 시간은 비용을 늘어나는 생산으로 나눈 값이고, 짧을수록 먼저 짓는 게 이득입니다. 건설은 행성마다 한 번에 하나라서, 목록은 행성마다 회수가 가장 빠른 광산 하나씩을 빠른 순서로 보여 줍니다. 플라즈마 연구가 있는 계정은 다음 플라즈마 레벨도 함께 비교합니다. 비용과 생산은 메탈 기준으로 바꿔 더합니다(크리스탈 1.5, 듀테륨 3). 광산이 더 쓰는 에너지는 같은 행성의 다음 태양광 발전소 값으로 바꿔 비용에 더했습니다. 반영한 것: 계정 현황 K열 비용 보너스(건물과 연구 비용을 그만큼 깎음, sh3039 태양광 16 실제 비용으로 확인), Universum 8 자원 2배, 행성 자리 보너스(크리스탈만, 1번 +15%, 2번 +9%, 3번 +4%, 13번 +3%, 14번 +2%), 플라즈마 연구, 지질학자 +10%(메모에 적혀 있을 때). 넣지 않은 것: 에너지 부족으로 줄어드는 생산. 기본 생산과 플라즈마 효과는 오게임 공식으로 어림했으니 화면 값과 다르면 화면을 따릅니다. 본성 온도는 기록이 없어 자리별 평균으로 어림하며, 듀테륨 값에만 영향이 있습니다. 계산 생산과 시트 기록이 크게 다르면 피클이 한 행성 값만 적었거나 에너지가 모자란 경우일 수 있습니다.</p>
     <div class="mines" id="mines"></div>
   </div></details>
       <details class="fold" id="f-store" open><summary>저장고 방치 한도 <span class="sm" id="storesum"></span></summary><div>
@@ -534,6 +539,7 @@ table.og th[scope=row] .cat{margin:0 0 0 6px}
     </section>
     <section class="view" id="v-활동" aria-labelledby="h-활동" hidden>
       <h2 id="h-활동">최근 활동</h2>
+      <div class="filters"><input type="search" id="feedq" placeholder="검색: 손실, 실패, Astro, 튜토리얼" aria-label="최근 활동 검색" autocomplete="off"></div>
       <div class="filters" id="filters" aria-label="최근 활동 필터"></div>
       <ul class="list" id="feed"></ul>
     </section>
@@ -675,7 +681,7 @@ function overtakes(){
 
 /* 경보 종류와 사건 시각 */
 /* 피클이 경보 칸에 적는 없음, none, - 같은 값은 경보가 아니다. 대시보드 탭은 최근 경보를 ' / '로 이어 붙이므로 나눠서 거른다 */
-function cleanAl(s){const NONE_AL=/^(없음|해당\s*없음|이상\s*없음|none|no|nil|n\/a|-+|x)\.?$/i;const parts=String(s??'').split(/\s+\/\s+/).map(x=>x.trim()).filter(x=>x&&!NONE_AL.test(x));return [...new Set(parts)].join(' / ')}
+function cleanAl(s){const NONE_AL=/^(없음|해당\s*없음|이상\s*없음|none|no|nil|n\/a|-+|x)\.?(\s*\(.*\))?$/i;const parts=String(s??'').split(/\s+\/\s+/).map(x=>x.trim()).filter(x=>x&&!NONE_AL.test(x));return [...new Set(parts)].join(' / ')}
 function alertHit(n,al){const ps=al.split(' / ');return D.rows.filter(r=>r.acc===n&&r.al&&(r.al===al||ps.includes(r.al))).pop()}
 function alertKind(s){s=String(s??'');if(/공격|attack|침공|습격|hostile|적대/i.test(s))return {k:'atk',l:'공격'};if(/정찰|espionage|spy|probe|scan|탐지/i.test(s))return {k:'spy',l:'정찰'};return {k:'etc',l:'경보'}}
 const ICON={
@@ -847,8 +853,8 @@ function renderCards(ti){
     const bal=tr?[tr.sur>=0?`남는 자원 ${RES[tr.sur]}`:'',tr.def>=0?`부족 ${RES[tr.def]}`:''].filter(Boolean).join(', ')||'생산 비율이 동맹 평균과 비슷':'생산 기록 부족';
     const rk=riskOf(a,d);
     const pileTxt=rk&&rk.pile!=null?`예상 누적 자원 약 ${fmt(rk.pile)}천`:'누적 자원 계산 불가';
-    const riskEl=!rk?`<span class="risk">털릴 각 데이터 부족</span>`:rk.hold?`<span class="risk" title="${esc(rk.why+', '+pileTxt)}">털릴 각 판단 보류</span>`:`<span class="risk${rk.v>=0.65?' hi':''}" title="${esc(`마지막 접속 ${span(rk.h*HR)} 전, ${pileTxt}, 군사 점수 비중 ${pct(rk.fs)}`)}">털릴 각 <span class="g"><i style="width:${Math.max(4,100*rk.v).toFixed(0)}%;background:${rk.v>=0.65?'var(--warn)':rk.v>=0.35?'var(--c2)':'var(--acc)'}"></i></span>${rk.lab}</span>`;
-    const riskRow=!rk?'':rk.hold?`<div class="row"><span>털릴 각</span><b>판단 보류, ${esc(rk.why)}</b></div><div class="row"><span></span><span>${esc(pileTxt)}</span></div>`:`<div class="row"><span>털릴 각 근거</span><b>군사 점수 비중 ${pct(rk.fs)}, ${esc(pileTxt)}</b></div>`;
+    const riskEl=!rk?`<span class="risk">털릴 각 데이터 부족</span>`:rk.hold?`<span class="risk" title="${esc('털릴 각 판단 보류: '+rk.why+', '+pileTxt)}">털릴 각 보류</span>`:`<span class="risk${rk.v>=0.65?' hi':''}" title="${esc(`마지막 접속 ${span(rk.h*HR)} 전, ${pileTxt}, 군사 점수 비중 ${pct(rk.fs)}`)}">털릴 각 <span class="g"><i style="width:${Math.max(4,100*rk.v).toFixed(0)}%;background:${rk.v>=0.65?'var(--warn)':rk.v>=0.35?'var(--c2)':'var(--acc)'}"></i></span>${rk.lab}</span>`;
+    const riskRow=!rk?'':rk.hold?`<div class="row"><span>누적 추정</span><b>${esc(pileTxt.replace(/^예상 누적 자원 /,''))}</b></div>`:`<div class="row"><span>털릴 각 근거</span><b>군사 점수 비중 ${pct(rk.fs)}, ${esc(pileTxt)}</b></div>`;
     const ak=a.alert?alertKind(a.alert):null,aRow=a.alert?(()=>{const hit=alertHit(a.name,a.alert);return `<div class="row"><span>${kindTag(ak)}${hit?esc(agoShort(hit.t))+' 기록':'기록 시각 모름'}</span></div><div class="sm" style="margin-top:-6px">원문 ${esc(a.alert)}</div>`})():'';
     const pp=d.planets>0&&day!=null?day/d.planets:null;
     return `<article class="card${meOn()&&a.name===ME?' me':''}">
@@ -1059,7 +1065,7 @@ function drawTimeline(){
   g+=`<line x1="${x(now)}" x2="${x(now)}" y1="${T}" y2="${H-B}" style="stroke:var(--ink)" stroke-dasharray="3 3"/><text x="${x(now)}" y="${T+10}" text-anchor="middle" class="lab">지금</text>`;
   ns.forEach((n,i)=>{
     const cy=T+rh*i+rh/2,c=colorOf(n),a=M.dash.accounts[i],nt=kst(a.next);
-    g+=`<line x1="${L}" x2="${W-R}" y1="${cy}" y2="${cy}" style="stroke:var(--rule)"/><text x="${L-10}" y="${cy+4}" text-anchor="end" class="lab">${esc(narrow&&n.length>8?n.slice(0,8):n)}</text>`;
+    g+=`<line x1="${L}" x2="${W-R}" y1="${cy}" y2="${cy}" style="stroke:var(--rule)"/><text x="${L-10}" y="${cy+4}" text-anchor="end" class="lab">${esc(shortN(n,narrow?8:11))}<title>${esc(n)}</title></text>`;
     for(const t of (D.A[n]?.times||[]))if(t>=t0)g+=`<rect x="${(x(t)-1.5).toFixed(1)}" y="${cy-9}" width="3" height="18" rx="1.5" style="fill:${c}"/>`;
     if(nt!=null&&nt>=t0&&nt<=t1){const lt=now>nt+LATE;g+=`<circle cx="${x(nt)}" cy="${cy}" r="6" style="fill:${lt?'var(--warn)':'none'};stroke:${lt?'var(--warn)':c};stroke-width:2"/>`}
   });
@@ -1171,10 +1177,14 @@ function renderFeed(){
   const all=feedItems();
   const btn=(kind,key,label,extra='')=>`<button type="button" data-k="${kind}" data-v="${esc(key)}" aria-pressed="${kind==='all'?String(!FF.acc.size&&!FF.cat.size):String(FF[kind].has(key))}">${extra}${esc(label)}</button>`;
   $('filters').innerHTML=`${btn('all','','전체')}<span class="gapx"></span><span class="lb">계정</span>${names().map(n=>btn('acc',n,n,sw(n))).join('')}<span class="gapx"></span><span class="lb">모아보기</span>${CATS.map(([k,l])=>btn('cat',k,l+' '+all.filter(x=>x.cats.includes(k)).length)).join('')}`;
-  const shown=all.filter(x=>(!FF.acc.size||x.accs.some(a=>FF.acc.has(a)))&&(!FF.cat.size||x.cats.some(c=>FF.cat.has(c)))).slice(0,15);
+  const q=($('feedq')?.value||'').trim().toLowerCase(),plain=x=>(x.accs.join(' ')+' '+String(x.html).replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'")).toLowerCase();
+  const shown=all.filter(x=>(!FF.acc.size||x.accs.some(a=>FF.acc.has(a)))&&(!FF.cat.size||x.cats.some(c=>FF.cat.has(c)))&&(!q||q.split(/\s+/).every(w=>plain(x).includes(w)))).slice(0,q?40:15);
   const tag=c=>`<span class="cat${c==='al'?' al':''}">${CATS.find(x=>x[0]===c)[1]}</span>`;
-  $('feed').innerHTML=shown.length?shown.map(x=>`<li><span class="t">${esc(when(x.t))}</span>${x.cats.map(tag).join('')}${sw(x.accs[0])}<b>${esc(x.accs.join(', '))}</b> ${x.html}</li>`).join(''):`<li class="empty">${all.length?'이 조건에 맞는 활동이 없습니다.':'아직 기록이 없습니다.'}</li>`;
+  $('feed').innerHTML=shown.length?shown.map(x=>{const k=x.t+'|'+x.accs.join(','),lg=plain(x).length>110,op=FEEDOPEN.has(k);return `<li class="${lg?'lg':''}${op?' open':''}" data-k="${esc(k)}"><div class="fx"><span class="t">${esc(when(x.t))}</span>${x.cats.map(tag).join('')}${sw(x.accs[0])}<b>${esc(x.accs.join(', '))}</b> ${x.html}</div>${lg?`<button type="button" class="more" aria-expanded="${op}">${op?'접기':'펼치기'}</button>`:''}</li>`}).join(''):`<li class="empty">${all.length?(q?'검색어에 맞는 활동이 없습니다.':'이 조건에 맞는 활동이 없습니다.'):'아직 기록이 없습니다.'}</li>`;
 }
+const FEEDOPEN=new Set();
+$('feedq').addEventListener('input',()=>safe(renderFeed));
+$('feed').addEventListener('click',e=>{const b=e.target.closest('button.more');if(!b)return;const li=b.closest('li'),k=li.dataset.k,op=!li.classList.contains('open');li.classList.toggle('open',op);op?FEEDOPEN.add(k):FEEDOPEN.delete(k);b.setAttribute('aria-expanded',String(op));b.textContent=op?'접기':'펼치기'});
 $('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
   if(k==='all'){FF.acc.clear();FF.cat.clear()}else{const s=FF[k];s.has(v)?s.delete(v):s.add(v)}safe(renderFeed)});
 
@@ -1351,7 +1361,7 @@ function renderRoster(){
   const order=acc.map((a,i)=>[a,i]).sort((x,y)=>(y[0].score??0)-(x[0].score??0));if(meOn())order.sort((x,y)=>(y[0].name===ME)-(x[0].name===ME));
   $('roster').innerHTML=order.map(([a,i])=>{
     const d=D.A[a.name]||{},rk=riskOf(a,d),c=COLORS[i]??'var(--mut)',ak=a.alert?alertKind(a.alert):null;
-    const risk=!rk?'<span class="risk">털릴 각 기록 부족</span>':rk.hold?`<span class="risk" title="${esc(rk.why)}">털릴 각 판단 보류</span>`:`<span class="risk${rk.v>=0.65?' hi':''}" title="${esc('군사 점수 비중 '+pct(rk.fs)+(rk.pile!=null?', 예상 누적 자원 약 '+fmt(rk.pile)+'천':''))}">털릴 각 <span class="g"><i style="width:${Math.max(4,100*rk.v).toFixed(0)}%;background:${rk.v>=0.65?'var(--warn)':rk.v>=0.35?'var(--c2)':'var(--acc)'}"></i></span>${rk.lab}</span>`;
+    const risk=!rk?'<span class="risk">털릴 각 기록 부족</span>':rk.hold?`<span class="risk" title="${esc('털릴 각 판단 보류: '+rk.why)}">털릴 각 보류</span>`:`<span class="risk${rk.v>=0.65?' hi':''}" title="${esc('군사 점수 비중 '+pct(rk.fs)+(rk.pile!=null?', 예상 누적 자원 약 '+fmt(rk.pile)+'천':''))}">털릴 각 <span class="g"><i style="width:${Math.max(4,100*rk.v).toFixed(0)}%;background:${rk.v>=0.65?'var(--warn)':rk.v>=0.35?'var(--c2)':'var(--acc)'}"></i></span>${rk.lab}</span>`;
     return `<div class="cmd${meOn()&&a.name===ME?' me':''}" data-n="${esc(a.name)}">
 <span class="orb" style="--c:${c}"><i></i></span>
 <div class="who"><b>${esc(a.name)}${ak?kindTag(ak):''}</b><span>${esc(CLSNAME[a.cls]||a.cls||'')}${M.gal[a.name]?', '+esc(M.gal[a.name])+'은하':''}${a.rank!=null?', '+fmt(a.rank)+'위':''}</span></div>
@@ -1443,29 +1453,30 @@ function mineModel(){
     const a=M.dash.accounts.find(x=>x.name===r.acc),col=false,geo=geoOn(r.memo); /* pr0game에는 클래스가 없다 */
     let plasma=0;for(const [k,v] of Object.entries(items(r.r)))if(nk(k)===nk('Plasma Technology'))plasma=v;
     const add=(col?.25:0)+(geo?.1:0),B=[1+plasma*.01+add,1+plasma*.0066+add,1+plasma*.0033+add];
+    const stb=stockOf(r.acc),bon=stb&&stb.b!=null&&stb.b>0&&stb.b<100?stb.b:null,dc=bon!=null?1-bon/100:1;
     const pls=[],base=[0,0,0],cur=[0,0,0];
     for(const p of planets(r.b)){
       const lv=lvParse(p.body),g=en=>{const x=lv[nk(en)];return x?{now:x.lv,to:x.to??x.lv,bld:x.to!=null}:{now:0,to:0,bld:false}};
       const pos=+String(p.coord).split(':')[2]||8,slot=SLOTB[pos]||[1,1];
       const cr=(M.col||[]).find(c=>String(c.coord).replace(/[\[\]\s]/g,'')===p.coord),ct=cr?num(cr.temp):null,est=ct==null,tmax=est?(TMAXP[pos]??50):ct,tf=1.44-.004*(tmax-20);
-      const S=g('Solar Power plant').to,ef=col?1.1:1,eP=mse(bcost([75,30,0],1.5,S+1))/(20*(fL(S+1)-fL(S))*ef);
+      const S=g('Solar Power plant').to,ef=col?1.1:1,eP=dc*mse(bcost([75,30,0],1.5,S+1))/(20*(fL(S+1)-fL(S))*ef);
       const raw=(k,L)=>k==='m'?[30*fL(L)*SPD*slot[0],0,0]:k==='c'?[0,20*fL(L)*SPD*slot[1],0]:[0,0,10*fL(L)*tf*SPD];
       const rate=(k,L)=>raw(k,L).map((v,i)=>v*B[i]);
       const opts=[],pc=[30*SPD,15*SPD,0];
       for(const m of MINES){
         const x=g(m.en),L=x.to;
         rate(m.k,x.now).forEach((v,i)=>pc[i]+=v);raw(m.k,x.to).forEach((v,i)=>base[i]+=v);
-        const gain=rate(m.k,L+1).map((v,i)=>v-rate(m.k,L)[i]),cost=bcost(m.b,m.f,L+1),dE=m.e*(fL(L+1)-fL(L)),eC=dE*eP;
+        const gain=rate(m.k,L+1).map((v,i)=>v-rate(m.k,L)[i]),cost=bcost(m.b,m.f,L+1).map(v=>Math.round(v*dc)),dE=m.e*(fL(L+1)-fL(L)),eC=dE*eP;
         opts.push({k:m.k,ko:m.ko,sh:m.sh,coord:p.coord,from:L,to:L+1,bld:x.bld,cost,gain,dE,eC,h:(mse(cost)+eC)/mse(gain)});
       }
       pc.forEach((v,i)=>cur[i]+=v);
       pls.push({coord:p.coord,pos,tmax,est,opts,pc});
     }
     let plas=null;
-    if(plasma>0&&pls.length){const gain=[base[0]*.01,base[1]*.0066,base[2]*.0033],cost=[2000,4000,1000].map(x=>x*Math.pow(2,plasma));plas={k:'p',ko:'플라즈마 연구',sh:'플라즈마',coord:'계정 전체',from:plasma,to:plasma+1,cost,gain,dE:0,eC:0,h:mse(cost)/mse(gain)}}
+    if(plasma>0&&pls.length){const gain=[base[0]*.01,base[1]*.0066,base[2]*.0033],cost=[2000,4000,1000].map(x=>Math.round(x*Math.pow(2,plasma)*dc));plas={k:'p',ko:'플라즈마 연구',sh:'플라즈마',coord:'계정 전체',from:plasma,to:plasma+1,cost,gain,dE:0,eC:0,h:mse(cost)/mse(gain)}}
     const all=pls.flatMap(p=>p.opts).concat(plas?[plas]:[]).filter(o=>isFinite(o.h)&&o.h>0).sort((x,y)=>x.h-y.h);
     const next=pls.map(p=>p.opts.filter(o=>isFinite(o.h)&&o.h>0).sort((x,y)=>x.h-y.h)[0]).filter(Boolean).concat(plas&&isFinite(plas.h)?[plas]:[]).sort((x,y)=>x.h-y.h);
-    out.push({acc:r.acc,t:r.t,col,geo,plasma,pls,all,next,cur,SPD});
+    out.push({acc:r.acc,t:r.t,col,geo,plasma,pls,all,next,cur,SPD,bon});
   }
   const ord=names();out.sort((x,y)=>(meOn()?(y.acc===ME)-(x.acc===ME):0)||ord.indexOf(x.acc)-ord.indexOf(y.acc));
   return out;
@@ -1482,7 +1493,7 @@ function renderMines(){
     const age=srv(a.t);
     const pick=a.next.map(o=>`<li><span class="n">${esc(o.ko)} ${o.to}</span><b class="h">${payTxt(o.h)}</b><span class="w">${esc(o.coord.replace(/^\d+:/,''))}${o.bld?`, ${o.from} 건설 중 다음`:''}</span><span class="sm">비용 ${esc(costTxt(o.cost))}${o.dE?`, 에너지 +${fmt(o.dE)}`:''}. 시간당 +${esc(man(mse(o.gain)))}(메탈 환산)</span></li>`).join('');
     const rows=a.pls.map(p=>{const hb=Math.min(...p.opts.map(o=>o.h));return `<tr><th scope="row">${esc(p.coord.replace(/^\d+:/,''))}<span class="sm">최고 ${p.tmax}도${p.est?' 어림':''}</span></th>${p.opts.map(o=>`<td${o.h===hb?' class="best"':''}>${o.from}→${o.to}<span class="sm">${payTxt(o.h)}</span></td>`).join('')}</tr>`}).join('');
-    const tags=[a.col?'콜렉터 +25%':'',a.plasma?'플라즈마 '+a.plasma:'',a.geo?'지질학자':''].filter(Boolean).join(', ');
+    const tags=[a.bon!=null?'비용 -'+a.bon+'%':'비용 보너스 기록 없음',a.col?'콜렉터 +25%':'',a.plasma?'플라즈마 '+a.plasma:'',a.geo?'지질학자':''].filter(Boolean).join(', ');
     return `<div class="mcard"><h3>${sw(a.acc)}${esc(a.acc)}<span class="sm">${esc(tags||'보너스 없음')}${age!=null?', '+esc(agoShort(age))+' 기록':''}</span></h3>
 <p class="mline">계산 생산 시간당: ${rt(0,'메탈')}, ${rt(1,'크리스탈')}, ${rt(2,'듀테륨')}</p>
 ${pick?`<ol class="mpick">${pick}</ol>`:'<p class="empty">계산할 광산이 없습니다.</p>'}
@@ -1805,6 +1816,22 @@ function colAll(){
   return out;
 }
 const slotTag=c=>{const q=crd(c.coord);if(!q)return '';const b=SLOTB[q.p];return `<span class="mute" style="font-size:12px"> 자리 ${q.p}${b?', 크리스탈 +'+Math.round((b[1]-1)*100)+'%':''}</span>`};
+/* 16) 이름 줄임, 요약 복사 */
+function shortN(n,k=11){n=String(n??'');let s=n.length>k&&n.includes(' ')?n.split(' ')[0]:n;return s.length>k?s.slice(0,k):s}
+function summaryText(){
+  const now=Date.now(),acc=M.dash.accounts,L=[];
+  L.push(`JDH pr0game 요약 (${md(now)} ${hm(now)} 기준)`);
+  L.push(`동맹 점수 ${fmt(M.dash.total.score)||0}, 하루 생산 ${fmt(M.dash.total.prod)||0}천(메탈 환산)`);
+  for(const a of acc){const d=D.A[a.name]||{},nt=kst(a.next);
+    L.push(`- ${a.name}: ${fmt(a.score)||0}점${a.rank?' '+fmt(a.rank)+'위':''}${d.delta!=null?', 24시간 '+sign(d.delta):''}${nt!=null?', 다음 '+hm(nt)+(isLate(a)?' (늦음, '+until(nt)+')':''):', 예정 없음'}`)}
+  const al=acc.filter(a=>a.alert).map(a=>`${a.name} ${a.alert}`);L.push(al.length?'경보: '+al.join(' / '):'경보: 없음');
+  const late=acc.filter(isLate).map(a=>a.name);if(late.length)L.push('늦은 접속: '+late.join(', '));
+  return L.join('\n');
+}
+$('copysum').addEventListener('click',async()=>{const b=$('copysum'),t=summaryText();let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}}
+  b.textContent=ok?'복사됨':'복사 실패';setTimeout(()=>b.textContent='요약 복사',1800)});
 /* 고정 설명 문단은 제목 옆 물음표 버튼으로 옮긴다(화면 글 줄이기) */
 function helpify(){
   for(const p of document.querySelectorAll('.view p.lede, .view p.note')){
