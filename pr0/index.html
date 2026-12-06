@@ -163,6 +163,21 @@ dialog#info form{margin-top:16px;text-align:right}
 .filters .lb{font-size:13px;color:var(--mut);margin-right:2px}
 .filters button{min-height:36px;padding:0 12px;font-size:14px;font-weight:600;background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:999px}
 .filters button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.ringwrap{display:grid;grid-template-columns:minmax(0,560px) minmax(220px,1fr);gap:18px 28px;align-items:start;margin:2px 0 10px}
+.fig.ring{height:auto;min-height:0;max-height:none;aspect-ratio:1/1;width:100%;max-width:560px}
+.fig.ring>svg{cursor:crosshair}
+#ringlay button .c{font-weight:400;opacity:.8}
+#ringlay button:disabled{opacity:.45;cursor:not-allowed}
+#ringside h4{margin:0 0 6px;font-size:14px}#ringside h4 .mute{font-weight:400;font-size:12px;color:var(--mut)}
+#ringside ul{list-style:none;margin:0 0 16px;padding:0}
+#ringside button.rf{display:block;width:100%;text-align:left;min-height:44px;margin:0 0 6px;padding:6px 10px;background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:8px;font-weight:400;line-height:1.4}
+#ringside button.rf[aria-pressed=true]{border-color:var(--acc);background:var(--bg2)}
+#ringside button.rf b{font-weight:600}#ringside .d{display:block;font-size:12.5px;color:var(--mut)}
+#ringside .key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin:0 0 16px}#ringside .key span{display:inline-flex;align-items:center;gap:5px}
+#ringside li.en{padding:7px 0;border-bottom:1px solid var(--rule);font-size:13.5px}#ringside li.en:last-child{border-bottom:0}
+#ringside .rn{font-size:12.5px;color:var(--mut);margin:0 0 14px}
+#ringtable td,#ringtable th{text-align:left}
+@media(max-width:900px){.ringwrap{grid-template-columns:minmax(0,1fr)}.fig.ring{margin:0 auto}}
 .filters .gapx{width:12px}
 .pwrap{position:relative}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 20px}
@@ -493,6 +508,7 @@ table.og th[scope=row] .cat{margin:0 0 0 6px}
     </section>
     <section class="view two" id="v-은하" aria-labelledby="h-은하" hidden>
       <h2 id="h-은하" class="full">은하</h2>
+      <div class="full"><h3>성계 링 미니맵</h3><p class="lede">Universum 8의 1은하 400성계를 고리로 그렸습니다. 맨 위에서 400번과 1번이 맞닿아 있어 395번과 5번 사이는 10성계로 봅니다. 고리 구조는 요청 기준이며 게임 화면에서는 아직 확인하지 않았습니다. 바깥 띠가 은하 분담 구간, 그 안쪽이 계정별 행성(겹원이 본성, 작은 점이 식민지, 빈 원이 포기한 식민지), 가장 안쪽 마름모가 정찰 및 위협 좌표(확인 뒤 12시간이 지나면 빈 마름모), 십자 원이 유효 표적 예약입니다. 본성은 계정 현황 C열의 첫 행성으로 보고, 식민지는 계정 현황과 개척기록을 합칩니다. 표적 예약은 상태가 완료, 취소, 만료가 아니고 만료 시각이 지나지 않은 것만 그립니다. 정찰 좌표는 상대도 볼 수 있는 공개판에는 싣지 않습니다. 고리를 가리키거나 누르면 그 성계의 담당 계정과 가장 가까운 동맹 행성까지의 거리가 나옵니다. 오른쪽 계정을 누르면 그 계정만 진하게 보입니다.</p><div class="filters" id="ringlay" role="group" aria-label="미니맵 레이어"><span class="lb">레이어</span><button type="button" data-l="home" aria-pressed="true">본성 <span class="c"></span></button><button type="button" data-l="col" aria-pressed="true">식민지 <span class="c"></span></button><button type="button" data-l="band" aria-pressed="true">은하 분담 <span class="c"></span></button><button type="button" data-l="scout" aria-pressed="true">정찰 및 위협 <span class="c"></span></button><button type="button" data-l="tgt" aria-pressed="true">표적 예약 <span class="c"></span></button></div><div class="ringwrap"><div class="fig ring" aria-label="1은하 400성계 원형 미니맵"><svg id="ring" role="img" aria-label="1은하 400성계 원형 미니맵"></svg><div class="ptip" id="rtip" hidden></div></div><div id="ringside"></div></div><details class="tv" style="margin-bottom:26px"><summary>표로 보기</summary><div class="scroll" id="ringtable"></div></details></div>
       <div><h3>식민지 지도</h3><p class="lede">Universum 8은 1은하 400태양계(영문 위키)라서 띠 하나가 계정 하나입니다. 점 하나가 개척한 식민지이고, 가로 위치는 태양계 번호, 크기는 화면 최대 필드입니다. 테두리만 있는 점은 포기한 곳입니다.</p>
     <div class="fig map" aria-label="은하별 식민지 위치"><svg id="map" role="img"></svg></div></div>
   <div><h3>식민지 필드</h3><p class="lede">세로 눈금이 역할별 하한(공유 시트 설정 B6, B7, 처음 값 160)입니다.</p><div id="fields"></div><p class="note" id="colstat"></p><div id="colinfo" style="margin-top:16px"></div></div>
@@ -1183,7 +1199,7 @@ function setStatus(){
   dot.classList.add('on');st.textContent=`실시간, ${hm(t)} 갱신, 1분마다 다시 읽음`;
 }
 function safe(f){try{f()}catch(e){console.error(e)}}
-function drawAll(){safe(drawChart);safe(drawTimeline);safe(drawMap);safe(drawProd)}
+function drawAll(){safe(drawChart);safe(drawTimeline);safe(drawMap);safe(drawProd);safe(drawRing)}
 /* 자원 생산 추이: 접속로그 F~H(계정별 시간당, 천) */
 let PU='h';
 const RESN=[['m','메탈'],['c','크리스탈'],['d','듀테륨']];
@@ -1250,7 +1266,7 @@ function render(){
   try{D=derive()}catch(e){console.error(e)}
   try{renderNav();renderAccts();renderRoster()}catch(e){console.error(e)}
   let ti={per:{},line:''};try{ti=tradeInfo()}catch(e){console.error(e)}
-  safe(renderBanner);safe(renderHead);safe(renderMine);safe(renderGrowth);safe(()=>renderCards(ti));safe(renderDet);safe(renderMines);safe(renderWork);safe(renderFields);safe(renderExp);safe(renderOps);safe(renderFeed);safe(renderStore);safe(renderUnlock);safe(renderServer);safe(renderPlan);safe(renderTiles);drawAll();safe(tick);setStatus();
+  safe(renderBanner);safe(renderHead);safe(renderMine);safe(renderGrowth);safe(()=>renderCards(ti));safe(renderDet);safe(renderMines);safe(renderWork);safe(renderFields);safe(renderExp);safe(renderOps);safe(renderFeed);safe(renderStore);safe(renderUnlock);safe(renderServer);safe(renderPlan);safe(renderRing);safe(renderTiles);drawAll();safe(tick);setStatus();
 }
 
 /* 데이터 경로 1: claude.ai 아티팩트에서 보는 사람 본인의 Google Sheets 연결 */
@@ -1623,6 +1639,155 @@ function renderPlan(){
   const li=up.map(x=>`<li><span class="t">${esc(hm(x.t))}</span>${sw(x.n)}<b>${esc(x.n)}</b><span class="sm${x.late?' warn':''}">${x.late?'예정보다 늦음, '+esc(until(x.t)):esc(until(x.t))}</span></li>`).join('');
   $('plan').innerHTML=`<h3>앞으로 접속 예정</h3>${li?`<ul class="list">${li}</ul>`:'<p class="empty">적힌 다음 접속 예정이 없습니다.</p>'}<p class="note">계정마다 다음 한 번만 알 수 있어 그 뒤 일정은 모릅니다. ${none.length?`예정 없음: ${none.map(x=>esc(x.n)).join(', ')}. `:''}${lg?`예정 사이 2시간 넘게 비는 구간 ${gp.length}곳, 가장 긴 곳은 ${esc(hm(lg[0]))}부터 ${esc(span(lg[1]-lg[0]))}.`:'지금부터 마지막 예정까지 2시간 넘게 비는 구간은 없습니다.'}</p>`;
 }
+/* 14) 1은하 400성계 원형 링 미니맵 (2026-12-06) */
+const SYS=400,RL=['home','col','band','scout','tgt'];
+const RING={lay:{home:true,col:true,band:true,scout:true,tgt:true},foc:'',m:null,geo:null,vp:[],ve:[]};
+try{const o=JSON.parse(localStorage.getItem('jdh-ring')||'null');if(o&&o.lay)for(const k of RL)if(typeof o.lay[k]==='boolean')RING.lay[k]=o.lay[k]}catch(e){}
+if(PUB)RING.lay.scout=false;
+const saveRing=()=>{try{localStorage.setItem('jdh-ring',JSON.stringify({lay:RING.lay}))}catch(e){}};
+const crd=c=>{const m=String(c??'').match(/(\d+)\s*:\s*(\d+)\s*:\s*(\d+)/);return m&&+m[2]>=1&&+m[2]<=SYS?{g:+m[1],s:+m[2],p:+m[3],c:m[1]+':'+m[2]+':'+m[3]}:null};
+const cdist=(a,b)=>{const d=Math.abs(a-b)%SYS;return Math.min(d,SYS-d)};
+const wrapsOf=(a,b)=>Math.abs(a-b)>SYS/2;
+const bandOf=n=>{const m=String(GALR[n]||'').match(/(\d+)\s*[-~]\s*(\d+)/);return m?[+m[1],+m[2]]:null};
+const inBand=(s,b)=>b[0]<=b[1]?s>=b[0]&&s<=b[1]:s>=b[0]||s<=b[1];
+const RK={home:'본성',col:'식민지',drop:'포기한 식민지',scout:'정찰 및 위협',tgt:'표적 예약'};
+function ringModel(){
+  const ns=names(),pts=[],now=Date.now();
+  for(const n of ns){
+    const r=(M.det||[]).find(x=>x.acc===n);if(!r)continue;
+    let pl=planets(r.pl);if(!pl.length)pl=planets(r.b);
+    pl.forEach((p,i)=>{const q=crd(p.coord);if(!q||pts.some(x=>x.c===q.c))return;
+      const body=String(p.body),f=body.match(/(\d+)\s*\/\s*(\d+)/),nm=body.replace(/\d+\s*\/\s*\d+[\s\S]*$/,'').trim();
+      pts.push({k:i===0?'home':'col',acc:n,...q,nm,f:f?f[1]+'/'+f[2]+' 필드':'',tmp:''})});
+  }
+  for(const c of M.col||[]){const q=crd(c.coord);if(!q||!ns.includes(c.acc))continue;
+    const tmp=c.temp!=null?'최고 '+c.temp+'도':'',ex=pts.find(x=>x.c===q.c);
+    if(ex){if(tmp&&!ex.tmp)ex.tmp=tmp;continue}
+    pts.push({k:keepOf(c.keep)==='drop'?'drop':'col',acc:c.acc,...q,nm:'',f:c.f!=null?'최대 '+fmt(c.f)+' 필드':'',tmp})}
+  const own=pts.filter(p=>p.k!=='drop');
+  const near=s=>{let b=null;for(const p of own){const d=cdist(s,p.s);if(!b||d<b.d||(d===b.d&&p.k==='home'&&b.p.k!=='home'))b={d,p}}return b};
+  const em={};
+  for(const x of M.scout||[]){const q=crd(x.coord);if(!q)continue;const e=em['s'+q.c]??={k:'scout',...q,rs:[]};e.rs.push({by:x.by,t:srv(x.t),ts:x.t,pl:x.player,act:x.act,what:x.what,note:x.note})}
+  for(const x of M.tgt||[]){if(/완료|취소|만료/.test(x.state))continue;const xp=srv(x.exp);if(xp!=null&&xp<now)continue;const q=crd(x.coord);if(!q)continue;
+    const e=em['t'+q.c]??={k:'tgt',...q,rs:[]};e.rs.push({by:x.by,reg:x.reg,eta:x.eta,exp:x.exp,st:x.state})}
+  const en=Object.values(em).map(e=>{if(e.k==='scout'){e.rs.sort((a,b)=>(b.t??-1)-(a.t??-1));e.t=e.rs[0].t;e.old=e.t==null||now-e.t>12*HR}e.nr=near(e.s);return e}).sort((a,b)=>a.s-b.s);
+  const bands=ns.map(n=>({acc:n,b:bandOf(n)})).filter(x=>x.b);
+  return {pts,en,bands,near};
+}
+const bandTxt=(Mo,s)=>{const b=Mo.bands.filter(x=>inBand(s,x.b));return b.length?b.map(x=>sw(x.acc)+esc(x.acc)+' ('+esc(GALR[x.acc])+')').join(', '):'담당 구간 없음'};
+const nearTxt=(nr,s)=>nr?`${sw(nr.p.acc)}${esc(nr.p.acc)} ${esc(RK[nr.p.k])} [${esc(nr.p.c)}], ${nr.d?nr.d+'성계':'같은 성계'}${nr.d&&wrapsOf(s,nr.p.s)?' (400과 1 사이를 건너는 쪽)':''}`:'<span class="mute">좌표가 적힌 동맹 행성 없음</span>';
+function drawRing(){
+  const s=$('ring');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const Mo=ringModel();RING.m=Mo;
+  const S=Math.min(W,H),sm=S<440,cx=W/2,cy=H/2,R=S/2-(sm?28:30);
+  const F=(f,r)=>[cx+r*Math.sin(f*2*Math.PI),cy-r*Math.cos(f*2*Math.PI)],P=(v,r)=>F((v-.5)/SYS,r);
+  const xy=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
+  const sector=(f0,f1,r0,r1)=>{const lg=f1-f0>.5?1:0;return `M${xy(F(f0,r1))}A${r1},${r1} 0 ${lg} 1 ${xy(F(f1,r1))}L${xy(F(f1,r0))}A${r0},${r0} 0 ${lg} 0 ${xy(F(f0,r0))}Z`};
+  const bo=R-3,bi=R-16,Rp=R-31,LS=sm?13:15,Re=Rp-3*LS-(sm?12:18);
+  RING.geo={cx,cy,R,bo,bi,Rp,Re,P};
+  const L=RING.lay,foc=RING.foc,op=n=>!foc||foc===n?1:.18;
+  let g=`<circle cx="${cx}" cy="${cy}" r="${((bo+bi)/2).toFixed(1)}" style="fill:none;stroke:var(--track);stroke-width:${bo-bi}"/>`;
+  if(L.band)for(const b of Mo.bands){const [s0,s1]=b.b,seg=s0<=s1?[[s0,s1]]:[[s0,SYS],[1,s1]];for(const [x,y] of seg)g+=`<path d="${sector((x-1)/SYS,y/SYS,bi,bo)}" style="fill:${colorOf(b.acc)};fill-opacity:${(.62*op(b.acc)).toFixed(2)};stroke:var(--bg);stroke-width:2"><title>${esc(b.acc+' 담당 '+GALR[b.acc])}</title></path>`}
+  for(let v=10;v<=SYS;v+=10){const big=v%50===0,a=P(v,bo+1),b=P(v,bo+(big?7:3.5));g+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" style="stroke:var(--mut);stroke-width:${big?1.2:.8};opacity:${big?.9:.5}"/>`}
+  for(let v=50;v<SYS;v+=50){const p=P(v,bo+(sm?15:18));g+=`<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" text-anchor="middle" dominant-baseline="central">${v}</text>`}
+  {const a=F(0,bi-3),b=F(0,bo+9);g+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" style="stroke:var(--ink);stroke-width:1.5"/>`;
+   const ty=cy-bo-(sm?13:16);g+=`<text x="${cx-5}" y="${ty}" text-anchor="end" dominant-baseline="central" class="lab">400</text><text x="${cx+5}" y="${ty}" dominant-baseline="central" class="lab">1</text>`}
+  /* 동맹 행성: 같은 자리에 겹치면 안쪽 줄로 한 칸씩 */
+  const rc=p=>p.k==='home'?(sm?9:10):p.k==='drop'?4:5;
+  const vp=Mo.pts.filter(p=>p.k==='home'?L.home:L.col).sort((x,y)=>x.s-y.s||(x.k==='home'?-1:y.k==='home'?1:0)),put=[];
+  for(const p of vp){let ln=0;for(;ln<5;ln++){const q=P(p.s,Rp-ln*LS);if(!put.some(o=>o.ln===ln&&Math.hypot(o.x-q[0],o.y-q[1])<rc(o)+rc(p)+2))break}
+    const q=P(p.s,Rp-ln*LS);Object.assign(p,{ln,x:q[0],y:q[1]});put.push(p)}
+  for(const p of put){const a=P(p.s,Rp-p.ln*LS+rc(p)),b=P(p.s,bi-1);g+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" style="stroke:${colorOf(p.acc)};stroke-width:1;opacity:${(.5*op(p.acc)).toFixed(2)}"/>`}
+  for(const p of put){const c=colorOf(p.acc),o=op(p.acc).toFixed(2),X=p.x.toFixed(1),Y=p.y.toFixed(1);
+    g+=p.k==='home'?`<g style="opacity:${o}"><circle cx="${X}" cy="${Y}" r="${sm?8:9}" style="fill:none;stroke:${c};stroke-width:1.8"/><circle cx="${X}" cy="${Y}" r="${sm?5:5.5}" style="fill:${c};stroke:var(--bg);stroke-width:1.5"/></g>`
+      :p.k==='drop'?`<circle cx="${X}" cy="${Y}" r="3.6" style="fill:var(--bg);stroke:${c};stroke-width:1.6;opacity:${o}"/>`
+      :`<circle cx="${X}" cy="${Y}" r="4.6" style="fill:${c};stroke:var(--bg);stroke-width:1.5;opacity:${o}"/>`}
+  /* 정찰과 표적: 가장 안쪽 줄 */
+  const ve=Mo.en.filter(e=>e.k==='scout'?L.scout:L.tgt),pe=[];
+  for(const e of ve){let ln=0;for(;ln<3;ln++){const q=P(e.s,Re-ln*LS);if(!pe.some(o=>o.ln===ln&&Math.hypot(o.x-q[0],o.y-q[1])<16))break}const q=P(e.s,Re-ln*LS);Object.assign(e,{ln,x:q[0],y:q[1]});pe.push(e)}
+  for(const e of pe){const a=P(e.s,Re-e.ln*LS+8),b=P(e.s,bi-1);g+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" style="stroke:var(--mut);stroke-width:1;stroke-dasharray:2 3;opacity:.7"/>`}
+  for(const e of pe){const X=e.x,Y=e.y;
+    if(e.k==='scout'){const d=6.5;g+=`<path d="M${X.toFixed(1)},${(Y-d).toFixed(1)}L${(X+d).toFixed(1)},${Y.toFixed(1)}L${X.toFixed(1)},${(Y+d).toFixed(1)}L${(X-d).toFixed(1)},${Y.toFixed(1)}Z" style="fill:${e.old?'var(--bg)':'var(--ink)'};stroke:${e.old?'var(--mut)':'var(--bg)'};stroke-width:1.6"/>`}
+    else g+=`<g style="stroke:var(--ink);stroke-width:1.6;fill:none"><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="5.5"/><line x1="${(X-9).toFixed(1)}" y1="${Y.toFixed(1)}" x2="${(X+9).toFixed(1)}" y2="${Y.toFixed(1)}"/><line x1="${X.toFixed(1)}" y1="${(Y-9).toFixed(1)}" x2="${X.toFixed(1)}" y2="${(Y+9).toFixed(1)}"/></g>`}
+  const nh=Mo.pts.filter(p=>p.k==='home').length,nc=Mo.pts.filter(p=>p.k==='col').length;
+  g+=`<text x="${cx}" y="${cy-17}" text-anchor="middle" class="lab">1은하 400성계</text><text x="${cx}" y="${cy+2}" text-anchor="middle">본성 ${nh}, 식민지 ${nc}</text><text x="${cx}" y="${cy+20}" text-anchor="middle">400 다음은 1</text>`;
+  g+='<g id="ringhov"></g>';
+  s.innerHTML=g;RING.vp=put;RING.ve=pe;
+  if(RING.last)ringShow(ringHit(RING.last));
+}
+function ringHit(ev){
+  const s=$('ring'),G=RING.geo;if(!s||!G||!RING.m)return null;
+  const bx=s.getBoundingClientRect(),x=ev.clientX-bx.left,y=ev.clientY-bx.top,dx=x-G.cx,dy=y-G.cy,r=Math.hypot(dx,dy);
+  let best=null;for(const p of [...RING.ve,...RING.vp]){const d=Math.hypot(p.x-x,p.y-y);if(d<15&&(!best||d<best.d))best={d,p}}
+  if(best)return {x,y,p:best.p,s:best.p.s};
+  if(r<G.Re-20||r>G.bo+24)return {x,y,s:null};
+  let f=Math.atan2(dx,-dy)/(2*Math.PI);if(f<0)f+=1;
+  return {x,y,s:Math.min(SYS,Math.floor(f*SYS)+1)};
+}
+function ringTipHtml(h){
+  const Mo=RING.m,s=h.s,p=h.p;let o='';
+  if(p&&(p.k==='scout'||p.k==='tgt')){
+    o+=`<b>${esc(RK[p.k])} [${esc(p.c)}]</b>`;
+    if(p.k==='scout')for(const r of p.rs.slice(0,3))o+=`<div>${esc(r.pl||'플레이어 미기록')}${r.act?', '+esc(r.act):''}<br><span class="mute">${esc(r.by)} 확인 ${esc(r.ts)}${r.t!=null?' ('+esc(ago(r.t))+')':' (시각 형식 확인 필요)'}</span>${r.what?'<br>'+esc(r.what):''}${r.note?'<br><span class="mute">'+esc(r.note)+'</span>':''}</div>`;
+    else for(const r of p.rs.slice(0,3))o+=`<div>${sw(r.by)}${esc(r.by)} 예약${r.st?', '+esc(r.st):''}<br><span class="mute">${[r.eta?'도착 '+r.eta:'',r.exp?'만료 '+r.exp:''].filter(Boolean).map(esc).join(', ')||'시각 미기록'}</span></div>`;
+    if(p.k==='scout'&&p.old)o+='<div class="mute">확인 뒤 12시간이 지나 참고만 합니다.</div>';
+    o+=`<div>가장 가까운 동맹 행성: ${nearTxt(p.nr,s)}</div><div class="mute">이 성계 담당: ${bandTxt(Mo,s)}</div>`;
+    return o;
+  }
+  if(p){
+    o+=`${sw(p.acc)}<b>${esc(p.acc)}</b> ${esc(RK[p.k])}<div>[${esc(p.c)}]${p.nm?' '+esc(p.nm):''}${p.f?', '+esc(p.f):''}${p.tmp?', '+esc(p.tmp):''}</div><div class="mute">이 성계 담당: ${bandTxt(Mo,s)}</div>`;
+    const ot=Mo.pts.filter(q=>q.k!=='drop'&&q.acc!==p.acc).map(q=>({q,d:cdist(s,q.s)})).sort((a,b)=>a.d-b.d)[0];
+    if(ot)o+=`<div>가장 가까운 다른 계정 행성: ${sw(ot.q.acc)}${esc(ot.q.acc)} [${esc(ot.q.c)}], ${ot.d?ot.d+'성계':'같은 성계'}${ot.d&&wrapsOf(s,ot.q.s)?' (400과 1 사이를 건너는 쪽)':''}</div>`;
+    return o;
+  }
+  const here=[...Mo.pts.filter(q=>q.s===s).map(q=>sw(q.acc)+esc(q.acc)+' '+esc(RK[q.k])+' ['+esc(q.c)+']'),...Mo.en.filter(e=>e.s===s&&(e.k!=='scout'||!PUB)).map(e=>esc(RK[e.k])+' ['+esc(e.c)+']')];
+  o+=`<b>성계 ${s}</b><div class="mute">담당: ${bandTxt(Mo,s)}</div>`;
+  if(here.length)o+=`<div>${here.join('<br>')}</div>`;
+  o+=`<div>가장 가까운 동맹 행성: ${nearTxt(Mo.near(s),s)}</div>`;
+  if(s<=10||s>SYS-10)o+=`<div class="mute">고리 이음매 근처: ${s<=10?'400번까지 '+s+'성계':'1번까지 '+(SYS-s+1)+'성계'}</div>`;
+  return o;
+}
+function ringShow(h){
+  const tip=$('rtip'),hv=$('ringhov'),G=RING.geo;if(!tip)return;
+  if(!h||h.s==null||!G){tip.hidden=true;if(hv)hv.innerHTML='';RING.last=null;return}
+  if(hv){const a=G.P(h.s,G.Re-16),b=G.P(h.s,G.bo+2);let k=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" style="stroke:var(--ink);stroke-width:1;opacity:.45;pointer-events:none"/>`;
+    if(h.p)k+=`<circle cx="${h.p.x.toFixed(1)}" cy="${h.p.y.toFixed(1)}" r="12" style="fill:none;stroke:var(--ink);stroke-width:1.5;pointer-events:none"/>`;hv.innerHTML=k}
+  tip.innerHTML=ringTipHtml(h);tip.hidden=false;
+  const box=tip.parentElement,fw=box.clientWidth,fh=box.clientHeight,tw=tip.offsetWidth,th=tip.offsetHeight;
+  let l=h.x+16,t=h.y+16;if(l+tw>fw)l=h.x-tw-16;if(l<0)l=Math.max(0,Math.min(fw-tw,h.x-tw/2));if(t+th>fh)t=h.y-th-16;if(t<0)t=Math.max(0,Math.min(fh-th,h.y+16));
+  tip.style.left=l+'px';tip.style.top=t+'px';
+}
+const ICO={home:'<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.5" style="fill:none;stroke:var(--mut);stroke-width:1.6"/><circle cx="9" cy="9" r="4.5" style="fill:var(--mut)"/></svg>',
+  col:'<svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" style="fill:var(--mut)"/></svg>',
+  drop:'<svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.8" style="fill:none;stroke:var(--mut);stroke-width:1.6"/></svg>',
+  scout:'<svg width="16" height="16" viewBox="0 0 16 16"><path d="M8,1.5L14.5,8L8,14.5L1.5,8Z" style="fill:var(--ink)"/></svg>',
+  old:'<svg width="16" height="16" viewBox="0 0 16 16"><path d="M8,1.5L14.5,8L8,14.5L1.5,8Z" style="fill:none;stroke:var(--mut);stroke-width:1.6"/></svg>',
+  tgt:'<svg width="20" height="20" viewBox="0 0 20 20"><g style="stroke:var(--ink);stroke-width:1.6;fill:none"><circle cx="10" cy="10" r="5"/><line x1="1.5" y1="10" x2="18.5" y2="10"/><line x1="10" y1="1.5" x2="10" y2="18.5"/></g></svg>'};
+function renderRing(){
+  if(!$('ringside'))return;
+  const Mo=ringModel();RING.m=Mo;const ns=names();
+  const cnt={home:Mo.pts.filter(p=>p.k==='home').length,col:Mo.pts.filter(p=>p.k==='col').length,band:Mo.bands.length,scout:Mo.en.filter(e=>e.k==='scout').length,tgt:Mo.en.filter(e=>e.k==='tgt').length};
+  for(const b of $('ringlay').querySelectorAll('button[data-l]')){const k=b.dataset.l;
+    if(k==='scout'&&PUB){b.disabled=true;b.setAttribute('aria-pressed','false');b.querySelector('.c').textContent='(공개판 제외)';continue}
+    b.setAttribute('aria-pressed',String(!!RING.lay[k]));b.querySelector('.c').textContent=cnt[k]}
+  const li=ns.map(n=>{const h=Mo.pts.find(p=>p.acc===n&&p.k==='home'),cs=Mo.pts.filter(p=>p.acc===n&&p.k==='col'),dr=Mo.pts.filter(p=>p.acc===n&&p.k==='drop').length,b=bandOf(n);
+    return `<li><button type="button" class="rf" data-acc="${esc(n)}" aria-pressed="${RING.foc===n}">${sw(n)}<b>${esc(n)}</b><span class="d">${h?'본성 ['+esc(h.c)+']':'좌표 미기록'}${cs.length?', 식민지 '+cs.map(c=>'['+esc(c.c)+']').join(' '):''}${dr?', 포기 '+dr:''}</span><span class="d">${b?'담당 '+esc(GALR[n]):'담당 구간 없음'}${h&&b&&!inBand(h.s,b)?', 본성이 담당 구간 밖':''}</span></button></li>`}).join('');
+  const key=`<div class="key"><span>${ICO.home}본성</span><span>${ICO.col}식민지</span><span>${ICO.drop}포기</span>${PUB?'':`<span>${ICO.scout}정찰 12시간 이내</span><span>${ICO.old}12시간 지남</span>`}<span>${ICO.tgt}유효 표적 예약</span></div>`;
+  const en=Mo.en.filter(e=>!PUB||e.k!=='scout').slice().sort((a,b)=>(b.t??0)-(a.t??0));
+  const eli=en.map(e=>{const r=e.rs[0];return `<li class="en">${e.k==='scout'?(e.old?ICO.old:ICO.scout):ICO.tgt} <b>[${esc(e.c)}]</b> ${e.k==='scout'?esc(r.pl||'')+(r.act?', '+esc(r.act):'')+(r.t!=null?' <span class="mute">'+esc(agoShort(r.t))+'</span>':''):'예약 '+esc(r.by)+(r.eta?' <span class="mute">도착 '+esc(r.eta)+'</span>':'')}<span class="d">가장 가까운 동맹 행성: ${nearTxt(e.nr,e.s)}</span></li>`}).join('');
+  $('ringside').innerHTML=`<h4>계정 <span class="mute">누르면 그 계정만 진하게</span></h4><ul>${li}</ul>${key}<h4>${PUB?'유효 표적 예약':'정찰과 표적'}</h4>${eli?`<ul>${eli}</ul>`:`<div class="rn">${PUB?'유효 표적 예약이 없습니다.':'정찰 및 위협 좌표와 유효 표적 예약이 없습니다.'}</div>`}${PUB?'<div class="rn">공개판이라 정찰 좌표는 싣지 않습니다.</div>':''}`;
+  const rows=[...Mo.pts.slice().sort((a,b)=>a.s-b.s||a.p-b.p).map(p=>[RK[p.k],sw(p.acc)+esc(p.acc),p.c,p.s,bandTxt(Mo,p.s),'',[p.nm,p.f,p.tmp].filter(Boolean).map(esc).join(', ')]),
+    ...Mo.en.filter(e=>!PUB||e.k!=='scout').map(e=>{const r=e.rs[0];return [RK[e.k]+(e.k==='scout'&&e.old?' (12시간 지남)':''),sw(r.by)+esc(r.by),e.c,e.s,bandTxt(Mo,e.s),nearTxt(e.nr,e.s),e.k==='scout'?[r.pl,r.act,r.ts].filter(Boolean).map(esc).join(', '):[r.st,r.eta?'도착 '+r.eta:'',r.exp?'만료 '+r.exp:''].filter(Boolean).map(esc).join(', ')]})];
+  $('ringtable').innerHTML=rows.length?`<table class="hm"><thead><tr><th>구분</th><th>계정, 작성자</th><th>좌표</th><th>성계</th><th>성계 담당</th><th>가장 가까운 동맹 행성</th><th>비고</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td>[${esc(r[2])}]</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]||'<span class="mute">해당 없음</span>'}</td><td>${r[6]||''}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">좌표 기록이 없습니다.</p>';
+  safe(drawRing);
+}
+$('ringlay').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b||b.disabled)return;const k=b.dataset.l;RING.lay[k]=!RING.lay[k];b.setAttribute('aria-pressed',String(RING.lay[k]));saveRing();RING.last=null;safe(drawRing)});
+$('ringside').addEventListener('click',e=>{const b=e.target.closest('button.rf');if(!b)return;RING.foc=RING.foc===b.dataset.acc?'':b.dataset.acc;for(const x of $('ringside').querySelectorAll('button.rf'))x.setAttribute('aria-pressed',String(x.dataset.acc===RING.foc));safe(drawRing)});
+{const rs=$('ring');
+  rs.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;RING.last={clientX:e.clientX,clientY:e.clientY};ringShow(ringHit(e))});
+  rs.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;RING.last={clientX:e.clientX,clientY:e.clientY};ringShow(ringHit(e))});
+  rs.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')ringShow(null)});
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#ring'))ringShow(null)});}
 /* 고정 설명 문단은 제목 옆 물음표 버튼으로 옮긴다(화면 글 줄이기) */
 function helpify(){
   for(const p of document.querySelectorAll('.view p.lede, .view p.note')){
@@ -1647,7 +1812,7 @@ document.addEventListener('click',e=>{const d=$('set');if(d.open&&!d.contains(e.
 $('accts').addEventListener('click',e=>{const b=e.target.closest('button.acct');if(!b)return;ME=b.dataset.n;try{localStorage.setItem('jdh-me',ME)}catch(err){}$('me').value=ME;render();if(ME&&VIEW==='개요')location.hash='함장'});
 /* 위에 붙는 경보 막대와 휴대폰 메뉴 높이를 기억해 왼쪽 메뉴 위치를 맞춘다 */
 if(window.ResizeObserver){new ResizeObserver(()=>document.documentElement.style.setProperty('--sth',$('sticky').offsetHeight+'px')).observe($('sticky'))}
-if(window.ResizeObserver){const ro=new ResizeObserver(()=>drawAll());for(const id of ['chart','timeline','map','pm','pc','pd'])ro.observe($(id))}
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>drawAll());for(const id of ['chart','timeline','map','pm','pc','pd','ring'])ro.observe($(id))}
 setInterval(()=>safe(tick),1000);
 setInterval(render,30000);
 route(false);
