@@ -182,6 +182,9 @@ dialog#info form{margin-top:16px;text-align:right}
 #feed li.lg:not(.open) .fx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #feed button.more{margin-top:4px;min-height:32px;padding:0 10px;font-size:13px;font-weight:600;background:transparent;color:var(--acc);border:1px solid var(--rule);border-radius:999px}
 .card .top{flex-wrap:wrap;align-items:flex-start}.card .nm{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.hm tr.fldr td.fld{font-family:var(--num);font-size:13px;white-space:nowrap;border-bottom:2px solid var(--rule)}
+.hm tr.fldr th{border-bottom:2px solid var(--rule)}.hm tr.fldr th .sm{display:block;font-weight:400;white-space:nowrap}
+.hm .fb{display:block;height:6px;min-width:44px;border-radius:3px;background:var(--track);margin:3px 0 4px;overflow:hidden}.hm .fb i{display:block;height:100%;border-radius:3px}
 .filters .gapx{width:12px}
 .pwrap{position:relative}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 20px}
@@ -507,7 +510,7 @@ table.og th[scope=row] .cat{margin:0 0 0 6px}
     </section>
     <section class="view" id="v-함대" aria-labelledby="h-함대" hidden>
       <h2 id="h-함대">함대와 기지</h2>
-      <p class="lede">계정 현황 탭에서 읽은 건물, 연구, 함선, 방어입니다. 건물 표의 열 제목은 계정 이름이고, 그 아래가 행성 좌표(1은하라서 태양계:자리만)와 사용 필드입니다. 칸이 진할수록 그 줄에서 높은 값이고, 아직 짓지 않은 항목은 0입니다. 이름을 누르면 설명이 나옵니다.</p>
+      <p class="lede">계정 현황 탭에서 읽은 건물, 연구, 함선, 방어입니다. 건물 표의 열 제목은 계정 이름이고, 그 아래가 행성 좌표(1은하라서 태양계:자리만)입니다. 맨 위 필드 줄은 사용 필드와 최대 필드이고, 막대는 얼마나 찼는지입니다. 칸이 진할수록 그 줄에서 높은 값이고, 아직 짓지 않은 항목은 0입니다. 이름을 누르면 설명이 나옵니다.</p>
   <h3>식민지와 원정 해금</h3><p class="lede">식민선 조건인 조선소 4와 임펄스 엔진 3은 2026-12-03 서피스 계정 게임 화면에서 확인했습니다(조선소는 계정에서 가장 높은 행성 기준). 원정은 천체물리가 0이면 열리지 않는다고 lulth 피클이 적었습니다. 천체물리의 선행 연구와 식민지 수 한도와의 관계는 게임 화면에서 아직 확인하지 않아, 오게임 기준(연구소 3, 정찰 4)을 회색 참고 칸에만 적습니다.</p><div id="unlock" style="margin-bottom:26px"></div>
   <div class="det" id="det"></div>
     </section>
@@ -1023,7 +1026,7 @@ function detModel(){
   }
   return out;
 }
-function heat(title,cat,cols){
+function heat(title,cat,cols,pre=''){
   if(!cols.some(c=>c.vals))return `<h3>${esc(title)}</h3><p class="empty">아직 적힌 값이 없습니다.</p>`;
   const nm=new Map();
   DICT[cat].forEach(([en,ko],i)=>nm.set(nk(en),{i,ko}));
@@ -1033,18 +1036,20 @@ function heat(title,cat,cols){
   const head=`<thead><tr><th></th>${cols.map(c=>`<th>${sw(c.acc)}${esc(c.label)}${c.sub?`<span class="sm">${esc(c.sub)}</span>`:''}</th>`).join('')}</tr></thead>`;
   const body=rows.map(([key,r])=>{const vs=cols.map(c=>get(c,key)),mx=Math.max(1,...vs.map(v=>v||0));
     return `<tr><th scope="row">${DESC[cat+':'+key]?`<button type="button" class="nm" data-c="${cat}" data-k="${key}">${esc(r.ko)}</button>`:esc(r.ko)}</th>${cols.map((c,j)=>{const v=vs[j];if(!c.vals)return '<td class="no">미기록</td>';if(v==null)return '<td class="no">0</td>';return `<td style="background:color-mix(in srgb,${colorOf(c.acc)} ${Math.round(8+40*v/mx)}%,transparent)">${fmt(v)}</td>`}).join('')}</tr>`}).join('');
-  return `<h3>${esc(title)}</h3><div class="scroll"><table class="hm">${head}<tbody>${body}</tbody></table></div>`;
+  return `<h3>${esc(title)}</h3><div class="scroll"><table class="hm">${head}<tbody>${pre}${body}</tbody></table></div>`;
 }
 function renderDet(){
   const dm=detModel(),acc=names(),have=acc.filter(n=>dm[n]);
   if(!have.length){$('det').innerHTML='<p class="empty" style="grid-column:1/-1">아직 계정 현황을 적은 피클이 없습니다. 피클이 v2.0 규칙대로 계정 현황 탭을 채우면 건물, 연구, 함선, 방어가 여기에 표로 나타납니다.</p>';return}
   const age=n=>{const t=srv(dm[n]?.t);return t!=null?ago(t):''};
-  const bcols=[];for(const n of acc){const d=dm[n];if(!d||!d.bld.length){bcols.push({acc:n,label:n,sub:'미기록',vals:null});continue}for(const p of d.bld){const f=d.pl.find(q=>q.coord===p.coord);bcols.push({acc:n,label:n,sub:p.coord.replace(/^\d+:/,'')+(f&&f.max?`
-${f.used}/${f.max}`:''),vals:p.it})}}
+  const bcols=[];for(const n of acc){const d=dm[n];if(!d||(!d.bld.length&&!d.pl.length)){bcols.push({acc:n,label:n,sub:'미기록',vals:null});continue}
+    const cs=d.bld.map(p=>p.coord);for(const p of d.pl)if(!cs.includes(p.coord))cs.push(p.coord);
+    for(const c of cs){const b=d.bld.find(q=>q.coord===c),f=d.pl.find(q=>q.coord===c);bcols.push({acc:n,label:n,sub:c.replace(/^\d+:/,''),vals:b?b.it:null,fld:f&&f.max>0?f:null})}}
+  const fldRow=bcols.some(c=>c.fld)?`<tr class="fldr"><th scope="row">필드<span class="sm">사용/최대</span></th>${bcols.map(c=>c.fld?`<td class="fld"><span class="fb"><i style="width:${Math.min(100,100*(c.fld.used||0)/c.fld.max).toFixed(1)}%;background:${colorOf(c.acc)}"></i></span>${fmt(c.fld.used)}/${fmt(c.fld.max)}</td>`:'<td class="no">미기록</td>').join('')}</tr>`:'';
   const acols=k=>acc.map(n=>({acc:n,label:n,sub:dm[n]&&dm[n][k]?age(n):'미기록',vals:dm[n]?dm[n][k]:null}));
   const plRows=acc.filter(n=>dm[n]).flatMap(n=>dm[n].pl.filter(p=>p.max>0).map(p=>`<span class="pn">${sw(n)}<b>${esc(n)}</b><span class="sm">[${esc(p.coord)}]</span></span><span class="tr"><i style="width:${Math.min(100,100*(p.used||0)/p.max).toFixed(1)}%;background:${colorOf(n)}"></i></span><span class="t">${fmt(p.used)}/${fmt(p.max)}</span>`)).join('');
   const memo=acc.filter(n=>dm[n]&&dm[n].memo).map(n=>`<span class="sm">${sw(n)}${esc(n)}: ${esc(dm[n].memo)}</span>`).join('');
-  $('det').innerHTML=`<div>${plRows?`<h3>행성 필드 사용</h3><div class="pl">${plRows}</div>`:''}${heat('건물 (행성별 레벨)','b',bcols)}${memo?`<div style="margin-top:12px">${memo}</div>`:''}</div><div>${heat('연구 레벨','r',acols('res'))}</div><div>${heat('함선 (계정 전체 수량)','s',acols('ship'))}</div><div>${heat('방어 (모든 행성 합계)','d',acols('def'))}</div>`;
+  $('det').innerHTML=`<div>${heat('건물 (행성별 레벨)','b',bcols,fldRow)}${memo?`<div style="margin-top:12px">${memo}</div>`:''}</div><div>${heat('연구 레벨','r',acols('res'))}</div><div>${heat('함선 (계정 전체 수량)','s',acols('ship'))}</div><div>${heat('방어 (모든 행성 합계)','d',acols('def'))}</div>`;
 }
 
 /* 동맹 공백: 모든 계정이 기록이 없는 2시간 이상 구간 */
