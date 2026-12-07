@@ -603,7 +603,7 @@ const PARSE={
   col:v=>v.filter(r=>r&&r[2]).map(r=>({t:r[0]||'',acc:r[1]||'',coord:r[2],f:num(r[3]),temp:num(r[4]),keep:r[5]||'',cls:r[6]||''})),
   gal:v=>{const ok=v.filter(r=>r&&r[0]);GALR=Object.fromEntries(ok.map(r=>[r[0],r[2]||'']));return Object.fromEntries(ok.map(r=>[r[0],r[1]||'']))},
   tgt:v=>v.filter(r=>r&&r[0]).map(r=>({coord:r[0],by:r[1]||'',reg:r[2]||'',eta:r[3]||'',exp:r[4]||'',state:r[5]||''})),
-  det:v=>v.filter(r=>r&&r[0]&&r.slice(1).some(x=>x)).map(r=>({acc:r[0],t:r[1]||'',pl:r[2]||'',b:canonB(r[3]||''),braw:r[3]||'',r:r[4]||'',s:r[5]||'',d:r[6]||'',memo:r[7]||''})),
+  det:v=>v.filter(r=>r&&r[0]&&r.slice(1).some(x=>x)).map(r=>({acc:r[0],t:r[1]||'',pl:r[2]||'',b:canonB(r[3]||'',r[2]||''),braw:r[3]||'',r:r[4]||'',s:r[5]||'',d:r[6]||'',memo:r[7]||''})),
   cfg:v=>({off:num((v[0]||[])[0])}),
   mem:v=>{const ok=v.filter(r=>r&&r[0]),o=Object.fromEntries(ok.map(r=>[r[0],String(r[6]??'').trim()]).filter(x=>x[1]));if(Object.keys(o).length)OWN=o;return Object.fromEntries(ok.map(r=>[r[0],num(r[5])]))},
   stk:v=>{const o={};for(const r of v){if(!r||!r[0])continue;const [t,s,b]=PUB?[r[1],r[2],r[3]]:[r[8],r[9],r[10]];if(t||s||b)o[r[0]]={t:t||'',s:s||'',b:num(b)}}return o},
@@ -687,9 +687,14 @@ function overtakes(){
 const ALKW=/(정찰|공격|spy|attack|espionage|probe)/i;
 function cleanAlert(s){return cleanAl(s).split(' / ').filter(x=>x&&ALKW.test(x)).join(' / ')}
 function alertJunk(s){return cleanAl(s).split(' / ').filter(x=>x&&!ALKW.test(x)).join(' / ')}
-function canonB(str){
+function canonB(str,plStr){
   const BAB={m:'Metal Mine',c:'Crystal Mine',d:'Deuterium Refinery',s:'Solar Power plant',solar:'Solar Power plant',f:'Fusion Power Plant',fusion:'Fusion Power Plant',r:'Robot Factory',rf:'Robot Factory',n:'Nanite Factory',nf:'Nanite Factory',sy:'Shipyard',lab:'Research Lab',rl:'Research Lab',ms:'Metal Storage',cs:'Crystal Storage',ds:'Deuterium Storage',t:'Terraformer'};
-  const ps=planets(str);if(!ps.length)return String(str??'');
+  let ps=planets(str);
+  if(!ps.length&&String(str??'').trim()){const cs=planets(plStr).map(p=>p.coord),segs=String(str).split(/\s+\/\s+|\n/).map(s=>s.trim()).filter(Boolean);let ci=1;
+    ps=segs.map((s,i)=>{const m=s.match(/^(본성|모성|home|main|식민지|콜로니|colony)\s*(\d*)\s*[:：]\s*([\s\S]*)$/i);let coord=null,body=s;
+      if(m){body=m[3];if(/본성|모성|home|main/i.test(m[1]))coord=cs[0];else coord=cs[m[2]?+m[2]:ci++]}else coord=cs[i];
+      return coord?{coord,body}:null}).filter(Boolean)}
+  if(!ps.length)return String(str??'');
   return ps.map(p=>{const o=new Map(),put=(name,lv,to)=>{const k=nk(name),c=o.get(k);if(!c)o.set(k,{name,lv,to});else{if(lv>c.lv)c.lv=lv;if(to!=null&&(c.to==null||to>c.to))c.to=to}};
     for(const raw of String(p.body).split(SPLIT_ITEMS)){const part=raw.trim();if(!part)continue;const par=(part.match(/\(([^)]*)\)/)||[])[1]||'',bare=part.replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim();
       const ab=w=>BAB[String(w).trim().toLowerCase()]||String(w).trim();
