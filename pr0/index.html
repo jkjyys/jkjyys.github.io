@@ -185,6 +185,7 @@ dialog#info form{margin-top:16px;text-align:right}
 .hm tr.fldr td.fld{font-family:var(--num);font-size:13px;white-space:nowrap;border-bottom:2px solid var(--rule)}
 .hm tr.fldr th{border-bottom:2px solid var(--rule)}.hm tr.fldr th .sm{display:block;font-weight:400;white-space:nowrap}
 .hm .fb{display:block;height:6px;min-width:44px;border-radius:3px;background:var(--track);margin:3px 0 4px;overflow:hidden}.hm .fb i{display:block;height:100%;border-radius:3px}
+.role{font-size:12px;font-weight:600;color:var(--acc)}.hm th .sm.role{display:block;font-weight:600;color:var(--acc)}
 .filters .gapx{width:12px}
 .pwrap{position:relative}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 20px}
@@ -1008,7 +1009,7 @@ const LV_NOTE={
 function lvHolders(c,key){
   const dm=detModel(),out=[];
   for(const n of names()){const d=dm[n];if(!d)continue;
-    if(c==='b'){for(const p of d.bld)for(const [k,v] of Object.entries(p.it))if(nk(k)===key)out.push({n,lv:v,where:p.coord.replace(/^\d+:/,'')})}
+    if(c==='b'){for(const p of d.bld)for(const [k,v] of Object.entries(p.it))if(nk(k)===key)out.push({n,lv:v,where:p.coord.replace(/^\d+:/,'')+(plRole(n,p.coord)?' '+plRole(n,p.coord):'')})}
     else{const src=c==='r'?d.res:c==='s'?d.ship:d.def;if(src)for(const [k,v] of Object.entries(src))if(nk(k)===key)out.push({n,lv:v})}}
   return out.filter(x=>x.lv>0);
 }
@@ -1054,7 +1055,7 @@ function heat(title,cat,cols,pre=''){
   for(const c of cols)for(const k of Object.keys(c.vals||{})){const [i,ko]=look(cat,k),key=nk(k);if(!nm.has(key))nm.set(key,{i,ko})}
   const rows=[...nm.entries()].sort((a,b)=>a[1].i-b[1].i||a[1].ko.localeCompare(b[1].ko));
   const get=(c,key)=>{for(const [k,v] of Object.entries(c.vals||{}))if(nk(k)===key)return v;return null};
-  const head=`<thead><tr><th></th>${cols.map(c=>`<th>${sw(c.acc)}${esc(c.label)}${c.sub?`<span class="sm">${esc(c.sub)}</span>`:''}</th>`).join('')}</tr></thead>`;
+  const head=`<thead><tr><th></th>${cols.map(c=>`<th>${sw(c.acc)}${esc(c.label)}${c.sub?`<span class="sm">${esc(c.sub)}</span>`:''}${c.role?`<span class="sm role">${esc(c.role)}</span>`:''}</th>`).join('')}</tr></thead>`;
   const body=rows.map(([key,r])=>{const vs=cols.map(c=>get(c,key)),mx=Math.max(1,...vs.map(v=>v||0));
     return `<tr><th scope="row">${DESC[cat+':'+key]?`<button type="button" class="nm" data-c="${cat}" data-k="${key}">${esc(r.ko)}</button>`:esc(r.ko)}</th>${cols.map((c,j)=>{const v=vs[j];if(!c.vals)return '<td class="no">미기록</td>';if(v==null)return '<td class="no">0</td>';return `<td style="background:color-mix(in srgb,${colorOf(c.acc)} ${Math.round(8+40*v/mx)}%,transparent)">${fmt(v)}</td>`}).join('')}</tr>`}).join('');
   return `<h3>${esc(title)}</h3><div class="scroll"><table class="hm">${head}<tbody>${pre}${body}</tbody></table></div>`;
@@ -1065,7 +1066,7 @@ function renderDet(){
   const age=n=>{const t=srv(dm[n]?.t);return t!=null?ago(t):''};
   const bcols=[];for(const n of acc){const d=dm[n];if(!d||(!d.bld.length&&!d.pl.length)){bcols.push({acc:n,label:n,sub:'미기록',vals:null});continue}
     const cs=d.bld.map(p=>p.coord);for(const p of d.pl)if(!cs.includes(p.coord))cs.push(p.coord);
-    for(const c of cs){const b=d.bld.find(q=>q.coord===c),f=d.pl.find(q=>q.coord===c);bcols.push({acc:n,label:n,sub:c.replace(/^\d+:/,''),vals:b?b.it:null,fld:f&&f.max>0?f:null})}}
+    for(const c of cs){const b=d.bld.find(q=>q.coord===c),f=d.pl.find(q=>q.coord===c);bcols.push({acc:n,label:n,sub:c.replace(/^\d+:/,''),role:plRole(n,c),vals:b?b.it:null,fld:f&&f.max>0?f:null})}}
   const fldRow=bcols.some(c=>c.fld)?`<tr class="fldr"><th scope="row">필드<span class="sm">사용/최대</span></th>${bcols.map(c=>c.fld?`<td class="fld"><span class="fb"><i style="width:${Math.min(100,100*(c.fld.used||0)/c.fld.max).toFixed(1)}%;background:${colorOf(c.acc)}"></i></span>${fmt(c.fld.used)}/${fmt(c.fld.max)}</td>`:'<td class="no">미기록</td>').join('')}</tr>`:'';
   const acols=k=>acc.map(n=>({acc:n,label:n,sub:dm[n]&&dm[n][k]?age(n):'미기록',vals:dm[n]?dm[n][k]:null}));
   const plRows=acc.filter(n=>dm[n]).flatMap(n=>dm[n].pl.filter(p=>p.max>0).map(p=>`<span class="pn">${sw(n)}<b>${esc(n)}</b><span class="sm">[${esc(p.coord)}]</span></span><span class="tr"><i style="width:${Math.min(100,100*(p.used||0)/p.max).toFixed(1)}%;background:${colorOf(n)}"></i></span><span class="t">${fmt(p.used)}/${fmt(p.max)}</span>`)).join('');
@@ -1134,7 +1135,7 @@ function renderFields(){
   const floor={광산:160,탐험:160};for(const r of M.dash.colStat)if(r[5]!=null&&floor[r[0]]!=null)floor[r[0]]=r[5];
   const col=colAll(),fmax=Math.max(320,...col.map(c=>c.f||0));
   const rows=[...col].sort((a,b)=>(b.f||0)-(a.f||0)).map(c=>{const k=clsOf(c),fl=k?floor[k]:null,lo=fl!=null&&(c.f??0)<fl,drop=keepOf(c.keep)==='drop';
-    return `<span${drop?' class="mute"':''}>${sw(c.acc)}${esc(c.coord)}${drop?' 포기':''}${slotTag(c)}${c.miss?' <span class="kind k-etc">개척기록 없음</span>':''}${k?'':' <span class="kind k-etc">미분류</span>'}</span><span class="tr"><i class="abs" style="width:${(100*(c.f||0)/fmax).toFixed(1)}%;background:${lo?'var(--warn)':colorOf(c.acc)};opacity:${drop?.35:1}"></i>${fl!=null?`<u style="left:${(100*fl/fmax).toFixed(1)}%"></u>`:''}</span><span class="v${lo?' warn':''}">${c.f!=null?fmt(c.f):'필드 없음'}</span>`}).join('');
+    return `<span${drop?' class="mute"':''}>${sw(c.acc)}${esc(c.coord)}${roleTag(c.acc,c.coord)}${drop?' 포기':''}${slotTag(c)}${c.miss?' <span class="kind k-etc">개척기록 없음</span>':''}${k?'':' <span class="kind k-etc">미분류</span>'}</span><span class="tr"><i class="abs" style="width:${(100*(c.f||0)/fmax).toFixed(1)}%;background:${lo?'var(--warn)':colorOf(c.acc)};opacity:${drop?.35:1}"></i>${fl!=null?`<u style="left:${(100*fl/fmax).toFixed(1)}%"></u>`:''}</span><span class="v${lo?' warn':''}">${c.f!=null?fmt(c.f):'필드 없음'}</span>`}).join('');
   $('fields').innerHTML=rows?`<div class="hb">${rows}</div>`:'<p class="empty">개척 기록이 없습니다.</p>';
   /* 역할별 집계를 개척기록에서 직접: 광산 + 탐험 + 미분류 = 전체 */
   const st=['광산','탐험',''].map(k=>{const g=col.filter(c=>clsOf(c)===k),fv=g.map(c=>c.f).filter(v=>v!=null&&v>0),pass=k?fv.filter(v=>v>=floor[k]).length:null;
@@ -1519,8 +1520,8 @@ function renderMines(){
   el.innerHTML=mm.map(a=>{
     const rec=D.A[a.acc]?.raw,rt=(i,lab)=>`${lab} ${man(a.cur[i])}${rec&&rec[i]!=null?`<span class="rc">기록 ${man(rec[i]*1000)}</span>`:''}`;
     const age=srv(a.t);
-    const pick=a.next.map(o=>`<li><span class="n">${esc(o.ko)} ${o.to}</span><b class="h">${payTxt(o.h)}</b><span class="w">${esc(o.coord.replace(/^\d+:/,''))}${o.bld?`, ${o.from} 건설 중 다음`:''}</span><span class="sm">비용 ${esc(costTxt(o.cost))}${o.dE?`, 에너지 +${fmt(o.dE)}`:''}. 시간당 +${esc(man(mse(o.gain)))}(메탈 환산)</span></li>`).join('');
-    const rows=a.pls.map(p=>{const hb=Math.min(...p.opts.map(o=>o.h));return `<tr><th scope="row">${esc(p.coord.replace(/^\d+:/,''))}<span class="sm">최고 ${p.tmax}도${p.est?' 어림':''}</span></th>${p.opts.map(o=>`<td${o.h===hb?' class="best"':''}>${o.from}→${o.to}<span class="sm">${payTxt(o.h)}</span></td>`).join('')}</tr>`}).join('');
+    const pick=a.next.map(o=>`<li><span class="n">${esc(o.ko)} ${o.to}</span><b class="h">${payTxt(o.h)}</b><span class="w">${esc(o.coord.replace(/^\d+:/,''))}${plRole(a.acc,o.coord)?' '+esc(plRole(a.acc,o.coord)):''}${o.bld?`, ${o.from} 건설 중 다음`:''}</span><span class="sm">비용 ${esc(costTxt(o.cost))}${o.dE?`, 에너지 +${fmt(o.dE)}`:''}. 시간당 +${esc(man(mse(o.gain)))}(메탈 환산)</span></li>`).join('');
+    const rows=a.pls.map(p=>{const hb=Math.min(...p.opts.map(o=>o.h));return `<tr><th scope="row">${esc(p.coord.replace(/^\d+:/,''))}${roleTag(a.acc,p.coord)}<span class="sm">최고 ${p.tmax}도${p.est?' 어림':''}</span></th>${p.opts.map(o=>`<td${o.h===hb?' class="best"':''}>${o.from}→${o.to}<span class="sm">${payTxt(o.h)}</span></td>`).join('')}</tr>`}).join('');
     const tags=[a.bon!=null?'비용 -'+a.bon+'%':'비용 보너스 기록 없음',a.col?'콜렉터 +25%':'',a.plasma?'플라즈마 '+a.plasma:'',a.geo?'지질학자':''].filter(Boolean).join(', ');
     return `<div class="mcard"><h3>${sw(a.acc)}${esc(a.acc)}<span class="sm">${esc(tags||'보너스 없음')}${age!=null?', '+esc(agoShort(age))+' 기록':''}</span></h3>
 <p class="mline">계산 생산 시간당: ${rt(0,'메탈')}, ${rt(1,'크리스탈')}, ${rt(2,'듀테륨')}</p>
@@ -1574,7 +1575,7 @@ function renderStore(){
       }
       if(over)warn++;
       const gapTxt=s?(toNext!=null?hrsTxt(toNext)+' 뒤':'<span class="mute">예정 없음</span>')+`<span class="sm">보유 기록 ${esc(ago(st.t))}</span>`:(gapH==null?'<span class="mute">예정 없음</span>':'간격 '+hrsTxt(gapH));
-      rows+=`<tr><th scope="row">${sw(n)}${esc(n)}<span class="sm">[${esc(p.coord)}]</span></th><td>${gapTxt}${over?`<span class="sm warn">${why}</span>`:''}</td>${cells}</tr>`;
+      rows+=`<tr><th scope="row">${sw(n)}${esc(n)}<span class="sm">[${esc(p.coord)}]${plRole(n,p.coord)?' '+esc(plRole(n,p.coord)):''}</span></th><td>${gapTxt}${over?`<span class="sm warn">${why}</span>`:''}</td>${cells}</tr>`;
     }
   }
   $('store').innerHTML=`<table class="hm"><thead><tr><th></th><th>다음 접속</th><th>메탈</th><th>크리스탈</th><th>듀테륨</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -1593,7 +1594,7 @@ function astroList(P){
     else{const el=Math.max(0,(now-st.t)/HR),have=s.map((v,i)=>Math.min(home.cap[i].c,v+(home.pc?home.pc[i]:0)*el));
       const h=Math.max(0,...[0,1,2].map(i=>cost[i]>have[i]?(home.pc&&home.pc[i]>0?(cost[i]-have[i])/home.pc[i]:Infinity):0));
       txt=h===0?'지금 자원 충분':isFinite(h)?`약 ${hrsTxt(h)} 뒤(${hm(now+h*HR)})`:'생산이 없는 자원이 있어 계산 불가'}
-    li.push(`<li>${sw(n)}<b>${esc(n)}</b> <span class="mute">천체물리 ${L+1}레벨, [${esc(home.coord)}]</span><span class="sm">비용 ${esc(costTxt(cost))}${b==null?' (보너스 기록 없어 할인 전 값)':' (보너스 '+esc(b)+'% 적용)'}</span><span class="sm">${esc(txt)}</span></li>`)}
+    li.push(`<li>${sw(n)}<b>${esc(n)}</b> <span class="mute">천체물리 ${L+1}레벨, [${esc(home.coord)}]${plRole(n,home.coord)?' '+esc(plRole(n,home.coord)):''}</span><span class="sm">비용 ${esc(costTxt(cost))}${b==null?' (보너스 기록 없어 할인 전 값)':' (보너스 '+esc(b)+'% 적용)'}</span><span class="sm">${esc(txt)}</span></li>`)}
   return li.length?`<h3 style="margin-top:20px">천체물리 다음 레벨까지</h3><p class="note">오게임 공식(메탈 4,000, 크리스탈 8,000, 듀테륨 4,000에 레벨마다 1.75배)에 계정 현황 K열 비용 보너스를 적용한 값이며 게임 화면 값과는 아직 맞춰 보지 않았습니다. 연구소가 가장 높은 행성의 보유 기록에 그 뒤 생산을 더해 계산하고, 그 사이 쓴 자원은 모릅니다.</p><ul class="list">${li.join('')}</ul>`:'';
 }
 /* 11) 저장고, 에너지, 수송선, 해금, 같은 소유자, 순위와 표적, 접속 예정 (2026-12-03) */
@@ -1628,7 +1629,7 @@ function renderStoreEmpty(){
     for(const p of P[n].pls){
       const fill=p.cap.map((c,i)=>p.pc&&p.pc[i]>0?c.c/p.pc[i]:null),fin=fill.filter(v=>v!=null),mn=fin.length?Math.min(...fin):null;
       const over=gapH!=null&&mn!=null&&mn<gapH;if(over)warn++;
-      rows+=`<tr><th scope="row">${sw(n)}${esc(n)}<span class="sm">[${esc(p.coord)}]</span></th><td>${gapH==null?'<span class="mute">예정 없음</span>':hrsTxt(gapH)}${over?'<span class="sm warn">다음 접속 전에 찰 수 있음</span>':''}</td>${fill.map((h,i)=>`<td${over&&h!=null&&h<gapH?' class="warn"':''}>${h==null?'생산 없음':hrsTxt(h)}<span class="sm">한도 ${esc(man(p.cap[i].c))}${p.cap[i].L?', '+p.cap[i].L+'레벨':''}</span></td>`).join('')}</tr>`;
+      rows+=`<tr><th scope="row">${sw(n)}${esc(n)}<span class="sm">[${esc(p.coord)}]${plRole(n,p.coord)?' '+esc(plRole(n,p.coord)):''}</span></th><td>${gapH==null?'<span class="mute">예정 없음</span>':hrsTxt(gapH)}${over?'<span class="sm warn">다음 접속 전에 찰 수 있음</span>':''}</td>${fill.map((h,i)=>`<td${over&&h!=null&&h<gapH?' class="warn"':''}>${h==null?'생산 없음':hrsTxt(h)}<span class="sm">한도 ${esc(man(p.cap[i].c))}${p.cap[i].L?', '+p.cap[i].L+'레벨':''}</span></td>`).join('')}</tr>`;
     }
   }
   $('store').innerHTML=`<table class="hm"><thead><tr><th></th><th>접속 간격</th><th>메탈</th><th>크리스탈</th><th>듀테륨</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -1720,7 +1721,7 @@ function ringModel(){
 }
 const gapTxt=g=>`${g.s}~${g.e}${g.s>g.e?' (400과 1을 건넘)':''}, ${g.n}성계`;
 const bandTxt=(Mo,s)=>{const b=Mo.bands.filter(x=>inBand(s,x.b));if(b.length)return b.map(x=>sw(x.acc)+esc(x.acc)+' ('+esc(GALR[x.acc])+')').join(', ');const g=(Mo.gaps||[]).find(x=>inBand(s,[x.s,x.e]));return g?'담당 구간 없음, 빈 구간 '+esc(gapTxt(g)):'담당 구간 없음'};
-const nearTxt=(nr,s)=>nr?`${sw(nr.p.acc)}${esc(nr.p.acc)} ${esc(RK[nr.p.k])} [${esc(nr.p.c)}], ${nr.d?nr.d+'성계':'같은 성계'}${nr.d&&wrapsOf(s,nr.p.s)?' (400과 1 사이를 건너는 쪽)':''}`:'<span class="mute">좌표가 적힌 동맹 행성 없음</span>';
+const nearTxt=(nr,s)=>nr?`${sw(nr.p.acc)}${esc(nr.p.acc)} ${esc(plRole(nr.p.acc,nr.p.c)||RK[nr.p.k])} [${esc(nr.p.c)}], ${nr.d?nr.d+'성계':'같은 성계'}${nr.d&&wrapsOf(s,nr.p.s)?' (400과 1 사이를 건너는 쪽)':''}`:'<span class="mute">좌표가 적힌 동맹 행성 없음</span>';
 function drawRing(){
   const s=$('ring');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
   const Mo=ringModel();RING.m=Mo;
@@ -1781,7 +1782,7 @@ function ringTipHtml(h){
     return o;
   }
   if(p){
-    o+=`${sw(p.acc)}<b>${esc(p.acc)}</b> ${esc(RK[p.k])}<div>[${esc(p.c)}]${p.nm?' '+esc(p.nm):''}${p.f?', '+esc(p.f):''}${p.tmp?', '+esc(p.tmp):''}</div><div class="mute">이 성계 담당: ${bandTxt(Mo,s)}</div>`;
+    o+=`${sw(p.acc)}<b>${esc(p.acc)}</b> ${esc(p.k==='drop'?RK[p.k]:plRole(p.acc,p.c)||RK[p.k])}<div>[${esc(p.c)}]${p.nm?' '+esc(p.nm):''}${p.f?', '+esc(p.f):''}${p.tmp?', '+esc(p.tmp):''}</div><div class="mute">이 성계 담당: ${bandTxt(Mo,s)}</div>`;
     const ot=Mo.pts.filter(q=>q.k!=='drop'&&q.acc!==p.acc).map(q=>({q,d:cdist(s,q.s)})).sort((a,b)=>a.d-b.d)[0];
     if(ot)o+=`<div>가장 가까운 다른 계정 행성: ${sw(ot.q.acc)}${esc(ot.q.acc)} [${esc(ot.q.c)}], ${ot.d?ot.d+'성계':'같은 성계'}${ot.d&&wrapsOf(s,ot.q.s)?' (400과 1 사이를 건너는 쪽)':''}</div>`;
     return o;
@@ -1817,13 +1818,13 @@ function renderRing(){
     if(k==='scout'&&PUB){b.disabled=true;b.setAttribute('aria-pressed','false');b.querySelector('.c').textContent='(공개판 제외)';continue}
     b.setAttribute('aria-pressed',String(!!RING.lay[k]));b.querySelector('.c').textContent=cnt[k]}
   const li=ns.map(n=>{const h=Mo.pts.find(p=>p.acc===n&&p.k==='home'),cs=Mo.pts.filter(p=>p.acc===n&&p.k==='col'),dr=Mo.pts.filter(p=>p.acc===n&&p.k==='drop').length,b=bandOf(n);
-    return `<li><button type="button" class="rf" data-acc="${esc(n)}" aria-pressed="${RING.foc===n}">${sw(n)}<b>${esc(n)}</b><span class="d">${h?'본성 ['+esc(h.c)+']':'좌표 미기록'}${cs.length?', 식민지 '+cs.map(c=>'['+esc(c.c)+']').join(' '):''}${dr?', 포기 '+dr:''}</span><span class="d">${b?'담당 '+esc(GALR[n]):'담당 구간 없음'}${h&&b&&!inBand(h.s,b)?', 본성이 담당 구간 밖':''}</span></button></li>`}).join('');
+    return `<li><button type="button" class="rf" data-acc="${esc(n)}" aria-pressed="${RING.foc===n}">${sw(n)}<b>${esc(n)}</b><span class="d">${h?'본성 ['+esc(h.c)+']':'좌표 미기록'}${cs.length?', '+cs.map(c=>esc(plRole(n,c.c)||'식민지')+' ['+esc(c.c)+']').join(', '):''}${dr?', 포기 '+dr:''}</span><span class="d">${b?'담당 '+esc(GALR[n]):'담당 구간 없음'}${h&&b&&!inBand(h.s,b)?', 본성이 담당 구간 밖':''}</span></button></li>`}).join('');
   const gli=(Mo.gaps||[]).map(g=>`<li class="en"><b>${esc(gapTxt(g))}</b><span class="d">${g.h.length?'안에 있는 본성: '+g.h.map(p=>sw(p.acc)+esc(p.acc)+' ['+esc(p.c)+']').join(', '):'안에 있는 본성 없음'}</span></li>`).join('');
   const key=`<div class="key"><span>${ICO.home}본성</span><span>${ICO.col}식민지</span><span>${ICO.drop}포기</span>${PUB?'':`<span>${ICO.scout}정찰 12시간 이내</span><span>${ICO.old}12시간 지남</span>`}<span>${ICO.tgt}유효 표적 예약</span></div>`;
   const en=Mo.en.filter(e=>!PUB||e.k!=='scout').slice().sort((a,b)=>(b.t??0)-(a.t??0));
   const eli=en.map(e=>{const r=e.rs[0];return `<li class="en">${e.k==='scout'?(e.old?ICO.old:ICO.scout):ICO.tgt} <b>[${esc(e.c)}]</b> ${e.k==='scout'?esc(r.pl||'')+(r.act?', '+esc(r.act):'')+(r.t!=null?' <span class="mute">'+esc(agoShort(r.t))+'</span>':''):'예약 '+esc(r.by)+(r.eta?' <span class="mute">도착 '+esc(r.eta)+'</span>':'')}<span class="d">가장 가까운 동맹 행성: ${nearTxt(e.nr,e.s)}</span></li>`}).join('');
   $('ringside').innerHTML=`<h4>계정 <span class="mute">누르면 그 계정만 진하게</span></h4><ul>${li}</ul>${gli?`<h4>빈 구간 <span class="mute">담당 계정 없음, 점선</span></h4><ul>${gli}</ul>`:''}${key}<h4>${PUB?'유효 표적 예약':'정찰과 표적'}</h4>${eli?`<ul>${eli}</ul>`:`<div class="rn">${PUB?'유효 표적 예약이 없습니다.':'정찰 및 위협 좌표와 유효 표적 예약이 없습니다.'}</div>`}${PUB?'<div class="rn">공개판이라 정찰 좌표는 싣지 않습니다.</div>':''}`;
-  const rows=[...Mo.pts.slice().sort((a,b)=>a.s-b.s||a.p-b.p).map(p=>[RK[p.k],sw(p.acc)+esc(p.acc),p.c,p.s,bandTxt(Mo,p.s),'',[p.nm,p.f,p.tmp].filter(Boolean).map(esc).join(', ')]),
+  const rows=[...Mo.pts.slice().sort((a,b)=>a.s-b.s||a.p-b.p).map(p=>[p.k==='drop'?RK[p.k]:plRole(p.acc,p.c)||RK[p.k],sw(p.acc)+esc(p.acc),p.c,p.s,bandTxt(Mo,p.s),'',[p.nm,p.f,p.tmp].filter(Boolean).map(esc).join(', ')]),
     ...Mo.en.filter(e=>!PUB||e.k!=='scout').map(e=>{const r=e.rs[0];return [RK[e.k]+(e.k==='scout'&&e.old?' (12시간 지남)':''),sw(r.by)+esc(r.by),e.c,e.s,bandTxt(Mo,e.s),nearTxt(e.nr,e.s),e.k==='scout'?[r.pl,r.act,r.ts].filter(Boolean).map(esc).join(', '):[r.st,r.eta?'도착 '+r.eta:'',r.exp?'만료 '+r.exp:''].filter(Boolean).map(esc).join(', ')]})];
   $('ringtable').innerHTML=rows.length?`<table class="hm"><thead><tr><th>구분</th><th>계정, 작성자</th><th>좌표</th><th>성계</th><th>성계 담당</th><th>가장 가까운 동맹 행성</th><th>비고</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td>[${esc(r[2])}]</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]||'<span class="mute">해당 없음</span>'}</td><td>${r[6]||''}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">좌표 기록이 없습니다.</p>';
   safe(drawRing);
@@ -1861,6 +1862,11 @@ $('copysum').addEventListener('click',async()=>{const b=$('copysum'),t=summaryTe
   try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
   if(!ok){try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}}
   b.textContent=ok?'복사됨':'복사 실패';setTimeout(()=>b.textContent='요약 복사',1800)});
+/* 22) 행성 역할 이름(본성, 식민지 n) */
+function plRole(acc,coord){const q=(String(coord??'').match(/\d+:\d+:\d+/)||[''])[0];if(!q)return '';const r=(M.det||[]).find(x=>x.acc===acc);
+  let cs=r?planets(r.pl).map(p=>p.coord):[];if(!cs.length&&r)cs=planets(r.b).map(p=>p.coord);if(!cs.length&&(M.stk||{})[acc])cs=planets(M.stk[acc].s).map(p=>p.coord);
+  const i=cs.map(c=>(String(c).match(/\d+:\d+:\d+/)||[''])[0]).indexOf(q);return i<0?'':i===0?'본성':'식민지 '+i}
+const roleTag=(acc,coord)=>{const r=plRole(acc,coord);return r?` <span class="role">${r}</span>`:''};
 /* 고정 설명 문단은 제목 옆 물음표 버튼으로 옮긴다(화면 글 줄이기) */
 function helpify(){
   for(const p of document.querySelectorAll('.view p.lede, .view p.note')){
